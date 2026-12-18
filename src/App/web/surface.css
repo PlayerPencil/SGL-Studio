@@ -1,0 +1,31 @@
+#stage{touch-action:none;user-select:none}
+#frame{pointer-events:none;border-radius:2px}
+.pageitem canvas{display:block;border-radius:5px;width:100%;height:auto;max-height:144px;object-fit:contain;background:#e1e6f0}
+@media(max-height:800px){.pageitem canvas{max-height:112px}}
+#targets .grip{transform:translate(-50%,-50%)}
+#targets .target.focus[data-measure]::after{content:attr(data-measure)}
+#targets .target.focus::after{pointer-events:none}
+#targets .sgl-sim-hit{position:absolute;touch-action:none;cursor:pointer}
+#targets .sgl-guide{pointer-events:none;position:absolute;z-index:5}
+#targets .sgl-guide.vertical{height:100%;top:0;border-left:1px dashed #ff56a4}
+#targets .sgl-guide.horizontal{width:100%;left:0;border-top:1px dashed #ff56a4}
+#left [data-sglkind]{cursor:grab}
+#left [data-sglkind]:active{cursor:grabbing}
+#left [data-sgllayer] b{white-space:nowrap}
+
+#left .widgetgrid[hidden],#left .widgetgrid button[hidden]{display:none}
+
+#chooseWidgets{font-size:12px;gap:5px;padding:0 6px;color:var(--blue)}
+#chooseWidgets svg{width:16px}
+.palette-picker{max-height:55vh;overflow:auto;scrollbar-gutter:stable;display:grid;gap:12px;padding-right:6px}
+.palette-picker section{border-top:1px solid var(--line);padding-top:6px}
+.palette-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#content .palette-grid label{margin:0;padding:8px 9px;display:flex;align-items:center;gap:6px;color:var(--dim);background:var(--soft);border-radius:7px;font-size:12px;cursor:pointer}
+#content .palette-grid label:has(:checked){color:var(--text);background:#eff5ff}
+#content .palette-grid label:hover{background:#e0ebff}
+#content .palette-grid input{width:14px;height:14px;accent-color:var(--blue);margin:0;flex:none;cursor:pointer}
+#content .palette-grid svg{width:16px;color:var(--blue);flex:none}
+#paletteCount{margin-right:auto;align-self:center}
+
+#targets .sgl-sim-hit.key-focus{outline:2px solid #64a7ff;outline-offset:2px;border-radius:5px}
+#targets .sgl-sim-hit.key-edit{outline:2px dashed #ffb061;outline-offset:2px;border-radius:5px}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "SGL Studio 控件美化"
+  short_description: "指导 AI 美化 69 类 SGL 控件、统一界面主题并检查原生渲染与资源占用"
+  default_prompt: "用 $sgl-studio-beautify 美化当前 SGL 工程，保留原有交互与数据绑定并验证。"

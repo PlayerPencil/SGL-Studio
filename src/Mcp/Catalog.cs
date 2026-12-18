@@ -1,0 +1,96 @@
+using System.Text.Json;
+
+namespace SglMCP;
+
+// The same descriptors drive tools/list and local validation. Unknown commands
+// (including the transport handshake) must never be forwarded from stdin.
+internal static class Catalog
+{
+    private enum Kind { String, Integer, Scalar, Attributes }
+    private sealed record Field(string Name, string Description, Kind Type = Kind.String, bool Optional = false);
+    private sealed record Tool(string Name, string Description, Field[] Fields, bool Write = false,
+        bool Session = false, bool Board = false)
+    {
+        internal IEnumerable<Field> Inputs => Fields.Append(new Field("version",
+            "project_inspect 返回的当前工程版本令牌，按原文传递。", Optional: !Write));
+    }
+
+    private static readonly Field Id = new("id", "控件标识，区分大小写。");
+    private static readonly Field Screen = new("screen", "页面标识，区分大小写。");
+    private static readonly Field Xml = new("xml", "完整的 SGL Studio Project XML。");
+    private static readonly Field Port = new("port", "目标串口名称，例如 COM11。");
+    private static readonly string[] Scalars = ["string", "integer", "boolean"];
+    private static readonly Tool[] Tools =
+    [
+        new("project_inspect", "获取活动工程的版本令牌、页面及控件概况。修改前先调用本工具。", []),
+        new("project_open", "读取桌面当前工程的完整 XML。", []),
+        new("project_validate", "校验给定 XML，省略 xml 时校验当前工程。不会应用更改。", [Xml with { Optional = true }]),
+        new("screen_create", "在当前工程新增页面。", [new("id","新页面的唯一标识。"), new("title","页面标题。",Optional:true), new("bg","背景颜色，例如 #0F1D30。",Optional:true)], Write:true),
+        new("widget_add", "向指定页面添加单个 XML 控件。", [Screen,new("xml","一个控件的 XML 元素，不含 Project 或 Screen 外层。")], Write:true),
+        new("widget_update", "按页面和控件标识修改属性。", [Screen,Id,new("attributes","属性名与新值组成的对象。",Kind.Attributes)], Write:true),
+        new("xml_apply", "用指定 XML 更新当前工程，建议先调用 project_validate。", [Xml], Write:true),
+        new("project_undo", "撤销当前工程的上一次编辑。", [], Write:true),
+        new("project_redo", "重做上一次撤销的编辑。", [], Write:true),
+        new("project_save", "保存当前工程到磁盘。", [], Write:true),
+        new("screen_select", "在编辑器中选中指定页面。", [Screen], Session:true),
+        new("variable_set", "在仿真中设置变量值。", [new("name","工程变量名。"),new("value","新值，按变量类型传递。",Kind.Scalar)], Session:true),
+        new("simulation_click", "在仿真中点击指定控件。", [Id], Session:true),
+        new("simulation_input", "向仿真控件输入整数并触发绑定。", [Id,new("value","有符号 32 位整数。",Kind.Integer)], Session:true),
+        new("simulation_reset", "将仿真状态还原到工程初始值。", [], Session:true),
+        new("preview_render", "渲染指定页面并返回 PNG，省略 screen 时使用当前页。", [Screen with { Optional = true }]),
+        new("memory_analyze", "估算当前工程的 Flash、RAM 和显示缓冲占用。", []),
+        new("code_generate", "为当前工程导出 C 源码和资源文件。", [], Write:true),
+        new("build_verify", "验证当前工程能否通过原生构建。", []),
+        new("board_status", "查询开发板及串口状态，可指定串口。", [Port with { Optional = true }], Board:true),
+        new("board_build", "生成当前工程的目标板构建产物。", [], Write:true),
+        new("board_flash", "将固件烧录到指定串口连接的实体开发板，会覆盖板上固件。仅在用户明确授权后调用。", [Port], Write:true, Board:true)
+    ];
+
+    private static readonly Dictionary<string,Tool> Index = Tools.ToDictionary(t=>t.Name,StringComparer.Ordinal);
+    public static bool Contains(string name) => Index.ContainsKey(name);
+
+    private static object Schema(Field field) => field.Type switch
+    {
+        Kind.Integer => new { type="integer", minimum=int.MinValue, maximum=int.MaxValue, description=field.Description },
+        Kind.Scalar => new { type=Scalars, description=field.Description },
+        Kind.Attributes => new { type="object", minProperties=1, additionalProperties=new {type=Scalars}, description=field.Description },
+        _ => new { type="string", minLength=1, description=field.Description }
+    };
+
+    internal static readonly object[] Definitions = Tools.Select(t=>(object)new
+    {
+        name=t.Name, description=t.Description,
+        inputSchema=new
+        {
+            type="object", additionalProperties=false,
+            properties=t.Inputs.ToDictionary(f=>f.Name,Schema),
+            required=t.Inputs.Where(f=>!f.Optional).Select(f=>f.Name).ToArray()
+        },
+        annotations=new { readOnlyHint=!t.Write && !t.Session, destructiveHint=t.Write, openWorldHint=t.Board }
+    }).ToArray();
+
+    private static bool Scalar(JsonElement value) => value.ValueKind is JsonValueKind.String or JsonValueKind.True or JsonValueKind.False ||
+        value.ValueKind==JsonValueKind.Number && value.TryGetInt64(out _);
+
+    internal static string? Validate(string name, JsonElement args)
+    {
+        var fields=Index[name].Inputs.ToDictionary(f=>f.Name);
+        if(args.ValueKind!=JsonValueKind.Object)return "arguments 必须是对象。";
+        foreach(var item in args.EnumerateObject())
+        {
+            if(!fields.Remove(item.Name,out var field))return $"未知或重复的参数 {item.Name}。";
+            var value=item.Value;
+            bool valid=field.Type switch
+            {
+                Kind.Integer => value.ValueKind==JsonValueKind.Number && value.TryGetInt32(out _),
+                Kind.Scalar => Scalar(value),
+                Kind.Attributes => value.ValueKind==JsonValueKind.Object && value.EnumerateObject().Any() &&
+                    value.EnumerateObject().All(p=>!string.IsNullOrWhiteSpace(p.Name) && Scalar(p.Value)),
+                _ => value.ValueKind==JsonValueKind.String && !string.IsNullOrWhiteSpace(value.GetString())
+            };
+            if(!valid)return $"参数 {field.Name} 无效。{field.Description}";
+        }
+        var missing=fields.Values.FirstOrDefault(f=>!f.Optional);
+        return missing==null?null:$"缺少参数 {missing.Name}。{missing.Description}";
+    }
+}

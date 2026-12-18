@@ -1,0 +1,257 @@
+using System.Text.Json;
+using System.Xml.Linq;
+using System.Xml;
+
+namespace SglStudio.Desktop;
+
+internal sealed partial class Workspace(Form owner) : IDisposable
+{
+    const string Empty = """
+        <Project name="新建工程">
+          <Display width="480" height="272" colorDepth="16"/>
+          <Variables><Variable name="count" type="int32" value="0" min="0" max="100"/></Variables>
+          <Screens startup="home">
+            <Screen id="home" bg="#101828">
+              <Label id="counter" x="160" y="60" width="160" height="44" bind="count" format="%d"/>
+              <Button id="add" x="160" y="130" width="160" height="48" text="+1" radius="8">
+                <Event type="clicked"><Increment variable="count" value="1"/></Event>
+              </Button>
+            </Screen>
+          </Screens>
+        </Project>
+        """;
+    string? file, draft;
+    string folder = Environment.CurrentDirectory, saved = "";
+    readonly string scratch = Path.Combine(Path.GetTempPath(),"SglStudio",Guid.NewGuid().ToString("N"));
+    XDocument raw=null!, model=null!, runtimeModel=null!;
+    Simulation sim=null!;
+    readonly Stack<string> undo=new(), redo=new();
+    readonly List<string> calls=[];
+    NativePreview? native;
+    long nativeTime;
+    public bool Loaded => raw!=null;
+    bool Dirty => draft!=null || raw.ToString()!=saved;
+
+    void Reset(string? screen=null)
+    {
+        runtimeModel=new XDocument(model);sim=new Simulation(runtimeModel);
+        sim.Called+=fn=>calls.Add(fn);
+        if(model.Descendants("Screen").Any(x=>(string?)x.Attribute("id")==screen))sim.Screen=screen!;
+    }
+    void Load(string? path)
+    {
+        var next=path==null?XDocument.Parse(Empty):Studio.Load(path);TrimOutsideRoot(next);
+        var dir=path==null?Environment.CurrentDirectory:Path.GetDirectoryName(path)!;
+        var expanded=Studio.Expand(new XDocument(next),dir);
+        raw=next;model=expanded;file=path;folder=dir;saved=raw.ToString();
+        undo.Clear();redo.Clear();draft=null;Reset();MarkDisk();
+    }
+    // DOMParser drops whitespace outside the root. Ignore that difference in dirty checks.
+    static void TrimOutsideRoot(XDocument doc)=>doc.Nodes().OfType<XText>().Where(n=>string.IsNullOrWhiteSpace(n.Value)).Remove();
+    static XDocument Parse(string xml)
+    {
+        using var reader=XmlReader.Create(new StringReader(xml),new XmlReaderSettings{
+            DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null,MaxCharactersInDocument=16000000});
+        var doc=XDocument.Load(reader,LoadOptions.SetLineInfo);TrimOutsideRoot(doc);return doc;
+    }
+    void Apply(string xml,Stack<string>? history=null)
+    {
+        var next=Parse(xml);
+        var expanded=Studio.Expand(new XDocument(next),folder);
+        draft=null;
+        if(raw.ToString()!=next.ToString()){
+            Revision();
+            (history??undo).Push(raw.ToString());
+            if(history==null)redo.Clear();
+        }
+        raw=next;model=expanded;Reset(sim.Screen);
+    }
+    void Caption()=>owner.Text=$"{(Dirty?"* ":"")}{raw.Root!.Attribute("name")?.Value}   ·   SGL Studio";
+    object State()
+    {
+        var images=new Dictionary<string,string>();
+        foreach(var item in model.Root!.Element("Images")?.Elements("Image")??[]){
+            string source=Path.GetFullPath((string)item.Attribute("src")!,folder);
+            string type=Path.GetExtension(source).ToLowerInvariant() switch{".png"=>"png",".gif"=>"gif",".bmp"=>"bmp",".jpg" or ".jpeg"=>"jpeg",_=>""};
+            if(type!="" && File.Exists(source))images[(string)item.Attribute("id")!]=
+                $"data:image/{type};base64,"+Convert.ToBase64String(File.ReadAllBytes(source));
+        }
+        return new {xml=raw.ToString(),expanded=sim.Snapshot(),running=sim.Running,path=file??"",images,values=sim.AllValues,
+            screen=sim.Screen,pageStack=sim.PageStack,history=History(),dirty=Dirty,canUndo=undo.Count>0,canRedo=redo.Count>0};
+    }
+    object History()=>sim.Values.Keys.ToDictionary(k=>k,k=>sim.History(k));
+
+    public bool Confirm()
+    {
+        if(!Loaded||!Dirty)return true;
+        var answer=MessageBox.Show(owner,"是否保存当前工程的修改？","SGL Studio",MessageBoxButtons.YesNoCancel,MessageBoxIcon.Question);
+        if(answer!=DialogResult.Yes)return answer==DialogResult.No;
+        try{if(draft!=null)Apply(draft);return Save(false);}
+        catch(Exception ex){MessageBox.Show(owner,ex.Message,"保存失败");return false;}
+    }
+
+    bool Save(bool choose)
+    {
+        string? target=file;
+        if(choose||target==null){
+            using var dlg=new SaveFileDialog{FileName=file==null?"project":Path.GetFileNameWithoutExtension(file),DefaultExt="sglproj",AddExtension=true,Filter="SGL Studio 工程 (*.sglproj)|*.sglproj|XML 工程 (*.xml)|*.xml"};
+            if(dlg.ShowDialog(owner)!=DialogResult.OK)return false;
+            target=dlg.FileName;
+        }
+        var dir=Path.GetDirectoryName(target)!;
+        var next=new XDocument(raw);
+        bool moving=!string.Equals(folder,dir,StringComparison.OrdinalIgnoreCase);
+        if(moving){
+            foreach(var attr in next.Root!.Elements().Where(g=>g.Name.LocalName is "Screens" or "Fonts" or "Images" or "Components" or "Styles").Elements().Attributes("src")){
+                if(!attr.Value.StartsWith("system:")&&!Path.IsPathRooted(attr.Value))
+                    attr.Value=Path.GetRelativePath(dir,Path.GetFullPath(attr.Value,folder));
+            }
+        }
+        var expanded=Studio.Expand(new XDocument(next),dir);
+        string temp=target+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try{next.Save(temp);File.Move(temp,target,true);}finally{if(File.Exists(temp))File.Delete(temp);}
+        if(moving){undo.Clear();redo.Clear();}
+        raw=next;model=expanded;file=target;folder=dir;saved=raw.ToString();draft=null;MarkDisk();
+        return true;
+    }
+
+    string? stamp;
+    async Task<string> Generate(bool export,bool live=false)
+    {
+        var source=live?sim.PreviewSource(raw):raw;
+        string dest=export?Path.Combine(folder,"generated"):Path.Combine(scratch,"generated");
+        var inputs=raw.Descendants().Attributes("src").Concat(model.Root!.Elements()
+            .Where(g=>g.Name.LocalName is "Images" or "Fonts").Elements().Attributes("src"))
+            .Where(a=>!a.Value.StartsWith("system:")).Select(a=>Path.GetFullPath(a.Value,folder)).Distinct();
+        string key=folder+source+string.Join("\n",inputs.Select(f=>f+File.GetLastWriteTimeUtc(f).Ticks));
+        if(export || stamp!=key || !File.Exists(Path.Combine(dest,"ui.c"))){
+            await Task.Run(()=>Studio.Export(new XDocument(source),folder,dest));
+            if(!export)stamp=key;
+        }
+        return dest;
+    }
+    async Task<object> Code(bool export)
+    {
+        var dest=await Generate(export);
+        var files=new Dictionary<string,string>();
+        long bytes=0;
+        foreach(var name in new[]{"ui.c","ui.h","assets.c","assets.h","fonts.json","assets.json","images.json","hardware.json","budget.json","bindings.csv","INTEGRATION.md"}){
+            var path=Path.Combine(dest,name);
+            if(!File.Exists(path))continue;
+            files[name]=File.ReadAllText(path);
+            if(name.EndsWith(".c")||name.EndsWith(".h"))bytes+=new FileInfo(path).Length;
+        }
+        return new {files,budget=JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(Path.Combine(dest,"budget.json"))),images=JsonSerializer.Deserialize<JsonElement>(files.GetValueOrDefault("images.json","[]")),fonts=JsonSerializer.Deserialize<JsonElement>(files.GetValueOrDefault("fonts.json","[]")),bytes,path=export?dest:"",projectPath=file,project=export?State():null};
+    }
+
+    public async Task<object> Handle(JsonElement q)
+    {
+        string Get(string k)=>q.TryGetProperty(k,out var v)?v.ToString():"";
+        string action=Get("action"),xml=Get("xml"),name=Get("name"),kind=Get("kind"),page=Get("page");
+        long Value()=>long.Parse(Get("value"));
+        object cancelled=new {cancelled=true};
+        try{
+            if(action is "save" or "saveAs" or "code" or "export" or "native" && xml!="" && xml!=raw.ToString())Apply(xml);
+            switch(action){
+                case "init":
+                    if(!Loaded){
+                        var arg=Environment.GetCommandLineArgs().Skip(1).FirstOrDefault();
+                        var path=arg!=null&&!arg.StartsWith("--")?Path.GetFullPath(arg):Path.Combine(AppContext.BaseDirectory,"samples","Volt","project.xml");
+                        try{Load(path);}catch(Exception ex){Load(null);MessageBox.Show(owner,ex.Message,"打开工程失败");}
+                    }
+                    break;
+                case "draft":draft=xml==raw.ToString()||Get("clear")=="True"?null:xml;return new {};
+                case "apply":Apply(xml);break;
+                case "undo":case "redo":
+                    var (from,to)=action=="undo"?(undo,redo):(redo,undo);
+                    if(from.Count>0){Apply(from.Peek(),to);from.Pop();}break;
+                case "save":case "saveAs":if(!Save(action=="saveAs"))return cancelled;break;
+                case "new":if(!Confirm())return cancelled;Load(null);break;
+                case "sample":
+                    string sample=Get("sample");
+                    if(sample is not ("Helio" or "ModernKit" or "StudioFlow" or "PowerLab" or "WidgetGallery" or "BatteryMonitor" or "Counter" or "Components" or "Volt"))
+                        throw new ArgumentException("未找到内置示例");
+                    if(!Confirm())return cancelled;
+                    Load(Path.Combine(AppContext.BaseDirectory,"samples",sample,"project.xml"));break;
+                case "open":
+                    if(!Confirm())return cancelled;
+                    using(var dlg=new OpenFileDialog{Filter="SGL Studio 工程 (*.sglproj, *.xml)|*.sglproj;*.xml|SGL Studio 工程 (*.sglproj)|*.sglproj|XML 工程 (*.xml)|*.xml"}){
+                        if(dlg.ShowDialog(owner)!=DialogResult.OK)return cancelled;
+                        Load(dlg.FileName);
+                    }break;
+                case "import":
+                    using(var dlg=new OpenFileDialog{Filter=kind=="Font"?"字体|*.ttf;*.otf":"图片|*.png;*.jpg;*.jpeg;*.bmp;*.gif"}){
+                        if(dlg.ShowDialog(owner)!=DialogResult.OK)return new {};
+                        return new {src=Path.GetRelativePath(folder,dlg.FileName)};
+                    }
+                case "fileAssociation":return ProjectFiles.Change(q.TryGetProperty("enable",out var enable)?enable.GetBoolean():null);
+                case "skillsFolder":
+                    var skills=Path.Combine(AppContext.BaseDirectory,"skills");
+                    if(!Directory.Exists(skills))throw new DirectoryNotFoundException("本目录没有随包技能，请使用完整发行版。");
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(skills){UseShellExecute=true});
+                    return new {};
+                case "folder":
+                    var dir=Path.Combine(folder,"generated");
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Directory.Exists(dir)?dir:folder){UseShellExecute=true});
+                    return new {};
+                case "export":if(file==null&&!Save(false))return cancelled;return await Code(true);
+                case "code":return await Code(false);
+                case "map":
+                    using(var chooser=new OpenFileDialog{Filter="链接映射文件|*.map;*.txt|所有文件|*.*"}){
+                        if(chooser.ShowDialog(owner)!=DialogResult.OK)return cancelled;
+                        return await Task.Run(()=>MemoryBudget.ReadMap(chooser.FileName));
+                    }
+                case "sim":
+                    calls.Clear();
+                    if(page!="" && model.Descendants("Screen").Any(x=>(string?)x.Attribute("id")==page))sim.Screen=page;
+                    switch(kind){
+                        case "reset":Reset();break;
+                        case "set":sim.SetRaw(name,Get("value"));break;
+                        case "tick":sim.Tick(Value());break;
+                        case "event":sim.Dispatch(name,Get("event"));break;
+                        case "click":sim.Click(name);break;
+                        case "input":sim.Input(name,Value());break;
+                        case "screen":break;
+                        case "back":sim.Back();break;
+                        case "home":sim.Home();break;
+                        default:throw new ArgumentException("未知仿真动作");
+                    }
+                    return new {screen=sim.Screen,pageStack=sim.PageStack,values=sim.AllValues,history=History(),expanded=sim.Snapshot(),running=sim.Running,calls=calls.ToArray()};
+                case "native":
+                    native?.Dispose();native=await NativePreview.StartAsync(await Generate(false,Get("live")=="True"));
+                    native.Command("screen "+(page==""?sim.Screen:page));
+                    if(Get("live")=="True")foreach(var (k,v) in sim.Values)native.Command($"set {k} {v}");
+                    var display=model.Root!.Element("Display")!;
+                    nativeTime=Environment.TickCount64;
+                    return new {width=(int)display.Attribute("width")!,height=(int)display.Attribute("height")!,keys=model.Descendants().Any(o=>o.Attribute("focusOrder")!=null)};
+                case "stop":native?.Dispose();native=null;return new {};
+                case "frame":
+                    var runtime=native??throw new InvalidOperationException("未启动原生仿真");
+                    return await Task.Run(()=>{
+                        // The preview process advances 40 ms after each pointer command.
+                        long now=Environment.TickCount64;
+                        long elapsed=Math.Clamp(now-nativeTime,0,60000);
+                        if(elapsed>0)runtime.Command($"tick {elapsed}");
+                        nativeTime=Math.Max(nativeTime,now);
+                        if(kind=="key"){
+                            int code=int.Parse(Get("code"));
+                            if(code is <1 or >7)throw new ArgumentException("无效按键");
+                            runtime.Command($"key {code}");
+                        }
+                        if(kind is "down" or "move" or "up"){
+                            runtime.Command($"{kind} {int.Parse(Get("x"))} {int.Parse(Get("y"))}");
+                            nativeTime+=40;
+                        }
+                        return new {src="data:image/bmp;base64,"+Convert.ToBase64String(runtime.Frame())};
+                    });
+                default:throw new ArgumentException("未知工作台指令 "+action);
+            }
+            return State();
+        }finally{if(Loaded)Caption();}
+    }
+    public void Dispose()
+    {
+        native?.Dispose();
+        try{if(Directory.Exists(scratch))Directory.Delete(scratch,true);}catch(IOException){}catch(UnauthorizedAccessException){}
+    }
+}

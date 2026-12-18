@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>SglStudio</AssemblyName>
+    <ApplicationIcon>Studio.ico</ApplicationIcon>
+    <Product>SGL Studio</Product>
+    <RootNamespace>SglStudio.Desktop</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Mcp/Catalog.cs" Link="McpCatalog.cs" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50" GeneratePathProperty="true" />
+    <Content Include="$(PkgMicrosoft_Web_WebView2)/LICENSE.txt;$(PkgMicrosoft_Web_WebView2)/NOTICE.txt" Link="WebView2.%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Project.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="web/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../Core/Core.csproj" />
+    <Content Include="../../samples/**/*" Exclude="../../samples/**/generated/**/*" Link="samples/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

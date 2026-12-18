@@ -1,0 +1,101 @@
+<Project name="微电站 · 页面调度">
+  <Display width="480" height="272" colorDepth="16" flashKiB="128" ramKiB="32" bufferLines="6" buffers="1" heap="16384"/>
+  <Fonts>
+    <Font id="body" src="system:Microsoft YaHei" size="15" bpp="2" compression="auto"/>
+    <Font id="title" src="system:Microsoft YaHei" size="19" weight="bold" bpp="2"/>
+    <Font id="digits" src="system:Consolas" size="32" weight="bold" bpp="2"/>
+  </Fonts>
+  <Theme>
+    <Color name="base" value="#0D192B"/>
+    <Color name="card" value="#1A304A"/>
+    <Color name="ink" value="#EDF6FF"/>
+    <Color name="muted" value="#A2BCD6"/>
+    <Color name="mint" value="#47E2BC"/>
+    <Style target="Screen" bg="$base"/>
+    <Style target="Label" font="body" color="$ink" align="left"/>
+    <Style target="Button" font="body" bg="#253F5D" color="$ink" radius="8">
+      <State name="Focused" bg="#265F85"/>
+      <State name="Pressed" bg="#147E71"/>
+      <State name="Disabled" bg="#1A2E43" color="#8297AC"/>
+    </Style>
+    <Style target="Slider" color="$mint" bg="#314B63" knobColor="$ink">
+      <State name="Editing" knobColor="#FFB061"/>
+    </Style>
+  </Theme>
+  <Styles>
+    <Style id="card" bg="$card" radius="12" borderWidth="1" borderColor="#29435E"/>
+    <Style id="accent" bg="$mint" color="#0C2434" radius="8" shadowSize="3" shadowColor="#04101D">
+      <State name="Focused" bg="#8CF5D6"/>
+      <State name="Pressed" bg="#22B49C"/>
+    </Style>
+    <Style id="hero" basedOn="accent" gradientColor="#2BC9B9"/>
+  </Styles>
+  <Variables>
+    <Variable name="soc" type="uint8" min="0" max="100" value="76"/>
+    <Variable name="power" type="uint16" value="935"/>
+    <Variable name="limit" type="uint8" min="0" max="100" value="80"/>
+    <Variable name="delta" type="int32" value="0"/>
+    <Variable name="live" type="bool" value="true"/>
+    <Variable name="visits" type="uint16" value="0"/>
+    <Variable name="seconds" type="uint16" value="0"/>
+    <Variable name="records" type="array" value="80,0"/>
+    <Variable name="status" type="string" capacity="24" value="运行中"/>
+    <Variable name="saved" type="string" capacity="24" value="参数已保存"/>
+  </Variables>
+  <Timers>
+    <Timer id="sample" screen="home" interval="1000">
+      <Increment variable="seconds" value="1"/>
+      <Set variable="power" value="{live ? 900 + (seconds * 37) % 220 : 0}"/>
+    </Timer>
+  </Timers>
+  <Animations>
+    <Animation id="pulse" screen="home" target="signal" property="alpha" from="100" to="255" duration="1200" path="easeInOut" repeat="true"/>
+  </Animations>
+  <Screens startup="home" history="4" schedule="active">
+    <Screen id="home" title="电站概览">
+      <OnEnter><Increment variable="visits" value="1"/></OnEnter>
+      <OnLeave><Set variable="records" index="1" value="{power}"/></OnLeave>
+      <Rect id="signal" x="18" y="17" width="5" height="20" radius="2" bg="$mint"/>
+      <Label id="heading" x="32" y="9" width="240" height="36" text="微电站   /   运行概览" font="title"/>
+      <Label id="state" x="320" y="10" width="141" height="32" bind="status" color="$mint" align="right"/>
+      <Rect id="leftCard" style="card" x="18" y="54" width="213" height="128" gradientColor="#13273D"/>
+      <Label id="socTitle" x="35" y="67" width="150" height="24" text="剩余电量" color="$muted"/>
+      <Label id="amount" x="35" y="94" width="162" height="42" font="digits" bind="soc" format="%d%%"/>
+      <Progress id="bar" x="36" y="149" width="176" height="9" color="$mint" bg="#314B63" radius="4" bind="soc" warning="{soc > limit}" warningColor="#FFAB60"/>
+      <Rect id="rightCard" style="card" x="243" y="54" width="219" height="128"/>
+      <Label id="watts" x="260" y="67" width="168" height="24" text="输出功率  /  W" color="$muted"/>
+      <Label id="readout" x="260" y="94" width="172" height="42" font="digits" bind="power"/>
+      <Label id="elapsed" x="260" y="140" width="192" height="24" bind="seconds" format="本页采样  %d s" color="$muted"/>
+      <Switch id="supply" x="20" y="211" width="58" height="30" focusOrder="1" bind="live" mode="TwoWay" color="$mint" bg="#354E66">
+        <Event type="valueChanged"><Set variable="power" value="{eventValue ? 935 : 0}"/></Event>
+      </Switch>
+      <Label id="enable" x="90" y="209" width="105" height="32" text="输出使能"/>
+      <Button id="settings" x="260" y="201" width="202" height="49" style="hero" text="设置充电上限" focusOrder="2" enabled="{live}">
+        <Event type="clicked"><Push target="setup"/></Event>
+      </Button>
+    </Screen>
+    <Screen id="setup" title="充电设置">
+      <Label id="heading" x="20" y="10" width="246" height="34" font="title" text="微电站   /   充电设置"/>
+      <Rect id="panel" style="card" x="18" y="54" width="444" height="128"/>
+      <Label id="caption" x="36" y="70" width="180" height="32" text="充电上限" color="$muted"/>
+      <Label id="number" x="301" y="64" width="136" height="42" font="digits" align="right" bind="limit" format="%d%%"/>
+      <Slider id="adjust" x="36" y="119" width="405" height="36" radius="8" thickness="8" bind="limit" mode="TwoWay" focusOrder="1">
+        <Event type="valueChanged">
+          <Set variable="delta" value="{eventValue - eventPrevious}"/>
+          <Set variable="records" index="0" value="{eventValue}"/>
+        </Event>
+      </Slider>
+      <Button id="prev" x="18" y="201" width="152" height="49" text="返回概览" focusOrder="2"><Event type="clicked"><Back/></Event></Button>
+      <Button id="review" x="260" y="201" width="202" height="49" style="hero" text="核对参数" focusOrder="3"><Event type="clicked"><Push target="review"/></Event></Button>
+    </Screen>
+    <Screen id="review" title="参数确认">
+      <Label id="heading" x="20" y="10" width="280" height="34" font="title" text="微电站   /   参数确认"/>
+      <Rect id="panel" style="card" x="18" y="54" width="444" height="128"/>
+      <Label id="value" x="36" y="67" width="345" height="30" expr="{records[0]}" format="充电上限     %d%%"/>
+      <Label id="change" x="36" y="102" width="345" height="30" bind="delta" format="最近调整     %d" color="$mint"/>
+      <Label id="last" x="36" y="137" width="345" height="30" expr="{records[1]}" format="离页功率     %d W" color="$muted"/>
+      <Button id="prev" x="18" y="201" width="152" height="49" text="继续调整" focusOrder="1"><Event type="clicked"><Back/></Event></Button>
+      <Button id="save" x="260" y="201" width="202" height="49" style="hero" text="保存并返回首页" focusOrder="2"><Event type="clicked"><Set variable="status" from="saved"/><Home/></Event></Button>
+    </Screen>
+  </Screens>
+</Project>

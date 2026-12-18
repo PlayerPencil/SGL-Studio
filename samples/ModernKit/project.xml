@@ -1,0 +1,40 @@
+<Project name="储能控制台 · 六控件">
+  <Display width="640" height="360" colorDepth="16" bufferLines="6" heap="16384" flashKiB="128" ramKiB="32"/>
+  <Fonts>
+    <Font id="body" src="system:Microsoft YaHei" size="16" bpp="2" compression="auto"/>
+    <Font id="title" src="system:Microsoft YaHei" size="20" weight="bold" bpp="2"/>
+    <Font id="digit" src="system:Consolas" size="23" weight="bold" bpp="2"/>
+  </Fonts>
+  <Theme>
+    <Style target="Label" color="#D4E3F6" font="body" align="left"/>
+    <Style target="Rect" bg="#16283E" radius="14"/>
+  </Theme>
+  <Variables>
+    <Variable name="soc" type="uint8" value="72" min="0" max="100"/>
+    <Variable name="load" type="uint8" value="62" min="0" max="100"/>
+    <Variable name="supply" type="bool" value="true"/>
+  </Variables>
+  <Screens startup="home">
+    <Screen id="home" title="储能控制" bg="#0B1728">
+      <Rect id="mark" x="19" y="17" width="5" height="20" radius="2" bg="#43E4BC"/>
+      <Label id="headline" x="35" y="9" width="245" height="36" text="VOLT   /   储能控制台" font="title" color="#F0F6FF"/>
+      <Label id="energy" x="445" y="11" width="96" height="30" text="剩余电量"/>
+      <Battery variant="modern" id="battery" x="527" y="10" width="95" height="32" color="#41DCB5" bg="#0B1728" bind="soc" cells="5" font="consolas14"/>
+      <Rect id="left" x="16" y="53" width="224" height="218"/>
+      <Rect id="right" x="252" y="53" width="372" height="218"/>
+      <Label id="power" x="33" y="62" width="150" height="28" text="负载率  /  %"/>
+      <Gauge variant="modern" id="dial" x="35" y="85" width="186" height="182" font="consolas14" bind="load" color="#49E1BE" bg="#16283E" scaleColor="#57748F" pointerColor="#E0F1FF" arcWidth="8" warningValue="85"/>
+      <Label id="trend" x="271" y="62" width="175" height="28" text="负载趋势"/>
+      <Label id="value" x="499" y="61" width="106" height="30" font="digit" align="right" color="#4DE3C3" bind="load" format="%d%%"/>
+      <Chart variant="modern" id="graph" x="270" y="97" width="336" height="116" bg="#16283E" color="#43DEBF" grid="true" gridColor="#38516A" gridAlpha="155" axisLabels="false" fill="true" fillAlpha="60" lineWidth="2" points="32" bind="load" history="18,21,34,37,35,31,38,53,57,54,58,45,42,41,49,52,48,55,66,71,87,82,74,73,61,55,48,51,58,54,59"/>
+      <Label id="out" x="271" y="225" width="136" height="30" text="输出使能"/>
+      <Switch variant="modern" id="toggle" x="550" y="224" width="56" height="30" bind="supply" mode="TwoWay" color="#39D7B5" bg="#39506C" knobColor="#F7FBFF" focusOrder="1"/>
+      <Rect id="control" x="16" y="283" width="608" height="62"/>
+      <Label id="limit" x="33" y="299" width="98" height="30" text="负载调节"/>
+      <Slider variant="modern" id="adjust" x="128" y="296" width="321" height="36" bind="load" mode="TwoWay" color="#48DDBD" bg="#39506C" knobColor="#F4FCFF" thickness="8" radius="6" focusOrder="2"/>
+      <Button variant="modern" id="reset" x="472" y="294" width="136" height="40" text="恢复默认" color="#FFFFFF" font="body" bg="#326EF5" radius="10" focusOrder="3">
+        <Event type="clicked"><Set variable="load" value="62"/></Event>
+      </Button>
+    </Screen>
+  </Screens>
+</Project>

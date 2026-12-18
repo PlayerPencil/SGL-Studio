@@ -1,0 +1,14 @@
+/* Keep generic dialog sizing (520px) out of the device viewport.
+   Reserve space for the title, status and border before fitting the frame. */
+dialog.native-preview{
+  --frame-width:min(var(--device-width),calc(94vw - 2px),calc((94vh - 100px) * var(--device-ratio)));
+  width:max(310px,calc(var(--frame-width) + 2px));
+  max-height:94vh;
+  padding:0;border:1px solid var(--line);border-radius:13px;box-shadow:0 18px 85px #071a3552;max-width:94vw;background:#fff;color:var(--text)}
+.native-preview::backdrop{background:#10203c52}
+.native-preview .row{padding:10px 16px;gap:10px}
+.native-preview .row:last-child{background:#f9fbfd}
+.native-preview .row:last-child small:first-child{color:var(--green)}
+.native-preview button{background:var(--soft)}
+.native-preview button:hover{background:var(--hi);color:var(--blue)}
+.native-frame{display:block;width:var(--frame-width);height:auto;aspect-ratio:var(--device-ratio);touch-action:none;cursor:pointer;margin:auto}

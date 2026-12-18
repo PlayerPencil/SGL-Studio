@@ -1,0 +1,4 @@
+<Screen id="home" bg="#0B1424">
+  <BatteryCell id="first" x="24" y="70" title="Cell 01" voltage="v1"/>
+  <BatteryCell id="second" x="256" y="70" title="Cell 02" voltage="v2"/>
+</Screen>

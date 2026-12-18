@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+build/
+generated/
+*.user
+*.log
+dist/
+__pycache__/

@@ -1,0 +1,63 @@
+<Project name="储能测试台">
+  <Display width="800" height="480" colorDepth="16" heap="65536" bufferLines="10"/>
+  <Fonts>
+    <Font id="title" src="system:Microsoft YaHei" size="22" weight="bold"/>
+    <Font id="body" src="system:Microsoft YaHei" size="16" charset="0123456789%.-+"/>
+    <Font id="digits" src="system:Consolas" size="30" charset="0123456789.-"/>
+  </Fonts>
+  <Variables>
+    <Variable name="temp" type="int32" min="-200" max="1000" value="324"/>
+    <Variable name="limit" type="int32" min="200" max="900" value="450"/>
+    <Variable name="index" type="uint8" min="0" max="2" value="0"/>
+    <Variable name="cells" type="array" value="3268,3257,3261"/>
+    <Variable name="status" type="string" value="待机" capacity="64"/>
+    <Variable name="enabled" type="bool" value="true"/>
+  </Variables>
+  <Timers>
+    <Timer id="sample" interval="1000" autoplay="false" repeat="true">
+      <Increment variable="temp" value="10"/>
+    </Timer>
+  </Timers>
+  <Animations>
+    <Animation id="pulse" screen="home" target="signal" property="alpha" from="50" to="255" path="easeInOut" duration="1200" repeat="true"/>
+  </Animations>
+  <Styles>
+    <Style id="panel" bg="#18273B" radius="14" borderColor="#263950" borderWidth="1"/>
+    <Style id="caption" font="body" color="#A8BCD2" align="left" height="28"/>
+  </Styles>
+  <Screens startup="home">
+    <Screen id="home" title="温度监测" bg="#101A29">
+      <Rect id="signal" x="24" y="26" width="9" height="22" radius="4" bg="#48E4C1"/>
+      <Label id="header" x="44" y="17" width="420" height="36" font="title" text="储能测试台   /   温度监测" align="left"/>
+      <Label id="state" x="626" y="18" width="146" height="36" font="body" bind="status" color="#48E4C1" align="right"/>
+      <Rect id="readings" x="24" y="75" width="752" height="106" style="panel">
+        <Label id="tCaption" x="20" y="12" width="200" style="caption" text="当前温度  /  ℃"/>
+        <Label id="t" x="20" y="43" width="180" height="46" bind="temp" decimals="1" align="left" font="digits" color="{temp > limit ? '#FF916C' : '#48E4C1'}"/>
+        <Label id="marginCaption" x="266" y="12" width="210" style="caption" text="温度余量  /  ℃"/>
+        <Label id="marginValue" x="266" y="43" width="180" height="46" expr="{limit - temp}" decimals="1" align="left" font="digits"/>
+        <Label id="voltageCaption" x="516" y="12" width="200" style="caption" text="单体电压  /  mV"/>
+        <Label id="voltage" x="516" y="43" width="180" height="46" expr="{cells[index]}" font="digits" align="left"/>
+      </Rect>
+      <Rect id="plot" x="24" y="197" width="469" height="190" style="panel">
+        <Label id="trend" x="20" y="10" width="248" style="caption" text="实时温度   /   报警阈值"/>
+        <Label id="alert" x="277" y="10" width="170" height="28" font="body" color="#FF916C" text="温度超限" visible="{temp > limit &amp;&amp; enabled}"/>
+        <Chart id="chart" x="14" y="48" width="439" height="124" points="32" min="0" max="1000" bind="temp" series="limit" seriesColors="#FF916C" history="240,290,300,320,298,313" color="#48E4C1" bg="#18273B" grid="true" lineWidth="2" fill="false"/>
+      </Rect>
+      <Rect id="setup" x="509" y="197" width="267" height="190" style="panel">
+        <Label id="threshold" x="16" y="10" width="222" style="caption" text="报警阈值  /  ℃"/>
+        <Stepper id="step" focusOrder="1" buttonColor="#234868" signColor="#48E4C1" borderColor="#365573" borderWidth="1" radius="7" x="16" y="42" width="235" height="40" min="200" max="900" step="10" decimals="1" bind="limit" mode="TwoWay" font="body" color="#E3EEFB" bg="#283C56"/>
+        <Checkbox id="alarm" focusOrder="2" checkColor="#102237" bg="#48E4C1" x="16" y="92" width="220" height="30" bind="enabled" mode="TwoWay" font="body" text="启用报警" color="#C3D6E9"/>
+        <Dropdown id="cell" focusOrder="3" selectedColor="#23615F" borderColor="#365573" borderWidth="1" radius="7" x="16" y="134" width="235" height="40" items="电芯 01|电芯 02|电芯 03" bind="index" mode="TwoWay" font="body" color="#E3EEFB" bg="#283C56"/>
+      </Rect>
+      <Button id="start" focusOrder="4" x="24" y="407" width="228" height="49" text="开始升温" bg="#48E4C1" color="#102237" font="body" radius="8">
+        <Event type="clicked"><Start target="sample"/><Set variable="status" value="采样中"/></Event>
+      </Button>
+      <Button id="pause" focusOrder="5" x="267" y="407" width="226" height="49" text="暂停" bg="#283C56" font="body" radius="8">
+        <Event type="clicked"><Stop target="sample"/><Set variable="status" value="已暂停"/></Event>
+      </Button>
+      <Button id="reset" focusOrder="6" x="509" y="407" width="267" height="49" text="长按复位" bg="#283C56" font="body" radius="8">
+        <Event type="longClicked"><Stop target="sample"/><Set variable="status" value="待机"/><Set variable="temp" value="324"/></Event>
+      </Button>
+    </Screen>
+  </Screens>
+</Project>

@@ -1,0 +1,48 @@
+/* The original Panel Studio layout rules live in style.css. */
+#model span{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+#dialogtop h3{margin-right:10px}
+#content .hotkey{font-family:Consolas;color:#51627c}
+#content .guide{display:grid;grid-template-columns:1fr auto;gap:12px}
+#pop{max-height:75vh;overflow:auto}
+#pop button span{margin-left:auto;color:var(--dim);font-size:12px}
+#projectName:empty:before{content:"载入工程"}
+#budgetBadge{color:var(--dim)}
+#toast{max-height:60vh;overflow:auto;overflow-wrap:anywhere;user-select:text}
+#edTabs{gap:12px}
+#edTabs .sp{min-width:0}
+#edTabs [data-a=apply]{color:#205ad9}
+#edTabs [data-a=wrap].on{border-bottom-color:transparent}
+#editor .CodeMirror{width:100%;height:100%;background:#142037;color:#c3e5f9;font:14px/1.7 Consolas,"Microsoft YaHei UI",monospace;user-select:text}
+#editor .CodeMirror-gutters{background:#101b2e;border:0;min-width:44px}
+#editor .CodeMirror-linenumber{color:#8399ba;padding:0 9px 0 7px}
+#editor .CodeMirror-lines{padding:16px 0}
+#editor .CodeMirror pre.CodeMirror-line,#editor .CodeMirror pre.CodeMirror-line-like{padding:0 16px}
+#editor .CodeMirror-cursor{border-left:1.5px solid white}
+#editor .CodeMirror-activeline-background{background:#1b2d49}
+#editor .CodeMirror-selected{background:#315584}
+#editor .CodeMirror-dialog{padding:7px 12px;background:#233451;color:#ddeafe}
+#editor .CodeMirror-dialog input{width:230px!important;color:white}
+#editor .cm-tag,#editor .cm-keyword{color:#74bdff}
+#editor .cm-bracket,#editor .cm-operator,#editor .cm-meta{color:#a5b7d4}
+#editor .cm-attribute,#editor .cm-type{color:#c4aeff}
+#editor .cm-string,#editor .cm-number{color:#72ddbb}
+#editor .cm-comment{color:#88a1b7}
+#editor .cm-def,#editor .cm-variable{color:#c3e5f9}
+#editor .cm-error{color:#ff8989}
+.CodeMirror-hints{border:1px solid #dce2ea;border-radius:7px;font-family:Consolas,"Microsoft YaHei UI",monospace}
+.CodeMirror-hint{line-height:1.8;padding:2px 12px}
+li.CodeMirror-hint-active{background:#2862eb}
+@media(max-width:1060px){header{padding:0 8px}.brand:after{margin:0}#projectName{max-width:90px}header>button{padding:0 6px}#modes button{padding:0 7px}.brand{font-size:15px}}
+
+#mcpState[data-state=listening]{color:var(--blue)}
+#mcpState[data-state=connected]{color:var(--green)}
+#mcpState[data-state=error]{color:#d54858}
+#modal:has(#mcpPanel){width:570px}
+#mcpPanel{display:flex;flex-direction:column;gap:12px}
+#mcpPanel .note strong{margin:0}
+#mcpPanel .note p{margin-top:6px}
+#mcpPanel button{flex:none}
+#mcpConfig{height:clamp(145px,26vh,226px);line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;resize:vertical}
+#mcpLog{max-height:clamp(88px,17vh,165px)}
+#mcpError{overflow-wrap:anywhere}
+#mcpFeedback{font-size:12px}

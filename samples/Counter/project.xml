@@ -1,0 +1,12 @@
+<Project name="Counter">
+  <Display width="320" height="240"/>
+  <Variables><Variable name="count" type="int32" value="0" min="0" max="99"/></Variables>
+  <Screens startup="home">
+    <Screen id="home" bg="#101828">
+      <Label id="counter" x="60" y="36" width="200" height="60" bind="count" format="%d"/>
+      <Button id="plus" x="80" y="130" width="160" height="60" text="+1" radius="10">
+        <Event type="clicked"><Increment variable="count" value="1"/></Event>
+      </Button>
+    </Screen>
+  </Screens>
+</Project>

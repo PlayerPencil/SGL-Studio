@@ -1,0 +1,4 @@
+interface:
+  display_name: "SGL Studio 操作助手"
+  short_description: "指导 AI 设计与验证 SGL 界面、使用桌面 MCP、生成 C 并核对板级集成"
+  default_prompt: "使用 $sgl-studio 检查当前工程，按我的要求修改并验证界面。"

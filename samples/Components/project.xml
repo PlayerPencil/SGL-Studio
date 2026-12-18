@@ -1,0 +1,10 @@
+<Project name="Cells">
+  <Display width="480" height="272"/>
+  <Styles><Style id="card" bg="#183750" radius="14" width="200" height="130"/></Styles>
+  <Variables>
+    <Variable name="v1" type="uint16" value="3315"/>
+    <Variable name="v2" type="uint16" value="3320"/>
+  </Variables>
+  <Components><Component src="BatteryCell.xml"/></Components>
+  <Screens startup="home"><Screen src="home.xml"/></Screens>
+</Project>

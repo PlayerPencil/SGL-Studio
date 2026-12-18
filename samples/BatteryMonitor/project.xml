@@ -1,0 +1,50 @@
+<Project name="储能监控 · Energy">
+  <Display width="800" height="480" colorDepth="16"/>
+  <Fonts>
+    <Font id="cn" src="system:Microsoft YaHei" size="19"/>
+    <Font id="titleFont" src="system:Microsoft YaHei" size="24"/>
+    <Font id="metric" src="system:Consolas" size="48"/>
+  </Fonts>
+  <Variables>
+    <Variable name="soc" type="uint8" value="85" min="0" max="100"/>
+    <Variable name="power" type="int32" value="875" min="-5000" max="5000"/>
+    <Variable name="running" type="bool" value="true"/>
+  </Variables>
+  <Screens startup="home">
+    <Screen id="home" bg="#0B1424">
+      <Rect id="accent" x="32" y="30" width="6" height="26" bg="#38D4B1" radius="3"/>
+      <Label id="title" x="46" y="19" width="160" height="48" text="储能监控系统" font="titleFont"/>
+      <Label id="device" x="568" y="22" width="200" height="42" text="BMS   /   01" font="consolas23" color="#83A4C3"/>
+      <Rect id="socCard" x="32" y="84" width="356" height="165" bg="#182941" radius="16"/>
+      <Rect id="powerCard" x="412" y="84" width="356" height="165" bg="#182941" radius="16"/>
+      <Label id="socTitle" x="60" y="100" width="120" height="36" text="剩余电量" font="cn" color="#B3CBE2"/>
+      <Label id="socText" x="60" y="137" width="130" height="65" bind="soc" format="%u%%" font="metric" color="#4BE0BD"/>
+      <Progress id="socBar" x="68" y="211" width="284" height="10" bind="soc" color="#38D4B1" bg="#304762"/>
+      <Label id="powerTitle" x="442" y="100" width="120" height="36" text="实时功率" font="cn" color="#B3CBE2"/>
+      <Label id="watts" x="434" y="139" width="236" height="65" bind="power" format="%d W" font="metric"/>
+      <Label id="note" x="440" y="201" width="130" height="32" text="直流输出" font="cn" color="#76ACFF"/>
+      <Label id="adjust" x="30" y="278" width="120" height="42" text="电量调节" font="cn"/>
+      <Slider id="socSlider" x="173" y="286" width="422" height="26" bind="soc" mode="TwoWay" min="0" max="100" color="#38D4B1" bg="#304762"/>
+      <Button id="plus" x="638" y="274" width="130" height="50" text="+ 5%" radius="10" bg="#254360">
+        <Event type="clicked"><Increment variable="soc" value="5"/></Event>
+      </Button>
+      <Rect id="separator" x="32" y="354" width="736" height="2" bg="#253850"/>
+      <Label id="output" x="30" y="386" width="120" height="52" text="输出使能" font="cn"/>
+      <Switch id="outputSwitch" x="169" y="394" width="76" height="36" bind="running" mode="TwoWay"/>
+      <Button id="details" x="568" y="383" width="200" height="56" text="参数设置" font="cn" radius="10" bg="#2463DC">
+        <Event type="clicked"><Navigate target="settings"/></Event>
+      </Button>
+    </Screen>
+    <Screen id="settings" bg="#0B1424">
+      <Label id="title" x="32" y="24" width="160" height="46" text="参数设置" font="titleFont"/>
+      <Label id="level" x="200" y="108" width="400" height="70" bind="soc" format="电量  %u%%" font="titleFont"/>
+      <Slider id="adjust" x="120" y="199" width="560" height="30" bind="soc" mode="TwoWay"/>
+      <Button id="reset" x="120" y="304" width="240" height="60" text="恢复默认电量" font="cn" radius="12" bg="#254360">
+        <Event type="clicked"><Set variable="soc" value="85"/></Event>
+      </Button>
+      <Button id="back" x="440" y="304" width="240" height="60" text="返回首页" font="cn" radius="12" bg="#2463DC">
+        <Event type="clicked"><Navigate target="home"/></Event>
+      </Button>
+    </Screen>
+  </Screens>
+</Project>

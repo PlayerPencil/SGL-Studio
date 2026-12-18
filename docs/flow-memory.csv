@@ -1,0 +1,6 @@
+"profile","flashBytes","staticRamIncludingHeapBytes","displayBufferBytes","ramWithDisplayExcludingStackBytes","heapPoolBytes","engineBytes","startupBytes","setupImmediateBytes","setupSettledBytes","reviewImmediateBytes","reviewSettledBytes","homeReturnImmediateBytes","homeReturnSettledBytes","sampledPeakBytes","settleMs"
+"all","32356","17320","5760","23080","16384","72","2244","2244","2244","2244","2244","2244","2244","2244","100"
+"cache0","33488","17324","5760","23084","16384","72","1144","1688","644","1200","656","1700","1144","1700","100"
+"cache1","33596","17324","5760","23084","16384","72","1144","1688","1688","2244","1200","2244","1700","2244","100"
+"cache0-home","33472","17324","5760","23084","16384","72","1144","1688","1688","2244","1700","1700","1144","2244","100"
+"cache0-8k","33488","9132","5760","14892","8192","72","1144","1688","644","1200","656","1700","1144","1700","100"

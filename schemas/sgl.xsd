@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="identifier">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z][A-Za-z0-9_]{0,62}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="variableType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="bool"/><xs:enumeration value="string"/><xs:enumeration value="array"/><xs:enumeration value="int32"/>
+      <xs:enumeration value="uint8"/><xs:enumeration value="uint16"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="Project">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="Display">
+          <xs:complexType>
+            <xs:attribute name="width" type="xs:positiveInteger"/>
+            <xs:attribute name="height" type="xs:positiveInteger"/>
+            <xs:attribute name="colorDepth" type="xs:integer" />
+            <xs:attribute name="touchTolerance"><xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="2"/><xs:maxInclusive value="64"/></xs:restriction></xs:simpleType></xs:attribute>
+            <xs:attribute name="touchReleaseMs"><xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="200"/></xs:restriction></xs:simpleType></xs:attribute>
+            <xs:attribute name="touchTrigger"><xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="event"/><xs:enumeration value="press"/><xs:enumeration value="click"/></xs:restriction></xs:simpleType></xs:attribute>
+            <xs:anyAttribute processContents="skip"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Variables" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="Variable" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="name" type="identifier" use="required"/>
+                <xs:attribute name="type" type="variableType" use="required"/>
+                <xs:attribute name="value" type="xs:string" use="required"/>
+                <xs:attribute name="capacity" type="xs:positiveInteger"/><xs:attribute name="min" type="xs:int"/><xs:attribute name="max" type="xs:int"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Images" minOccurs="0"/><xs:element name="Fonts" minOccurs="0"/>
+        <xs:element name="Timers" minOccurs="0"/><xs:element name="Animations" minOccurs="0"/>
+        <xs:element name="Theme" minOccurs="0"/><xs:element name="Styles" minOccurs="0"/><xs:element name="Components" minOccurs="0"/>
+        <xs:element name="Screens">
+          <xs:complexType><xs:sequence>
+            <xs:element name="Screen" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:sequence><xs:any minOccurs="0" maxOccurs="unbounded" processContents="lax"/></xs:sequence>
+                <xs:attribute name="id" type="identifier"/>
+                <xs:attribute name="src" type="xs:string"/>
+                <xs:anyAttribute processContents="skip"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence><xs:attribute name="startup" type="identifier"/><xs:attribute name="history" type="xs:positiveInteger"/><xs:attribute name="schedule" type="xs:string"/><xs:attribute name="cachePages" type="xs:nonNegativeInteger"/></xs:complexType>
+        </xs:element>
+      </xs:all>
+      <xs:anyAttribute processContents="skip"/>
+    </xs:complexType>
+    <xs:unique name="uniqueVariable"><xs:selector xpath="Variables/Variable"/><xs:field xpath="@name"/></xs:unique>
+  </xs:element>
+  <xs:complexType name="widget">
+    <xs:sequence><xs:any minOccurs="0" maxOccurs="unbounded" processContents="lax"/></xs:sequence>
+    <xs:attribute name="id" type="identifier"/>
+    <xs:attribute name="bind" type="xs:string"/>
+    <xs:attribute name="mode">
+      <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="OneWay"/><xs:enumeration value="TwoWay"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:anyAttribute processContents="skip"/>
+  </xs:complexType>
+  <xs:element name="Rect" type="widget"/><xs:element name="Button" type="widget"/>
+  <xs:element name="Arc" type="widget"/><xs:element name="Chart" type="widget"/>
+  <xs:element name="Label" type="widget"/><xs:element name="Slider" type="widget"/>
+  <xs:element name="Progress" type="widget"/><xs:element name="Switch" type="widget"/>
+  <xs:element name="Line" type="widget"/><xs:element name="Image" type="widget"/>
+</xs:schema>

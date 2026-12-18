@@ -1,0 +1,8 @@
+<Component name="BatteryCell">
+  <View>
+    <Rect style="card">
+      <Label id="title" x="10" y="12" width="180" height="40" text="${title}" color="#8FD7FF"/>
+      <Label id="voltage" x="10" y="62" width="180" height="40" bind="${voltage}" format="%u mV"/>
+    </Rect>
+  </View>
+</Component>

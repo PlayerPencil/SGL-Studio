@@ -1,0 +1,215 @@
+<Project name="储能监控面板">
+  <Display width="800" height="480" colorDepth="16" />
+  <Fonts>
+    <Font bpp="4" compression="auto" id="hero" src="system:Microsoft YaHei" size="21" weight="bold" />
+    <Font bpp="4" compression="auto" id="cn" src="system:Microsoft YaHei" size="16" weight="normal" />
+    <Font bpp="4" compression="auto" id="small" src="system:Microsoft YaHei" size="14" weight="normal" />
+    <Font bpp="4" compression="auto" id="heading" src="system:Microsoft YaHei" size="18" weight="bold" />
+    <Font bpp="4" compression="auto" id="num" src="system:Microsoft YaHei" size="34" weight="bold" />
+    <Font bpp="4" compression="auto" id="big" src="system:Microsoft YaHei" size="52" weight="bold" />
+    <Font bpp="4" compression="auto" id="value" src="system:Microsoft YaHei" size="24" weight="bold" />
+    <Font bpp="4" compression="auto" id="action" src="system:Microsoft YaHei" size="17" weight="bold" />
+  </Fonts>
+  <Variables>
+    <Variable name="soc" type="uint8" value="76" min="0" max="100" />
+    <Variable name="voltage" type="uint8" value="52" min="0" max="100" />
+    <Variable name="current" type="uint8" value="18" min="0" max="100" />
+    <Variable name="temp" type="uint8" value="32" min="0" max="100" />
+    <Variable name="power" type="uint16" value="935" min="0" max="5000" />
+    <Variable name="limit" type="uint8" value="54" min="0" max="60" />
+    <Variable name="light" type="uint8" value="72" min="0" max="100" />
+    <Variable name="running" type="bool" value="true" />
+    <Variable name="cell01" type="uint16" value="3260" min="0" max="5000" />
+    <Variable name="cell02" type="uint16" value="3262" min="0" max="5000" />
+    <Variable name="cell03" type="uint16" value="3258" min="0" max="5000" />
+    <Variable name="cell04" type="uint16" value="3257" min="0" max="5000" />
+    <Variable name="cell05" type="uint16" value="3263" min="0" max="5000" />
+    <Variable name="cell06" type="uint16" value="3265" min="0" max="5000" />
+    <Variable name="cell07" type="uint16" value="3261" min="0" max="5000" />
+    <Variable name="cell08" type="uint16" value="3262" min="0" max="5000" />
+    <Variable name="cell09" type="uint16" value="3259" min="0" max="5000" />
+    <Variable name="cell10" type="uint16" value="3261" min="0" max="5000" />
+    <Variable name="cell11" type="uint16" value="3266" min="0" max="5000" />
+    <Variable name="cell12" type="uint16" value="3254" min="0" max="5000" />
+  </Variables>
+  <Screens startup="home">
+    <Screen id="home" title="运行概览" bg="#101A29">
+      <Rect id="logo0" x="24" y="25" width="8" height="20" bg="#4DE5CA" radius="2" />
+      <Rect id="logo1" x="35" y="18" width="8" height="27" bg="#71A5FF" radius="2" />
+      <Rect id="logo2" x="46" y="29" width="8" height="16" bg="#4DE5CA" radius="2" />
+      <Label id="brand" x="60" y="13" width="183" height="38" font="hero" color="#ECF4FF" text="VOLT / 储能系统" />
+      <Label id="unit" x="335" y="15" width="130" height="34" font="cn" color="#9BB0C7" text="ESS  —  01" />
+      <Rect id="status" x="631" y="28" width="8" height="8" bg="#4DE5CA" radius="4" />
+      <Label id="panelInfo" x="641" y="15" width="139" height="34" font="cn" color="#9BB0C7" text="SGL  /  RGB565" />
+      <Rect id="rule" x="24" y="61" width="752" height="2" bg="#203044" radius="0" />
+      <Rect id="charge" x="24" y="80" width="290" height="320" bg="#192739" radius="12" />
+      <Label id="remaining" x="36" y="93" width="112" height="36" font="heading" color="#ECF4FF" text="剩余电量" />
+      <Rect id="badge" x="217" y="98" width="75" height="26" bg="#16413F" radius="13" />
+      <Label id="tag" x="217" y="96" width="75" height="29" font="small" color="#4DE5CA" text="电量" />
+      <Arc id="gauge" x="63" y="142" width="212" height="212" startAngle="135" sweep="270" thickness="12" bind="soc" bg="#33495E" color="#4DE5CA" />
+      <Label id="chargeLabel" x="109" y="184" width="120" height="32" font="cn" color="#9BB0C7" text="SOC" />
+      <Label id="percent" x="70" y="211" width="198" height="78" font="big" color="#ECF4FF" bind="soc" format="%d%%" />
+      <Label id="chargeHint" x="45" y="341" width="248" height="32" font="small" color="#9BB0C7" text="电池荷电状态  /  SOC" />
+      <Rect id="voltageCard" x="330" y="80" width="140" height="115" bg="#192739" radius="12" />
+      <Rect id="voltageMark" x="345" y="101" width="4" height="16" bg="#71A5FF" radius="2" />
+      <Label id="voltageTitle" x="352" y="92" width="56" height="34" font="cn" color="#9BB0C7" text="总电压" />
+      <Label id="voltageValue" x="335" y="126" width="80" height="51" font="num" color="#ECF4FF" bind="voltage" format="%u" />
+      <Label id="voltageUnit" x="414" y="134" width="34" height="40" font="heading" color="#71A5FF" text="V" />
+      <Rect id="currentCard" x="483" y="80" width="140" height="115" bg="#192739" radius="12" />
+      <Rect id="currentMark" x="498" y="101" width="4" height="16" bg="#4DE5CA" radius="2" />
+      <Label id="currentTitle" x="505" y="92" width="56" height="34" font="cn" color="#9BB0C7" text="电流" />
+      <Label id="currentValue" x="488" y="126" width="80" height="51" font="num" color="#ECF4FF" bind="current" format="%u" />
+      <Label id="currentUnit" x="567" y="134" width="34" height="40" font="heading" color="#4DE5CA" text="A" />
+      <Rect id="tempCard" x="636" y="80" width="140" height="115" bg="#192739" radius="12" />
+      <Rect id="tempMark" x="651" y="101" width="4" height="16" bg="#FFBD73" radius="2" />
+      <Label id="tempTitle" x="658" y="92" width="56" height="34" font="cn" color="#9BB0C7" text="温度" />
+      <Label id="tempValue" x="641" y="126" width="80" height="51" font="num" color="#ECF4FF" bind="temp" format="%u" />
+      <Label id="tempUnit" x="720" y="134" width="34" height="40" font="heading" color="#FFBD73" text="°C" />
+      <Rect id="plot" x="330" y="210" width="446" height="190" bg="#192739" radius="12" />
+      <Label id="plotTitle" x="342" y="222" width="100" height="35" font="heading" color="#ECF4FF" text="功率趋势" />
+      <Label id="watts" x="627" y="217" width="137" height="42" font="value" color="#4DE5CA" bind="power" format="%d W" />
+      <Chart id="trend" x="347" y="264" width="410" height="101" bind="power" min="0" max="5000" points="60" history="630,680,650,710,820,885,970,1050,1070,1300,1540,1470,1680,1780,1670,1560,1780,2150,2750,3080,3020,2930,2970,2900,2750,2510,2130,1860,1820,1580,1660,1700,2240,2440,2270,2090,2170,2450,3010,3160,3240,3570,3390,3150,2850,2390,2150,2180,2060,1970,1650,1550,1590,1620,1300,1100,1090,930,915" bg="#192739" color="#4DE5CA" />
+      <Label id="sampling" x="338" y="364" width="133" height="32" font="small" color="#9BB0C7" text="最近 60 次采样" />
+      <Label id="scale" x="633" y="364" width="132" height="32" font="small" color="#9BB0C7" text="0 – 5000 W" />
+      <Button id="navhome" x="13" y="418" width="95" height="46" text="运行概览" bg="#101A29" radius="5" font="action" color="#4DE5CA">
+        <Event type="clicked">
+          <Navigate target="home" />
+        </Event>
+      </Button>
+      <Rect id="selected" x="25" y="471" width="71" height="4" bg="#4DE5CA" radius="2" />
+      <Button id="navcells" x="115" y="418" width="95" height="46" text="电芯信息" bg="#101A29" radius="5" font="action" color="#9BB0C7">
+        <Event type="clicked">
+          <Navigate target="cells" />
+        </Event>
+      </Button>
+      <Button id="navsettings" x="217" y="418" width="95" height="46" text="参数设置" bg="#101A29" radius="5" font="action" color="#9BB0C7">
+        <Event type="clicked">
+          <Navigate target="settings" />
+        </Event>
+      </Button>
+      <Label id="enableLabel" x="559" y="419" width="115" height="46" font="action" color="#ECF4FF" text="输出使能" />
+      <Switch id="enable" x="691" y="426" width="84" height="35" bind="running" mode="TwoWay" bg="#33495E" color="#4DE5CA" />
+    </Screen>
+    <Screen id="cells" title="电芯信息" bg="#101A29">
+      <Rect id="logo0" x="24" y="25" width="8" height="20" bg="#4DE5CA" radius="2" />
+      <Rect id="logo1" x="35" y="18" width="8" height="27" bg="#71A5FF" radius="2" />
+      <Rect id="logo2" x="46" y="29" width="8" height="16" bg="#4DE5CA" radius="2" />
+      <Label id="brand" x="60" y="13" width="183" height="38" font="hero" color="#ECF4FF" text="VOLT / 储能系统" />
+      <Label id="unit" x="335" y="15" width="130" height="34" font="cn" color="#9BB0C7" text="ESS  —  01" />
+      <Rect id="status" x="631" y="28" width="8" height="8" bg="#4DE5CA" radius="4" />
+      <Label id="panelInfo" x="641" y="15" width="139" height="34" font="cn" color="#9BB0C7" text="SGL  /  RGB565" />
+      <Rect id="rule" x="24" y="61" width="752" height="2" bg="#203044" radius="0" />
+      <Label id="cellTitle" x="20" y="73" width="160" height="42" font="heading" color="#ECF4FF" text="电芯电压 / mV" />
+      <Rect id="cell01Card" x="24" y="126" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell01Id" x="32" y="146" width="44" height="38" font="cn" color="#9BB0C7" text="01" />
+      <Label id="cell01Value" x="82" y="143" width="105" height="42" font="value" color="#ECF4FF" bind="cell01" format="%u" />
+      <Rect id="cell02Card" x="215" y="126" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell02Id" x="223" y="146" width="44" height="38" font="cn" color="#9BB0C7" text="02" />
+      <Label id="cell02Value" x="273" y="143" width="105" height="42" font="value" color="#ECF4FF" bind="cell02" format="%u" />
+      <Rect id="cell03Card" x="406" y="126" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell03Id" x="414" y="146" width="44" height="38" font="cn" color="#9BB0C7" text="03" />
+      <Label id="cell03Value" x="464" y="143" width="105" height="42" font="value" color="#ECF4FF" bind="cell03" format="%u" />
+      <Rect id="cell04Card" x="597" y="126" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell04Id" x="605" y="146" width="44" height="38" font="cn" color="#9BB0C7" text="04" />
+      <Label id="cell04Value" x="655" y="143" width="105" height="42" font="value" color="#ECF4FF" bind="cell04" format="%u" />
+      <Rect id="cell05Card" x="24" y="218" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell05Id" x="32" y="238" width="44" height="38" font="cn" color="#9BB0C7" text="05" />
+      <Label id="cell05Value" x="82" y="235" width="105" height="42" font="value" color="#ECF4FF" bind="cell05" format="%u" />
+      <Rect id="cell06Card" x="215" y="218" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell06Id" x="223" y="238" width="44" height="38" font="cn" color="#9BB0C7" text="06" />
+      <Label id="cell06Value" x="273" y="235" width="105" height="42" font="value" color="#ECF4FF" bind="cell06" format="%u" />
+      <Rect id="cell07Card" x="406" y="218" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell07Id" x="414" y="238" width="44" height="38" font="cn" color="#9BB0C7" text="07" />
+      <Label id="cell07Value" x="464" y="235" width="105" height="42" font="value" color="#ECF4FF" bind="cell07" format="%u" />
+      <Rect id="cell08Card" x="597" y="218" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell08Id" x="605" y="238" width="44" height="38" font="cn" color="#9BB0C7" text="08" />
+      <Label id="cell08Value" x="655" y="235" width="105" height="42" font="value" color="#ECF4FF" bind="cell08" format="%u" />
+      <Rect id="cell09Card" x="24" y="310" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell09Id" x="32" y="330" width="44" height="38" font="cn" color="#9BB0C7" text="09" />
+      <Label id="cell09Value" x="82" y="327" width="105" height="42" font="value" color="#ECF4FF" bind="cell09" format="%u" />
+      <Rect id="cell10Card" x="215" y="310" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell10Id" x="223" y="330" width="44" height="38" font="cn" color="#9BB0C7" text="10" />
+      <Label id="cell10Value" x="273" y="327" width="105" height="42" font="value" color="#ECF4FF" bind="cell10" format="%u" />
+      <Rect id="cell11Card" x="406" y="310" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell11Id" x="414" y="330" width="44" height="38" font="cn" color="#9BB0C7" text="11" />
+      <Label id="cell11Value" x="464" y="327" width="105" height="42" font="value" color="#4DE5CA" bind="cell11" format="%u" />
+      <Rect id="cell12Card" x="597" y="310" width="179" height="79" bg="#192739" radius="12" />
+      <Label id="cell12Id" x="605" y="330" width="44" height="38" font="cn" color="#9BB0C7" text="12" />
+      <Label id="cell12Value" x="655" y="327" width="105" height="42" font="value" color="#ECF4FF" bind="cell12" format="%u" />
+      <Button id="navhome" x="13" y="418" width="95" height="46" text="运行概览" bg="#101A29" radius="5" font="action" color="#9BB0C7">
+        <Event type="clicked">
+          <Navigate target="home" />
+        </Event>
+      </Button>
+      <Button id="navcells" x="115" y="418" width="95" height="46" text="电芯信息" bg="#101A29" radius="5" font="action" color="#4DE5CA">
+        <Event type="clicked">
+          <Navigate target="cells" />
+        </Event>
+      </Button>
+      <Rect id="selected" x="127" y="471" width="71" height="4" bg="#4DE5CA" radius="2" />
+      <Button id="navsettings" x="217" y="418" width="95" height="46" text="参数设置" bg="#101A29" radius="5" font="action" color="#9BB0C7">
+        <Event type="clicked">
+          <Navigate target="settings" />
+        </Event>
+      </Button>
+      <Button id="back" x="620" y="419" width="156" height="46" text="返回概览" bg="#4DE5CA" radius="5" font="action" color="#101A29">
+        <Event type="clicked">
+          <Navigate target="home" />
+        </Event>
+      </Button>
+    </Screen>
+    <Screen id="settings" title="参数设置" bg="#101A29">
+      <Rect id="logo0" x="24" y="25" width="8" height="20" bg="#4DE5CA" radius="2" />
+      <Rect id="logo1" x="35" y="18" width="8" height="27" bg="#71A5FF" radius="2" />
+      <Rect id="logo2" x="46" y="29" width="8" height="16" bg="#4DE5CA" radius="2" />
+      <Label id="brand" x="60" y="13" width="183" height="38" font="hero" color="#ECF4FF" text="VOLT / 储能系统" />
+      <Label id="unit" x="335" y="15" width="130" height="34" font="cn" color="#9BB0C7" text="ESS  —  01" />
+      <Rect id="status" x="631" y="28" width="8" height="8" bg="#4DE5CA" radius="4" />
+      <Label id="panelInfo" x="641" y="15" width="139" height="34" font="cn" color="#9BB0C7" text="SGL  /  RGB565" />
+      <Rect id="rule" x="24" y="61" width="752" height="2" bg="#203044" radius="0" />
+      <Label id="settingsTitle" x="18" y="69" width="112" height="46" font="heading" color="#ECF4FF" text="参数设置" />
+      <Rect id="chargeLimit" x="24" y="124" width="752" height="81" bg="#192739" radius="12" />
+      <Label id="limitName" x="39" y="144" width="146" height="40" font="heading" color="#ECF4FF" text="充电上限 / V" />
+      <Button id="minus" x="542" y="140" width="54" height="48" text="−" bg="#253951" radius="5" font="action" color="#ECF4FF">
+        <Event type="clicked">
+          <Increment variable="limit" value="-1" />
+        </Event>
+      </Button>
+      <Button id="plus" x="700" y="140" width="54" height="48" text="+" bg="#253951" radius="5" font="action" color="#ECF4FF">
+        <Event type="clicked">
+          <Increment variable="limit" value="1" />
+        </Event>
+      </Button>
+      <Label id="limitValue" x="600" y="140" width="96" height="48" font="value" color="#ECF4FF" bind="limit" format="%d" />
+      <Rect id="lightCard" x="24" y="222" width="752" height="81" bg="#192739" radius="12" />
+      <Label id="lightTitle" x="35" y="240" width="110" height="44" font="heading" color="#ECF4FF" text="屏幕亮度" />
+      <Slider id="lightSlider" x="165" y="249" width="483" height="28" bind="light" mode="TwoWay" bg="#34485F" color="#4DE5CA" />
+      <Label id="lightValue" x="653" y="240" width="98" height="44" font="heading" color="#4DE5CA" bind="light" format="%d%%" />
+      <Rect id="socCard" x="24" y="316" width="752" height="81" bg="#192739" radius="12" />
+      <Label id="socTitle" x="35" y="334" width="110" height="44" font="heading" color="#ECF4FF" text="电量模拟" />
+      <Slider id="socSlider" x="165" y="343" width="483" height="28" bind="soc" mode="TwoWay" bg="#34485F" color="#4DE5CA" />
+      <Label id="socValue" x="653" y="334" width="98" height="44" font="heading" color="#4DE5CA" bind="soc" format="%d%%" />
+      <Button id="navhome" x="13" y="418" width="95" height="46" text="运行概览" bg="#101A29" radius="5" font="action" color="#9BB0C7">
+        <Event type="clicked">
+          <Navigate target="home" />
+        </Event>
+      </Button>
+      <Button id="navcells" x="115" y="418" width="95" height="46" text="电芯信息" bg="#101A29" radius="5" font="action" color="#9BB0C7">
+        <Event type="clicked">
+          <Navigate target="cells" />
+        </Event>
+      </Button>
+      <Button id="navsettings" x="217" y="418" width="95" height="46" text="参数设置" bg="#101A29" radius="5" font="action" color="#4DE5CA">
+        <Event type="clicked">
+          <Navigate target="settings" />
+        </Event>
+      </Button>
+      <Rect id="selected" x="229" y="471" width="71" height="4" bg="#4DE5CA" radius="2" />
+      <Button id="back" x="620" y="419" width="156" height="46" text="返回概览" bg="#4DE5CA" radius="5" font="action" color="#101A29">
+        <Event type="clicked">
+          <Navigate target="home" />
+        </Event>
+      </Button>
+    </Screen>
+  </Screens>
+</Project>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'"><link rel="stylesheet" href="native.css"><title>SGL Studio</title><link rel="icon" href="mark.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cm/lib/codemirror.css"><link rel="stylesheet" href="cm/addon/dialog/dialog.css"><link rel="stylesheet" href="cm/addon/hint/show-hint.css"><link rel="stylesheet" href="shell.css"><link rel="stylesheet" href="surface.css"><link rel="stylesheet" href="inspector.css"></head>
+<body>
+<header>
+<div class="brand"><img src="mark.png">SGL Studio</div><button data-a="file" id="file"><span id="projectName">载入工程</span><i i="down"></i></button>
+<nav id="modes"><button data-a="design" class="on"><i i="layout"></i>设计</button><button data-a="xml"><i i="code"></i>代码</button><button data-a="sim"><i i="play"></i>仿真</button></nav>
+<div class="sp"></div>
+<button data-a="open" title="打开工程  Ctrl+O"><img src="project.png" width="20" height="20" alt=""><span>打开</span></button><button data-a="save" title="保存工程  Ctrl+S"><i i="save"></i>保存</button><button data-a="native" title="使用 SGL 渲染和处理输入"><i i="play"></i>原生仿真</button><div class="pair"><button data-a="export" title="导出 C/H 源文件、资源和移植说明"><i i="box"></i><span>生成 C</span></button><button data-a="folder" title="打开生成目录"><i i="folder"></i></button></div></header>
+<div class="shell">
+<aside id="rail"><button title="工作区" data-a="pages"><i i="pages"></i>页面</button><button data-a="widgets"><i i="grid"></i>控件</button><button data-a="layers"><i i="stack"></i>图层</button><button data-a="assets"><i i="photo"></i>资源</button><button data-a="vars"><i i="hash"></i>变量</button><button data-a="library" title="定时器、动画、样式与组件"><i i="books"></i>复用</button><button data-a="theme" title="主题色与控件默认样式"><i i="palette"></i>主题</button><div class="sp"></div><button data-a="help"><i i="help"></i>帮助</button><button data-a="settings"><i i="gear"></i>设置</button></aside>
+<aside id="left"></aside>
+<main>
+<section id="tools">
+<div class="group"><button data-a="undo" title="撤销 Ctrl+Z"><i i="undo"></i></button><button data-a="redo" title="重做 Ctrl+Y"><i i="redo"></i></button></div>
+<div class="group"><button data-a="select" title="选择 V" class="active"><i i="cursor"></i></button><button data-a="hand" title="移动画布 H"><i i="hand"></i></button><button data-a="grid" title="网格与吸附"><i i="dots"></i></button></div>
+<button data-a="model" id="model"><i i="screen"></i><span></span><i i="down"></i></button><div class="sp"></div>
+<button data-a="out" title="缩小"><i i="minus"></i></button><button data-a="scale" id="scale">100%</button><button data-a="in" title="放大"><i i="plus"></i></button><button data-a="fit" title="适应画布 0"><i i="fit"></i></button></section>
+<div id="stage"><div id="art"><div class="caption"><b id="pgTitle"></b><span id="sizeLabel"></span></div><img draggable="false" id="frame"><div id="targets"></div><div id="bounds" hidden></div></div></div>
+<div id="editor" hidden><div id="edTabs"></div><div class="codebody"><textarea id="code" aria-label="XML 和 C 源码编辑区"></textarea></div></div>
+<section id="console"><div id="logtabs"><button data-a="output"><i i="terminal"></i>输出</button><button data-a="issues"><i i="warning"></i>问题 <span id="errCount">0</span></button><button data-a="trace"><i i="pulse"></i>事件追踪</button><div class="sp"></div><button data-a="clear" title="清空记录"><i i="clear"></i></button><button data-a="fold" title="收起 / 展开"><i i="down"></i></button></div><div id="logs"></div></section>
+</main>
+<aside id="right"></aside></div>
+<footer><span class="ok"><em></em><span id="ready">就绪</span></span><span id="saveState">本地工作区</span><button id="mcpState" data-a="mcp" data-state="starting" title="管理 MCP 自动化接口"><i i="plug"></i><span>MCP 初始化中</span></button><span class="sp"></span><span id="xy"></span><button id="budgetBadge" data-a="budget" title="工程信息"></button><span id="platform">SGL · RGB565</span></footer>
+<dialog id="modal"><div id="dialogtop"><h3></h3><button data-a="close"><i i="x"></i></button></div><div id="content"></div></dialog>
+<div id="pop" hidden></div><div id="toast" hidden></div>
+<script src="icons.js"></script>
+<script src="cm/lib/codemirror.js"></script>
+<script src="cm/mode/xml/xml.js"></script>
+<script src="cm/mode/clike/clike.js"></script>
+<script src="cm/addon/dialog/dialog.js"></script>
+<script src="cm/addon/search/searchcursor.js"></script>
+<script src="cm/addon/search/search.js"></script>
+<script src="cm/addon/hint/show-hint.js"></script>
+<script src="cm/addon/selection/active-line.js"></script>
+<script src="widgets.js"></script>
+<script src="qrcode.js"></script>
+<script src="JsBarcode.code128.min.js"></script>
+<script src="preview.js"></script>
+<script src="shell.js"></script>
+<script src="mcp.js"></script>
+<script src="surface.js"></script>
+<script src="inspector.js"></script>
+<script src="native.js"></script>
+</body></html>
+

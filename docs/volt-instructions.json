@@ -1,0 +1,50 @@
+{
+  "old": {
+    "voltage": {
+      "setter": 449,
+      "withRefresh": 151954,
+      "flushes": 1
+    },
+    "power": {
+      "setter": 1047,
+      "withRefresh": 2345803,
+      "flushes": 7
+    }
+  },
+  "new": {
+    "voltage": {
+      "setter": 322,
+      "withRefresh": 151827,
+      "flushes": 1
+    },
+    "power": {
+      "setter": 836,
+      "withRefresh": 1828136,
+      "flushes": 7
+    }
+  },
+  "nine": {
+    "voltage": {
+      "setter": 322,
+      "withRefresh": 151827,
+      "flushes": 1
+    },
+    "power": {
+      "setter": 836,
+      "withRefresh": 1827780,
+      "flushes": 7
+    }
+  },
+  "eight": {
+    "voltage": {
+      "setter": 322,
+      "withRefresh": 151827,
+      "flushes": 1
+    },
+    "power": {
+      "setter": 836,
+      "withRefresh": 1819119,
+      "flushes": 8
+    }
+  }
+}

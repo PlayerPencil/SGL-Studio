@@ -1,0 +1,8 @@
+"profile","flashBytes","staticRamIncludingHeapBytes","displayBufferBytes","heapPoolBytes","startupBytes","sampledPeakBytes","pages","settledBytes","immediateBytes"
+"classic","37662","17100","7680","16384","1464","1464","ui_init/home","1464/1464","1464/1464"
+"modern","35540","17112","7680","16384","1300","1300","ui_init/home","1300/1300","1300/1300"
+"volt","56566","17992","16000","16384","8708","8708","ui_init/cells/settings/home/settings/cells/home","8708/8708/8708/8708/8708/8708/8708","8708/8708/8708/8708/8708/8708/8708"
+"lazy","58914","17996","16000","16384","3280","6796","ui_init/cells/settings/home/settings/cells/home","3280/3584/1976/3280/1976/3584/3280","3280/6796/5492/5188/5188/5492/6796"
+"pinned","58894","17996","16000","16384","3280","8704","ui_init/cells/settings/home/settings/cells/home","3280/6796/5188/3280/5188/6796/3280","3280/6796/8704/5188/5188/8704/6796"
+"lru","59038","18000","16000","16384","3284","8708","ui_init/cells/settings/home/settings/cells/home","3284/6800/5496/5192/5192/5496/6800","3284/6800/8708/8708/5192/8708/8708"
+"small","58914","9804","16000","8192","3280","6796","ui_init/cells/settings/home/settings/cells/home","3280/3584/1976/3280/1976/3584/3280","3280/6796/5492/5188/5188/5492/6796"

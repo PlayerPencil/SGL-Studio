@@ -1,0 +1,60 @@
+/* Keep the original Panel Studio form, section and navigation styles. */
+#right .block p{overflow-wrap:anywhere;line-height:1.65;margin:7px 0 0}
+#right .block .obj>div,#right .block .obj b,#right .block .obj small{min-width:0;overflow-wrap:anywhere}
+#right .block .obj>i{flex:none}
+#right .block .row + label,#right .block label + .row{margin-top:10px}
+#right .block .row>label{min-width:0;margin-top:0}
+#right .ins-tools{margin-top:6px}
+#right .ins-card{padding:10px 11px 12px;border:1px solid var(--line);border-radius:8px}
+#right .ins-card+.ins-card{margin-top:10px}
+#right .ins-card .between{margin-bottom:7px}
+#right .ins-card .between>div{display:flex;margin-right:-5px}
+#right .ins-card .icon{width:24px;height:26px;min-width:0;padding:2px;color:var(--dim)}
+#right .ins-card .icon svg{width:15px}
+#right .ins-up svg{transform:rotate(180deg)}
+#right .ins-add{display:grid;gap:7px}
+#right .ins-example{padding:10px;background:var(--soft);border-radius:6px;margin-top:10px}
+#right .layer{white-space:nowrap;text-overflow:ellipsis}
+#right .block .row>button:not(.wide){flex:none}
+#left .ins-search{padding:12px 13px 4px}
+#left .ins-search input{font-size:12px}
+#left .ins-list{padding:6px 10px 12px}
+#left .ins-group{padding:4px 5px;font-size:12px;color:var(--dim)}
+#left .ins-item{width:100%;height:auto;min-height:54px;text-align:left;padding:7px 9px;border:1px solid transparent;border-radius:7px;justify-content:flex-start;gap:9px;margin-bottom:2px}
+#left .ins-item[hidden]{display:none}
+#left .ins-selected{background:var(--hi);border-color:#98b9ff;color:var(--blue)}
+#left .ins-item>span{min-width:0;flex:1}
+#left .ins-item b,#left .ins-item small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#left .ins-item small{margin-top:3px;font-size:11px}
+#left .ins-item code{background:var(--soft);border-radius:5px;padding:1px 5px;max-width:42%;overflow:hidden;text-overflow:ellipsis}
+#left .ins-selected code{background:white}
+.ins-sample{display:grid;place-items:center;flex:none;width:36px;height:36px;background:#f1f5fc;color:#26436b;font:17px 'Microsoft YaHei UI';border-radius:7px;overflow:hidden}
+.ins-sample.ins-large{width:100%;height:80px;font-size:28px;margin:0 0 12px}
+.ins-sample.ins-bold{font-weight:bold}
+.ins-sample img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+#left .ins-empty{padding:5px}
+#right .ins-pending{color:var(--blue);font-size:12px} #right .ins-pending[hidden]{display:none}
+
+.budget-meter{margin-bottom:8px}
+.budget-meter .kv{font-size:12px}
+.budget-meter progress{display:block;width:100%;height:6px;border-radius:4px;overflow:hidden;border:0}
+.budget-meter progress::-webkit-progress-bar{background:#e4eaf3}
+.budget-meter progress::-webkit-progress-value{background:#2b77f4;border-radius:4px}
+.budget-meter.over progress::-webkit-progress-value{background:#d54830}
+.budget-meter.over small,.budget-meter.over b{color:#c13c20}
+.budget-meter small{display:block;text-align:right;margin-top:4px;color:var(--dim)}
+
+#left .theme-swatch{max-width:28px;height:28px;flex:0 0 28px;border-radius:7px;border:1px solid #0001}
+.theme-preview{height:86px;border-radius:9px;border:1px solid #0001;margin-bottom:14px}
+.theme-add{display:flex;align-items:center;gap:4px;padding:3px 4px 10px}
+.theme-add select{min-width:0;flex:1}
+.theme-add button{flex:none}
+#rail{overflow-y:auto;scrollbar-width:none}
+#right .tabs:has(button:nth-child(4)){gap:16px;padding:0 14px}
+#right .block .colorval input[type=text]{min-width:0;width:100%;padding-right:4px}
+
+#right .block h5{font-size:12px;color:#465a77;font-weight:600;margin:4px 0 8px}
+#right .budget-guide{padding:10px 12px;border-radius:7px;background:#edf4ff;color:#154cb7;font-size:12px}
+#right .budget-guide[data-fit=""]{background:#fff3e9;color:#a14c13}
+#right .budget-guide small{display:block;line-height:1.65;margin-top:5px;color:#53657f;font-size:11.5px}
+#right .budget-meter .kv{flex-wrap:wrap;gap:2px}

@@ -1,0 +1,366 @@
+<Project name="控件美化实验室 · 深海青">
+  <Display width="800" height="480" heap="262144" bufferLines="12" colorDepth="16" />
+  <Images>
+    <Image id="mark" src="mark.png" />
+    <Image id="card" src="mark.png" format="ARGB8565" />
+  </Images>
+  <Variables>
+    <Variable name="power" type="uint16" value="72" min="0" max="100" />
+    <Variable name="level" type="uint16" value="1" min="0" max="2" />
+    <Variable name="entry" type="uint16" value="0" min="0" max="9999" />
+    <Variable name="enabled" type="bool" value="true" min="0" max="1" />
+  </Variables>
+  <Screens startup="dashboard">
+    <Screen id="dashboard" title="动态仪表" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="01  /  LIVE POWER" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <Rect id="rect4" x="24" y="80" width="302" height="310" bg="#142A42" radius="14" />
+      <Gauge id="gauge5" x="66" y="91" width="218" height="218" font="consolas14" color="#48E2C3" bg="#142A42" bind="power" variant="modern" pointerColor="#FFFFFF" scaleColor="#ABC3DA" hubColor="#48E2C3" textColor="#EFF6FF" arcWidth="8" pointerWidth="3" scaleWidth="2" scaleLength="8" hubRadius="6" />
+      <Label id="label6" x="69" y="309" width="216" height="56" bind="power" format="%d%%" font="consolas32" color="#48E2C3" />
+      <Battery id="battery7" x="375" y="97" width="142" height="67" bind="power" font="consolas14" color="#48E2C3" variant="modern" bg="#0A1727" borderColor="#ABC3DA" lowColor="#FF776F" mediumColor="#FFCC79" highColor="#48E2C3" chargingColor="#77ACFF" textColor="#FFFFFF" cells="5" />
+      <Charge id="charge8" x="598" y="94" width="127" height="78" bind="power" font="consolas14" color="#77ACFF" bg="#142A42" />
+      <Bar id="bar9" x="372" y="207" width="360" height="18" bind="power" color="#77ACFF" bg="#38546F" radius="7" />
+      <Progress id="progress10" x="372" y="245" width="360" height="18" bind="power" color="#48E2C3" bg="#38546F" radius="9" fillGap="0" fillRadius="0" fillWidth="64" fillAlpha="255" trackAlpha="255" />
+      <Slider id="adjust" x="370" y="304" width="364" height="32" bind="power" mode="TwoWay" color="#48E2C3" variant="modern" bg="#38546F" knobColor="#FFFFFF" thickness="6" radius="5" editingKnobColor="#FFCE78" />
+      <Label id="label12" x="368" y="349" width="371" height="30" text="Drag to change all five displays" font="consolas14" color="#ABC3DA" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="dialog" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="parameters" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    01 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="parameters" title="参数双向绑定" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="02  /  SETTINGS" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <Checkbox id="check" x="43" y="88" width="190" height="40" text="Enable" bind="enabled" mode="TwoWay" color="#EFF6FF" bg="#48E2C3" checkColor="#0A1727" radius="4" focusedColor="#FFCC79" />
+      <Led id="led5" x="265" y="88" width="40" height="40" bind="enabled" color="#48E2C3" bg="#38546F" />
+      <Switch id="switch6" x="355" y="89" width="76" height="38" bind="enabled" mode="TwoWay" variant="modern" color="#48E2C3" bg="#38546F" knobColor="#FFFFFF" knobMargin="3" focusedKnobColor="#FFCD77" />
+      <Stepper id="step" x="500" y="85" width="245" height="46" step="5" bind="power" mode="TwoWay" color="#EFF6FF" bg="#142A42" radius="8" buttonColor="#234B61" signColor="#48E2C3" borderWidth="1" borderColor="#34506A" />
+      <Roller id="roll" x="309" y="191" width="160" height="143" items="Eco|Normal|Boost" bind="level" mode="TwoWay" color="#EFF6FF" bg="#142A42" selectedColor="#20635F" radius="9" borderColor="#34506A" borderWidth="1" />
+      <TabView id="tab" x="502" y="195" width="254" height="130" items="Eco|Normal|Boost" bind="level" mode="TwoWay" font="consolas14" color="#194A66" bg="#BFD8E9" />
+      <Dropdown id="choice" x="42" y="195" width="206" height="42" items="Eco|Normal|Boost" rows="3" bind="level" mode="TwoWay" color="#EFF6FF" bg="#142A42" selectedColor="#20635F" radius="8" borderWidth="1" borderColor="#34506A" />
+      <Label id="label11" x="274" y="355" width="252" height="36" bind="level" format="Profile %d" color="#48E2C3" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="dashboard" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="inputPad" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    02 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="inputPad" title="键盘输入" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="03  /  KEY INPUT" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <TextEdit id="field" x="36" y="86" width="464" height="60" text="" color="#EFF6FF" bg="#233F5D" radius="7" />
+      <Keyboard id="keyboard5" x="36" y="173" width="464" height="210" target="field" font="consolas14" bg="#142A42" color="#EFF6FF" buttonColor="#233F5D" buttonRadius="4" buttonBorderWidth="1" buttonBorderColor="#34506A" radius="10" />
+      <Label id="label6" x="545" y="90" width="218" height="49" format="%d" bind="entry" color="#48E2C3" font="consolas32" />
+      <NumberKeyboard id="pad" x="545" y="173" width="218" height="210" bind="entry" mode="TwoWay" target="field" bg="#142A42" color="#EFF6FF" buttonColor="#233F5D" buttonRadius="5" buttonBorderWidth="1" buttonBorderColor="#34506A" buttonMargin="4" radius="10" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="parameters" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="reports" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    03 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="reports" title="图表与波形" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="04  /  DATA SERIES" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <Chart id="chart4" x="24" y="74" width="237" height="124" color="#48E2C3" bind="power" history="10,12,21,33,24,42,67,59,55,40,54,66" points="13" variant="modern" bg="#142A42" grid="true" gridColor="#6485A3" gridAlpha="55" lineWidth="2" fill="true" fillAlpha="40" pointSize="3" />
+      <Label id="label5" x="24" y="200" width="237" height="30" text="Chart" font="consolas14" color="#ABC3DA" />
+      <Scope id="scope6" x="278" y="74" width="237" height="124" color="#48E2C3" bind="power" history="75,74,73,72,71,70,69,68,67,66,65,64,63,62,61,60,59,58,57,56,55,54,53,52,51,50,49,48,47,46,45,44,43,42,41,40,39,38,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,74,73,72,71,70,69,68,67,66,65,64,63,62,61,60,59,58,57,56,55,54,53,52,51,50,49,48,47,46,45,44,43,42,41,40,39,38,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54" bg="#142A42" />
+      <Label id="label7" x="278" y="200" width="237" height="30" text="Scope" font="consolas14" color="#ABC3DA" />
+      <Spectrum id="spectrum8" x="532" y="74" width="237" height="124" color="#77ACFF" values="30,50,61,37,57,70,55,24,67,34,17" />
+      <Label id="label9" x="532" y="200" width="237" height="30" text="Spectrum" font="consolas14" color="#ABC3DA" />
+      <BarChart id="barchart10" x="24" y="240" width="237" height="124" color="#77ACFF" values="30,50,61,37,57,70,55" bg="#142A42" />
+      <Label id="label11" x="24" y="366" width="237" height="30" text="BarChart" font="consolas14" color="#ABC3DA" />
+      <PieChart id="piechart12" x="332" y="240" width="124" height="124" color="#48E2C3" values="30,50,61,37" />
+      <Label id="label13" x="278" y="366" width="237" height="30" text="PieChart" font="consolas14" color="#ABC3DA" />
+      <Arc id="arc14" x="586" y="240" width="124" height="124" color="#48E2C3" bind="power" startAngle="135" sweep="270" thickness="10" bg="#38546F" />
+      <Label id="label15" x="532" y="366" width="237" height="30" text="Arc" font="consolas14" color="#ABC3DA" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="inputPad" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="documents" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    04 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="documents" title="列表与表格" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="05  /  LISTS AND TABLES" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <TextList id="textlist4" x="26" y="92" width="238" height="250" items="UART A|UART B|USB|CAN|SPI" color="#EFF6FF" font="consolas14" bg="#142A42" radius="8" />
+      <Label id="label5" x="26" y="352" width="238" height="30" text="TextList" font="consolas14" color="#ABC3DA" />
+      <ViewList id="viewlist6" x="280" y="92" width="238" height="250" items="UART A|UART B|USB|CAN|SPI" color="#EFF6FF" font="consolas14" bg="#142A42" radius="10" />
+      <Label id="label7" x="280" y="352" width="238" height="30" text="ViewList" font="consolas14" color="#ABC3DA" />
+      <Table id="table8" x="534" y="92" width="238" height="250" items="Port|Mode|COM1|TX|COM2|RX|USB|Auto|CAN|Idle" color="#EFF6FF" font="consolas14" bg="#142A42" header="true" headerColor="#233F5D" zebra="true" lineColor="#34506A" lineWidth="1" cellPadding="7" selectedColor="#20635F" selectedTextColor="#FFFFFF" borderWidth="1" borderColor="#34506A" columnWidths="118,118" columnAlign="left,center" rowHeight="42" />
+      <Label id="label9" x="534" y="352" width="238" height="30" text="Table" font="consolas14" color="#ABC3DA" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="reports" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="timePanel" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    05 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="timePanel" title="时间与日期" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="06  /  TIME AND DATE" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <AnalogClock id="analogclock4" x="51" y="84" width="189" height="189" hour="10" minute="12" second="35" color="#EFF6FF" font="consolas14" bg="#142A42" />
+      <DigitalClock id="digitalclock5" x="42" y="312" width="232" height="60" hour="10" minute="12" second="35" color="#48E2C3" bg="#142A42" radius="9" />
+      <Calendar id="calendar6" x="340" y="82" width="414" height="300" font="consolas14" year="2026" month="12" day="18" color="#112944" bg="#D1E5F3" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="documents" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="containers" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    06 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="containers" title="容器与窗口" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="07  /  CONTAINERS" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <Box id="box4" x="26" y="80" width="360" height="149" bg="#142A42" radius="12">
+        <Label id="label5" x="50" y="55" width="260" height="30" text="Box / nested label" font="consolas14" color="#ABC3DA" />
+      </Box>
+      <ScrollView id="scrollview6" x="406" y="80" width="360" height="149" bg="#142A42" contentHeight="310" radius="10">
+        <Label id="label7" x="50" y="55" width="260" height="30" text="ScrollView / nested label" font="consolas14" color="#ABC3DA" />
+        <Label id="label8" x="50" y="180" width="260" height="30" text="Scroll offset 180" font="consolas14" color="#ABC3DA" />
+      </ScrollView>
+      <Window id="window9" x="26" y="244" width="360" height="149" bg="#142A42" title="Window" font="consolas14" color="#EFF6FF" radius="12">
+        <Label id="label10" x="50" y="55" width="260" height="30" text="Window / nested label" font="consolas14" color="#ABC3DA" />
+      </Window>
+      <WinSlate id="winslate11" x="406" y="244" width="360" height="149" bg="#142A42" title="WinSlate" font="consolas14" color="#0A1727">
+        <Label id="label12" x="50" y="55" width="260" height="30" text="WinSlate / nested label" font="consolas14" color="#ABC3DA" />
+      </WinSlate>
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="timePanel" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="navPanel" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    07 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="navPanel" title="导航与反馈" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="08  /  NAVIGATION" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <StatusBar id="statusbar4" x="24" y="79" width="752" height="40" text="LIVE     12:30     READY" font="consolas14" color="#48E2C3" bg="#142A42" />
+      <Menu id="menu5" x="324" y="145" width="240" height="227" items="Profile|Network|System" title="Device" color="#EFF6FF" font="consolas14" bg="#142A42" />
+      <Launcher id="launcher6" x="24" y="147" width="280" height="102" items="Home|Logs|Tools" color="#0A1727" bg="#CFE1F2" />
+      <Spinner id="spinner7" x="130" y="294" width="68" height="68" period="850" thickness="5" color="#48E2C3" />
+      <Toast id="toast8" x="132" y="251" width="192" height="40" text="Gallery ready" duration="2500" font="consolas14" color="#FFFFFF" bg="#20635F" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="containers" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="shapes" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    08 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="shapes" title="几何图形" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="09  /  SHAPES" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <Circle id="circle4" x="65" y="78" width="118" height="118" color="#48E2C3" />
+      <Label id="label5" x="45" y="201" width="158" height="30" text="Circle" font="consolas14" color="#ABC3DA" />
+      <Ring id="ring6" x="255" y="78" width="118" height="118" color="#77ACFF" thickness="7" />
+      <Label id="label7" x="235" y="201" width="158" height="30" text="Ring" font="consolas14" color="#ABC3DA" />
+      <Polygon id="polygon8" x="445" y="78" width="118" height="118" color="#48E2C3" />
+      <Label id="label9" x="425" y="201" width="158" height="30" text="Polygon" font="consolas14" color="#ABC3DA" />
+      <Curve id="curve10" x="635" y="78" width="118" height="118" color="#77ACFF" thickness="3" />
+      <Label id="label11" x="615" y="201" width="158" height="30" text="Curve" font="consolas14" color="#ABC3DA" />
+      <Canvas id="canvas12" x="65" y="244" width="118" height="118" color="#48E2C3" bg="#142A42" />
+      <Label id="label13" x="45" y="367" width="158" height="30" text="Canvas" font="consolas14" color="#ABC3DA" />
+      <RectExt id="rectext14" x="255" y="244" width="118" height="118" radiusTL="20" radiusTR="4" radiusBL="4" radiusBR="20" bg="#233F5D" />
+      <Label id="label15" x="235" y="367" width="158" height="30" text="RectExt" font="consolas14" color="#ABC3DA" />
+      <Ball id="ball16" x="445" y="244" width="118" height="118" color="#77ACFF" bg="#142A42" />
+      <Label id="label17" x="425" y="367" width="158" height="30" text="Ball" font="consolas14" color="#ABC3DA" />
+      <Icon id="icon18" x="635" y="244" width="118" height="118" color="#77ACFF" />
+      <Label id="label19" x="615" y="367" width="158" height="30" text="Icon" font="consolas14" color="#ABC3DA" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="navPanel" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="textLab" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    09 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="textLab" title="文本与图标" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="10  /  TYPOGRAPHY" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <LabelExt id="labelext4" x="26" y="80" width="231" height="110" text="LabelExt" font="consolas24" color="#EFF6FF" rotation="20" bg="#142A42" />
+      <Label id="label5" x="26" y="194" width="231" height="30" text="LabelExt" font="consolas14" color="#ABC3DA" />
+      <SlimLabel id="slimlabel6" x="277" y="80" width="231" height="110" text="SlimLabel" font="consolas24" color="#ABC3DA" />
+      <Label id="label7" x="277" y="194" width="231" height="30" text="SlimLabel" font="consolas14" color="#ABC3DA" />
+      <ArcLabel id="arclabel8" x="528" y="90" width="231" height="90" text="ArcLabel" font="consolas24" color="#48E2C3" angle="10" />
+      <Label id="label9" x="528" y="194" width="231" height="30" text="ArcLabel" font="consolas14" color="#ABC3DA" />
+      <Span id="span10" x="26" y="246" width="231" height="110" text="Span" font="consolas24" color="#EFF6FF" bg="#142A42" />
+      <Label id="label11" x="26" y="360" width="231" height="30" text="Span" font="consolas14" color="#ABC3DA" />
+      <TextLine id="textline12" x="277" y="246" width="231" height="110" text="TextLine" font="consolas24" color="#EFF6FF" bg="#142A42" />
+      <Label id="label13" x="277" y="360" width="231" height="30" text="TextLine" font="consolas14" color="#ABC3DA" />
+      <TextBox id="textbox14" x="528" y="246" width="231" height="110" text="TextBox" font="consolas24" color="#EFF6FF" bg="#142A42" radius="9" />
+      <Label id="label15" x="528" y="360" width="231" height="30" text="TextBox" font="consolas14" color="#ABC3DA" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="shapes" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="pictures" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    10 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="pictures" title="图像资源" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="11  /  IMAGE PIPELINE" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <Image id="image4" x="55" y="89" width="92" height="92" src="mark" alpha="255" />
+      <Label id="label5" x="32" y="195" width="138" height="30" text="Image" font="consolas14" color="#ABC3DA" />
+      <ImageExt id="imageext6" x="206" y="89" width="92" height="92" src="card" rotation="30" scale="85" />
+      <Label id="label7" x="183" y="195" width="138" height="30" text="ImageExt" font="consolas14" color="#ABC3DA" />
+      <UnzipImage id="unzipimage8" x="357" y="89" width="92" height="92" src="mark" />
+      <Label id="label9" x="334" y="195" width="138" height="30" text="UnzipImage" font="consolas14" color="#ABC3DA" />
+      <Sprite id="sprite10" x="508" y="89" width="92" height="92" src="mark" />
+      <Label id="label11" x="485" y="195" width="138" height="30" text="Sprite" font="consolas14" color="#ABC3DA" />
+      <Gif id="gif12" x="659" y="89" width="92" height="92" src="mark" />
+      <Label id="label13" x="636" y="195" width="138" height="30" text="Gif" font="consolas14" color="#ABC3DA" />
+      <CoverFlow id="coverflow14" x="88" y="241" width="624" height="128" items="card|card|card" radius="10" />
+      <Label id="label15" x="154" y="366" width="492" height="30" text="CoverFlow   /   swipe cards" font="consolas14" color="#ABC3DA" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="textLab" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="media" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    11 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="media" title="多媒体与识别码" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="12  /  MEDIA AND CODES" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <QRCode id="qrcode4" x="50" y="95" width="158" height="158" text="SGL Studio" color="#000000" bg="#FFFFFF" />
+      <Barcode id="barcode5" x="262" y="109" width="470" height="98" text="1234567890" color="#000000" bg="#FFFFFF" font="consolas14" />
+      <GifDec id="gifdec6" x="42" y="265" width="240" height="106" bg="#142A42" />
+      <Avi id="avi7" x="490" y="265" width="240" height="106" />
+      <Label id="label8" x="41" y="374" width="245" height="30" text="GIF decoder  /  set path" font="consolas14" color="#ABC3DA" />
+      <Label id="label9" x="486" y="374" width="255" height="30" text="AVI player  /  set path" font="consolas14" color="#ABC3DA" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="pictures" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="drives" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    12 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="drives" title="存储设备" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="13  /  STORAGE" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <FileBrowser id="filebrowser4" x="24" y="88" width="359" height="280" device="DRIVES" color="#EFF6FF" font="consolas14" bg="#142A42" selectedColor="#20635F" pathColor="#254C6C" borderColor="#34506A" borderWidth="1" radius="8" iconWidth="22" />
+      <Explorer id="explorer5" x="406" y="88" width="359" height="280" device="MEDIA" color="#EFF6FF" font="consolas14" bg="#142A42" selectedColor="#20635F" pathColor="#254C6C" borderColor="#34506A" borderWidth="1" radius="8" iconWidth="22" />
+      <Label id="label6" x="90" y="371" width="620" height="30" text="Register an SGL filesystem on the target to browse mounted devices." font="consolas14" color="#ABC3DA" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="media" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="fileChoice" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    13 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="fileChoice" title="文件选择框" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="14  /  CHOOSE FILE" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <FileDialog id="filedialog4" x="168" y="87" width="464" height="289" device="FILES" color="#EFF6FF" font="consolas14" bg="#142A42" iconWidth="22" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="drives" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="dialog" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    14 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+    <Screen id="dialog" title="弹窗" bg="#0A1727">
+      <Rect id="rect1" x="24" y="21" width="5" height="21" bg="#48E2C3" radius="2" />
+      <Label id="label2" x="38" y="12" width="380" height="40" text="15  /  DIALOG" align="left" font="consolas24" color="#EFF6FF" />
+      <Line id="line3" x="24" y="58" width="752" height="1" color="#34506A" thickness="1" />
+      <MessageBox id="messagebox4" x="180" y="130" width="440" height="190" title="SGL Studio" text="Keep current settings?" font="consolas24" color="#0A1727" bg="#CFE1F2" radius="14" />
+      <Button id="prevPage" x="526" y="419" width="120" height="42" radius="9" text="&lt; PREV" font="consolas14" color="#EFF6FF" bg="#233F5D" variant="modern" pressedBg="#34506A" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="fileChoice" />
+        </Event>
+      </Button>
+      <Button id="nextPage" x="656" y="419" width="120" height="42" radius="9" text="NEXT &gt;" font="consolas14" color="#0A1727" bg="#48E2C3" variant="modern" pressedBg="#28BEAA" focusedBorderColor="#B9DDFF" disabledBg="#43566F" disabledColor="#CDD7E4">
+        <Event type="clicked">
+          <Navigate target="dashboard" />
+        </Event>
+      </Button>
+      <Label id="pageNumber" x="21" y="420" width="172" height="42" text="SGL    /    15 of 15" font="consolas14" color="#EFF6FF" />
+    </Screen>
+  </Screens>
+</Project>

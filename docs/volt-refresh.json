@@ -1,0 +1,130 @@
+{
+  "old": {
+    "hashes": [
+      "bbe1562eccec9b8168432e168e25f823b1129102fe0d9bec8dc9864a9767874c",
+      "248bce05cb2d676b958e7161567865940f9b4154331f4fb4897faa88c0e345b3",
+      "11e1ea95d73f04dbd3b797d310cd5f25819da79a4bd68cb0fbc397126eb98862",
+      "f269341acc1456d4c52bb81cab4f3bb3c2d289acce196415a3a8d2fa56a9df75",
+      "7f9888005ca405f42e05575ab9bb05836a55907414b7cb07c4f7c1dd3ac487b5",
+      "11e1ea95d73f04dbd3b797d310cd5f25819da79a4bd68cb0fbc397126eb98862",
+      "79acc5a34023a092348a59c169a5609e086b014668095c2f4f0472838ce0e142"
+    ],
+    "chart": {
+      "heap": 5400,
+      "flushes": 1260,
+      "pixels": 7771860,
+      "ops": 180,
+      "medianUs": 207.38
+    },
+    "pages": {
+      "heap": 5400,
+      "flushes": 2880,
+      "pixels": 23040000,
+      "ops": 60,
+      "medianUs": 1201.26
+    },
+    "label": {
+      "heap": 5400,
+      "flushes": 400,
+      "pixels": 716800,
+      "ops": 400,
+      "medianUs": 10.3
+    }
+  },
+  "new": {
+    "hashes": [
+      "bbe1562eccec9b8168432e168e25f823b1129102fe0d9bec8dc9864a9767874c",
+      "248bce05cb2d676b958e7161567865940f9b4154331f4fb4897faa88c0e345b3",
+      "11e1ea95d73f04dbd3b797d310cd5f25819da79a4bd68cb0fbc397126eb98862",
+      "f269341acc1456d4c52bb81cab4f3bb3c2d289acce196415a3a8d2fa56a9df75",
+      "7f9888005ca405f42e05575ab9bb05836a55907414b7cb07c4f7c1dd3ac487b5",
+      "11e1ea95d73f04dbd3b797d310cd5f25819da79a4bd68cb0fbc397126eb98862",
+      "79acc5a34023a092348a59c169a5609e086b014668095c2f4f0472838ce0e142"
+    ],
+    "chart": {
+      "heap": 5224,
+      "flushes": 1260,
+      "pixels": 7771860,
+      "ops": 180,
+      "medianUs": 186.37
+    },
+    "pages": {
+      "heap": 5224,
+      "flushes": 2880,
+      "pixels": 23040000,
+      "ops": 60,
+      "medianUs": 1188.76
+    },
+    "label": {
+      "heap": 5224,
+      "flushes": 400,
+      "pixels": 716800,
+      "ops": 400,
+      "medianUs": 10.52
+    }
+  },
+  "nine": {
+    "hashes": [
+      "bbe1562eccec9b8168432e168e25f823b1129102fe0d9bec8dc9864a9767874c",
+      "248bce05cb2d676b958e7161567865940f9b4154331f4fb4897faa88c0e345b3",
+      "11e1ea95d73f04dbd3b797d310cd5f25819da79a4bd68cb0fbc397126eb98862",
+      "f269341acc1456d4c52bb81cab4f3bb3c2d289acce196415a3a8d2fa56a9df75",
+      "7f9888005ca405f42e05575ab9bb05836a55907414b7cb07c4f7c1dd3ac487b5",
+      "11e1ea95d73f04dbd3b797d310cd5f25819da79a4bd68cb0fbc397126eb98862",
+      "79acc5a34023a092348a59c169a5609e086b014668095c2f4f0472838ce0e142"
+    ],
+    "chart": {
+      "heap": 5224,
+      "flushes": 1260,
+      "pixels": 7771860,
+      "ops": 180,
+      "medianUs": 186.75
+    },
+    "pages": {
+      "heap": 5224,
+      "flushes": 3240,
+      "pixels": 23040000,
+      "ops": 60,
+      "medianUs": 1202.7
+    },
+    "label": {
+      "heap": 5224,
+      "flushes": 400,
+      "pixels": 716800,
+      "ops": 400,
+      "medianUs": 10.47
+    }
+  },
+  "eight": {
+    "hashes": [
+      "bbe1562eccec9b8168432e168e25f823b1129102fe0d9bec8dc9864a9767874c",
+      "248bce05cb2d676b958e7161567865940f9b4154331f4fb4897faa88c0e345b3",
+      "11e1ea95d73f04dbd3b797d310cd5f25819da79a4bd68cb0fbc397126eb98862",
+      "f269341acc1456d4c52bb81cab4f3bb3c2d289acce196415a3a8d2fa56a9df75",
+      "7f9888005ca405f42e05575ab9bb05836a55907414b7cb07c4f7c1dd3ac487b5",
+      "11e1ea95d73f04dbd3b797d310cd5f25819da79a4bd68cb0fbc397126eb98862",
+      "79acc5a34023a092348a59c169a5609e086b014668095c2f4f0472838ce0e142"
+    ],
+    "chart": {
+      "heap": 5224,
+      "flushes": 1440,
+      "pixels": 7771860,
+      "ops": 180,
+      "medianUs": 187.92
+    },
+    "pages": {
+      "heap": 5224,
+      "flushes": 3600,
+      "pixels": 23040000,
+      "ops": 60,
+      "medianUs": 1212.66
+    },
+    "label": {
+      "heap": 5224,
+      "flushes": 400,
+      "pixels": 716800,
+      "ops": 400,
+      "medianUs": 10.5
+    }
+  }
+}

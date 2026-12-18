@@ -1,0 +1,67 @@
+<Project name="任务与复用 · 后台三通道">
+  <Display width="480" height="272" colorDepth="16" heap="32768" bufferLines="8" buffers="1"/>
+  <Fonts>
+    <Font id="body" src="system:Microsoft YaHei" size="16" bpp="2" compression="auto"/>
+    <Font id="digits" src="system:Consolas" size="34" bpp="2" weight="bold"/>
+  </Fonts>
+  <Variables>
+    <Variable name="ticks" type="uint16" min="0" max="9999" value="0"/>
+    <Variable name="cycles" type="uint16" min="0" max="9999" value="0"/>
+    <Variable name="visits" type="uint16" value="0"/>
+    <Variable name="snapshot" type="uint16" value="0"/>
+    <Variable name="status" type="string" capacity="24" value="待机"/>
+  </Variables>
+  <Styles>
+    <Style id="card" width="136" height="112" bg="#192E46" radius="12"/>
+    <Style id="key" font="body" color="#E4EDF8" bg="#263F5C" width="136" height="46" radius="8"/>
+    <Style id="primary" basedOn="key" color="#0B2436" bg="#50DEC0"/>
+  </Styles>
+  <Components>
+    <Component name="Readout">
+      <View>
+        <Rect style="card">
+          <Label id="title" x="13" y="10" width="110" height="30" align="left" font="body" color="#AFC4DD" text="${caption}"/>
+          <Label id="number" x="13" y="44" width="110" height="50" align="left" font="digits" color="${ink}" bind="${source}"/>
+        </Rect>
+      </View>
+    </Component>
+  </Components>
+  <Timers>
+    <Timer id="sample" screen="home" interval="1000" autoplay="false" repeat="true">
+      <Increment variable="ticks" value="1"/>
+    </Timer>
+  </Timers>
+  <Animations>
+    <Animation id="travel" screen="home" target="dot" property="x" from="20" to="442" duration="1600" delay="400" path="easeInOut" autoplay="false" repeat="true">
+      <Increment variable="cycles" value="1"/>
+    </Animation>
+  </Animations>
+  <Screens startup="home" schedule="all" history="4" cachePages="0">
+    <Screen id="home" title="计时台" resident="true" bg="#0C192B">
+      <OnEnter><Increment variable="visits" value="1"/></OnEnter>
+      <OnLeave><Set variable="snapshot" value="{ticks}"/></OnLeave>
+      <Label id="heading" x="20" y="8" width="320" height="34" text="任务实验室   /   后台三通道" font="body" color="#F1F7FF" align="left"/>
+      <Label id="state" x="350" y="8" width="110" height="34" font="body" color="#50DEC0" align="right" bind="status"/>
+      <Readout id="a" x="20" y="49" caption="定时器次数" source="ticks" ink="#50DEC0"/>
+      <Readout id="b" x="172" y="49" caption="动画完成次数" source="cycles" ink="#80B3FF"/>
+      <Readout id="vis" x="324" y="49" caption="进入首页次数" source="visits" ink="#FFCA67"/>
+      <Rect id="track" x="20" y="181" width="440" height="4" radius="2" bg="#28425C"/>
+      <Rect id="dot" x="20" y="178" width="18" height="10" radius="5" bg="#50DEC0"/>
+      <Button id="start" style="primary" x="20" y="205" text="启动">
+        <Event type="clicked"><Start target="sample"/><Start target="travel"/><Set variable="status" value="运行中"/></Event>
+      </Button>
+      <Button id="stop" style="key" x="172" y="205" text="停止">
+        <Event type="clicked"><Stop target="sample"/><Stop target="travel"/><Set variable="status" value="已停止"/></Event>
+      </Button>
+      <Button id="detail" style="key" x="324" y="205" text="查看快照">
+        <Event type="clicked"><Push target="details"/></Event>
+      </Button>
+    </Screen>
+    <Screen id="details" title="快照" resident="false" bg="#0C192B">
+      <Label id="heading" x="20" y="8" width="430" height="34" font="body" color="#F1F7FF" text="离页快照   /   快照保留离页时的读数" align="left"/>
+      <Readout id="c" width="214" x="20" y="49" caption="离页计数" source="snapshot" ink="#50DEC0"/>
+      <Readout id="d" width="214" x="246" y="49" caption="进入首页次数" source="visits" ink="#80B3FF"/>
+      <Button id="back" style="primary" x="20" y="205" text="返回计时台"><Event type="clicked"><Back/></Event></Button>
+    </Screen>
+  </Screens>
+</Project>
