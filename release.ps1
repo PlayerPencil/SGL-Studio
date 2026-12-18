@@ -1,7 +1,7 @@
 param(
     [string]$Dotnet='dotnet',
     [string]$Destination=(Join-Path $PSScriptRoot 'dist/release'),
-    [string]$Version='0.1.0'
+    [string]$Version='0.1.1'
 )
 $ErrorActionPreference='Stop'
 if($Version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$'){throw 'Use major.minor.patch'}

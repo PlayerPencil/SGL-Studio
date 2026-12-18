@@ -99,7 +99,7 @@ class Client:
         check(info["protocolVersion"] == "2025-06-18" and "tools" in info["capabilities"], "MCP negotiation")
         self.rpc("notifications/initialized", notification=True)
         declared = {tool["name"]: tool for tool in self.rpc("tools/list")["tools"]}
-        check(set(declared) == PROJECT_TOOLS | BOARD_TOOLS | {"board_flash"}, "Unexpected tool catalog")
+        check(set(declared) == PROJECT_TOOLS | BOARD_TOOLS | {"board_flash","studio_overview","skill_list","skill_read","widget_catalog","example_list","example_read","design_guide"}, "Unexpected tool catalog")
         for name in ("widget_update", "project_save", "code_generate", "board_build", "board_flash"):
             check("version" in declared[name]["inputSchema"]["required"], f"{name} missing version gate")
 
@@ -199,6 +199,8 @@ def exercise(client, project, output, board):
 
 
 def main():
+    import uuid
+    os.environ['SGL_STUDIO_TEST_PIPE']=uuid.uuid4().hex
     parser = argparse.ArgumentParser()
     parser.add_argument("exe", type=Path)
     parser.add_argument("output", type=Path)

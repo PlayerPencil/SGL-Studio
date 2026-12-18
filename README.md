@@ -33,9 +33,15 @@
 
 旧程序保留在安装目录的隐藏文件夹 `.sgl-ready-*/previous`。如需回退，关闭软件后将其中的启动器和 app 复制到独立目录运行。更新保留顶层「示例」和自建工程，新版内置示例位于 `app/samples`。请勿把个人文件保存在 `app` 内。下文的命令行、技能及工具路径均以发行包的 `app` 为基准。
 
-源码构建请使用 `git clone --recurse-submodules https://github.com/PlayerPencil/SGL-Studio.git`。在 Windows x64 上安装 .NET 10 SDK、PowerShell 7 和 MinGW-w64（含 g++ 与 windres），进入仓库执行 `pwsh -File ./release.ps1 -Version 0.1.0` 可生成便携目录、ZIP 和 SHA-256 文件。每次打包请使用新版本号或新输出目录。
+源码构建请使用 `git clone --recurse-submodules https://github.com/PlayerPencil/SGL-Studio.git`。在 Windows x64 上安装 .NET 10 SDK、PowerShell 7 和 MinGW-w64（含 g++ 与 windres），进入仓库执行 `pwsh -File ./release.ps1 -Version 0.1.1` 可生成便携目录、ZIP 和 SHA-256 文件。每次打包请使用新版本号或新输出目录。
 
 ## 让 AI 使用工作台
+
+v0.1.1 的桌面 MCP 提供 29 个工具。点击底栏 MCP 复制配置，连接 `app/SglMCP.exe`，升级后请重新启动客户端的 MCP 服务以刷新工具清单。首次连接会返回两套技能的入口和调用说明。客户端是否自动执行取决于其实现，无需在客户端另装 Skill。可直接对 AI 说「先用 studio_overview 和 skill_read 阅读操作手册，再查澜光微网示例，暂不修改工程」。
+
+7 个资料工具可以离线读取桥接程序内置的操作手册、美化配方、控件元数据和示例。支持 MCP Resources 和 Prompts 的客户端也可直接浏览资料或选择引导。详见[参数和调用示例](skills/sgl-studio/references/mcp.md)。只有桌面和板级操作需要连接正在运行的工作台。
+
+维护控件目录时修改 `src/App/web/widgets.js` 后运行 `node tools/mcp-catalog.cjs` 更新快照，使用 `node tools/mcp-catalog.cjs --check` 检查一致性。增删技能文件时同步维护 `src/Mcp/Mcp.csproj` 内嵌清单。打包后可用 `python tests/knowledge.py 发行目录/app/SglMCP.exe` 逐项核对。
 
 发行包内置 [sgl-studio 操作技能](skills/sgl-studio/SKILL.md)。可直接告诉 AI「请先读软件目录中 app/skills/sgl-studio/SKILL.md，核对当前工程后再按我的要求操作」。如果客户端未自动发现本地技能，直接指定文件路径即可。桌面联动另需连接下文的 MCP。技能和演示工程随发行包提供，无须修改全局技能目录。
 

@@ -1,4 +1,4 @@
-param([string]$Dotnet='dotnet',[string]$Version='0.1.0',[string]$Destination=(Join-Path $PSScriptRoot 'dist'))
+param([string]$Dotnet='dotnet',[string]$Version='0.1.1',[string]$Destination=(Join-Path $PSScriptRoot 'dist'))
 $ErrorActionPreference='Stop'
 $Destination=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
 Push-Location $PSScriptRoot

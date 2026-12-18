@@ -1,0 +1,1266 @@
+{
+  "widgets": {
+    "Label": {
+      "title": "文本",
+      "group": "基础控件",
+      "icon": "text",
+      "w": 140,
+      "h": 40,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "bg",
+        "align",
+        "radius",
+        "alpha",
+        "offsetX",
+        "scrollSpeed",
+        "bind",
+        "mode",
+        "format",
+        "decimals",
+        "expr"
+      ],
+      "bind": "any",
+      "twoWay": false
+    },
+    "Button": {
+      "title": "按钮",
+      "group": "基础控件",
+      "icon": "button",
+      "w": 140,
+      "h": 46,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "bg",
+        "align",
+        "radius",
+        "alpha",
+        "borderWidth",
+        "borderColor",
+        "pixmap",
+        "gradientColor",
+        "shadowSize",
+        "shadowColor",
+        "variant"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Switch": {
+      "title": "开关",
+      "group": "基础控件",
+      "icon": "switch",
+      "w": 64,
+      "h": 32,
+      "fields": [
+        "value",
+        "bind",
+        "mode",
+        "color",
+        "bg",
+        "radius",
+        "alpha",
+        "borderWidth",
+        "borderColor",
+        "knobColor",
+        "knobMargin",
+        "pixmap",
+        "variant"
+      ],
+      "bind": "bool",
+      "twoWay": true
+    },
+    "Slider": {
+      "title": "滑块",
+      "group": "基础控件",
+      "icon": "slider",
+      "w": 160,
+      "h": 28,
+      "fields": [
+        "value",
+        "bind",
+        "mode",
+        "color",
+        "bg",
+        "radius",
+        "min",
+        "max",
+        "borderWidth",
+        "knobColor",
+        "direction",
+        "thickness",
+        "variant"
+      ],
+      "bind": "number",
+      "twoWay": true
+    },
+    "Progress": {
+      "title": "进度条",
+      "group": "基础控件",
+      "icon": "progress",
+      "w": 160,
+      "h": 18,
+      "fields": [
+        "value",
+        "bind",
+        "mode",
+        "color",
+        "bg",
+        "radius",
+        "min",
+        "max",
+        "fillGap",
+        "fillRadius",
+        "fillWidth",
+        "fillAlpha",
+        "trackAlpha",
+        "borderWidth",
+        "borderColor",
+        "pixmap"
+      ],
+      "bind": "number",
+      "twoWay": false
+    },
+    "Image": {
+      "title": "图片",
+      "group": "基础控件",
+      "icon": "photo",
+      "w": 80,
+      "h": 80,
+      "fields": [
+        "src",
+        "alpha",
+        "images",
+        "imageIndex"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Checkbox": {
+      "title": "复选框",
+      "group": "输入与选择",
+      "icon": "check",
+      "w": 148,
+      "h": 36,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "bg",
+        "value",
+        "radius",
+        "checkColor",
+        "alpha"
+      ],
+      "bind": "bool",
+      "twoWay": true
+    },
+    "Dropdown": {
+      "title": "下拉框",
+      "group": "输入与选择",
+      "icon": "down",
+      "w": 164,
+      "h": 40,
+      "fields": [
+        "items",
+        "font",
+        "color",
+        "bg",
+        "radius",
+        "rows",
+        "value",
+        "selectedColor",
+        "borderColor",
+        "borderWidth",
+        "alpha"
+      ],
+      "bind": "number",
+      "twoWay": true
+    },
+    "Roller": {
+      "title": "滚轮",
+      "group": "输入与选择",
+      "icon": "align",
+      "w": 140,
+      "h": 128,
+      "fields": [
+        "items",
+        "font",
+        "color",
+        "bg",
+        "radius",
+        "rows",
+        "value",
+        "selectedColor",
+        "borderColor",
+        "borderWidth",
+        "alpha"
+      ],
+      "bind": "number",
+      "twoWay": true
+    },
+    "Stepper": {
+      "title": "步进器",
+      "group": "输入与选择",
+      "icon": "slider",
+      "w": 182,
+      "h": 42,
+      "fields": [
+        "font",
+        "color",
+        "bg",
+        "radius",
+        "value",
+        "min",
+        "max",
+        "step",
+        "decimals",
+        "buttonColor",
+        "signColor",
+        "borderColor",
+        "borderWidth"
+      ],
+      "bind": "number",
+      "twoWay": true
+    },
+    "NumberKeyboard": {
+      "title": "数字键盘",
+      "group": "输入与选择",
+      "icon": "hash",
+      "w": 168,
+      "h": 182,
+      "fields": [
+        "font",
+        "color",
+        "bg",
+        "radius",
+        "target",
+        "buttonColor",
+        "buttonRadius",
+        "buttonBorderColor",
+        "buttonBorderWidth",
+        "borderColor",
+        "borderWidth",
+        "onKey",
+        "buttonMargin"
+      ],
+      "bind": "number",
+      "twoWay": true
+    },
+    "Keyboard": {
+      "title": "键盘",
+      "group": "输入与选择",
+      "icon": "grid",
+      "w": 330,
+      "h": 154,
+      "fields": [
+        "font",
+        "color",
+        "bg",
+        "radius",
+        "target",
+        "buttonColor",
+        "buttonRadius",
+        "buttonBorderColor",
+        "buttonBorderWidth",
+        "borderColor",
+        "borderWidth",
+        "onKey"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "TextEdit": {
+      "title": "文本输入",
+      "group": "输入与选择",
+      "icon": "text",
+      "w": 186,
+      "h": 38,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "bg",
+        "radius"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Calendar": {
+      "title": "日历",
+      "group": "输入与选择",
+      "icon": "grid",
+      "w": 244,
+      "h": 202,
+      "fields": [
+        "font",
+        "color",
+        "bg",
+        "year",
+        "month",
+        "day"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Box": {
+      "title": "容器",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "bg",
+        "radius"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "ScrollView": {
+      "title": "滚动视图",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "bg",
+        "radius",
+        "contentHeight"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "TabView": {
+      "title": "选项卡",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 284,
+      "h": 150,
+      "fields": [
+        "items",
+        "font",
+        "color",
+        "bg",
+        "value"
+      ],
+      "bind": "number",
+      "twoWay": true
+    },
+    "ViewList": {
+      "title": "视图列表",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "items",
+        "font",
+        "color",
+        "bg",
+        "radius"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "TextList": {
+      "title": "文字列表",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "items",
+        "font",
+        "color",
+        "bg",
+        "radius"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Table": {
+      "title": "表格",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "items",
+        "font",
+        "color",
+        "bg",
+        "columns",
+        "rowHeight",
+        "header",
+        "zebra",
+        "cellPadding",
+        "headerColor",
+        "lineColor",
+        "lineWidth",
+        "selectedColor",
+        "selectedTextColor",
+        "selectedRow",
+        "borderColor",
+        "borderWidth",
+        "columnWidths",
+        "columnAlign"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Menu": {
+      "title": "菜单",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "items",
+        "font",
+        "color",
+        "bg",
+        "title"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Window": {
+      "title": "窗口",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "title",
+        "font",
+        "color",
+        "bg",
+        "radius"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "WinSlate": {
+      "title": "窗格",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "title",
+        "font",
+        "color",
+        "bg"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Launcher": {
+      "title": "启动器",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "items",
+        "color",
+        "bg"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "CoverFlow": {
+      "title": "卡片流",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "items",
+        "radius"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "StatusBar": {
+      "title": "状态栏",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 300,
+      "h": 36,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "bg"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "MessageBox": {
+      "title": "消息框",
+      "group": "容器与导航",
+      "icon": "layout",
+      "w": 234,
+      "h": 144,
+      "fields": [
+        "title",
+        "text",
+        "font",
+        "color",
+        "bg",
+        "radius"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Toast": {
+      "title": "提示条",
+      "group": "容器与导航",
+      "icon": "text",
+      "w": 196,
+      "h": 40,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "bg",
+        "duration"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Arc": {
+      "title": "圆弧",
+      "group": "动态仪表",
+      "icon": "gauge",
+      "w": 128,
+      "h": 128,
+      "fields": [
+        "value",
+        "bind",
+        "mode",
+        "color",
+        "bg",
+        "min",
+        "max",
+        "alpha",
+        "startAngle",
+        "sweep",
+        "thickness",
+        "arcMode"
+      ],
+      "bind": "number",
+      "twoWay": false
+    },
+    "Chart": {
+      "title": "曲线图",
+      "group": "动态仪表",
+      "icon": "pulse",
+      "w": 300,
+      "h": 110,
+      "fields": [
+        "value",
+        "bind",
+        "mode",
+        "color",
+        "bg",
+        "min",
+        "max",
+        "points",
+        "history",
+        "series",
+        "seriesColors",
+        "grid",
+        "axisLabels",
+        "lineWidth",
+        "plotMode",
+        "fill",
+        "font",
+        "gridColor",
+        "gridAlpha",
+        "gridDashed",
+        "axisColor",
+        "axisTicks",
+        "xStep",
+        "yStep",
+        "pointShape",
+        "pointSize",
+        "fillAlpha",
+        "borderColor",
+        "openAnim",
+        "variant"
+      ],
+      "bind": "number",
+      "twoWay": false
+    },
+    "Gauge": {
+      "title": "仪表盘",
+      "group": "动态仪表",
+      "icon": "gauge",
+      "w": 160,
+      "h": 160,
+      "fields": [
+        "font",
+        "bg",
+        "color",
+        "value",
+        "min",
+        "max",
+        "pointerColor",
+        "scaleColor",
+        "hubColor",
+        "textColor",
+        "arcWidth",
+        "pointerWidth",
+        "scaleWidth",
+        "scaleLength",
+        "hubRadius",
+        "startAngle",
+        "sweep",
+        "scaleAngle",
+        "scaleStep",
+        "textInterval",
+        "warningValue",
+        "variant"
+      ],
+      "bind": "number",
+      "twoWay": false
+    },
+    "Bar": {
+      "title": "条形进度",
+      "group": "动态仪表",
+      "icon": "slider",
+      "w": 180,
+      "h": 28,
+      "fields": [
+        "bg",
+        "color",
+        "radius",
+        "value",
+        "min",
+        "max"
+      ],
+      "bind": "number",
+      "twoWay": false
+    },
+    "Led": {
+      "title": "指示灯",
+      "group": "动态仪表",
+      "icon": "circle",
+      "w": 36,
+      "h": 36,
+      "fields": [
+        "bg",
+        "color",
+        "value"
+      ],
+      "bind": "bool",
+      "twoWay": false
+    },
+    "Battery": {
+      "title": "电池",
+      "group": "动态仪表",
+      "icon": "progress",
+      "w": 130,
+      "h": 64,
+      "fields": [
+        "bg",
+        "color",
+        "value",
+        "min",
+        "max",
+        "font",
+        "charging",
+        "borderColor",
+        "lowColor",
+        "mediumColor",
+        "highColor",
+        "chargingColor",
+        "textColor",
+        "vertical",
+        "cells",
+        "variant"
+      ],
+      "bind": "number",
+      "twoWay": false
+    },
+    "Charge": {
+      "title": "充电动画",
+      "group": "动态仪表",
+      "icon": "bolt",
+      "w": 110,
+      "h": 110,
+      "fields": [
+        "bg",
+        "color",
+        "value",
+        "min",
+        "max",
+        "font"
+      ],
+      "bind": "number",
+      "twoWay": false
+    },
+    "Scope": {
+      "title": "示波器",
+      "group": "动态仪表",
+      "icon": "pulse",
+      "w": 228,
+      "h": 112,
+      "fields": [
+        "bg",
+        "color",
+        "value",
+        "min",
+        "max",
+        "history"
+      ],
+      "bind": "number",
+      "twoWay": false
+    },
+    "Spectrum": {
+      "title": "频谱",
+      "group": "动态仪表",
+      "icon": "align",
+      "w": 212,
+      "h": 98,
+      "fields": [
+        "color",
+        "values"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "BarChart": {
+      "title": "柱状图",
+      "group": "动态仪表",
+      "icon": "align",
+      "w": 220,
+      "h": 116,
+      "fields": [
+        "values",
+        "bg",
+        "color"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "PieChart": {
+      "title": "饼图",
+      "group": "动态仪表",
+      "icon": "pulse",
+      "w": 138,
+      "h": 138,
+      "fields": [
+        "values",
+        "color"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Spinner": {
+      "title": "加载动画",
+      "group": "动态仪表",
+      "icon": "reload",
+      "w": 60,
+      "h": 60,
+      "fields": [
+        "color",
+        "thickness",
+        "period"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "AnalogClock": {
+      "title": "模拟时钟",
+      "group": "动态仪表",
+      "icon": "timer",
+      "w": 138,
+      "h": 138,
+      "fields": [
+        "font",
+        "color",
+        "bg",
+        "hour",
+        "minute",
+        "second"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "DigitalClock": {
+      "title": "数字时钟",
+      "group": "动态仪表",
+      "icon": "timer",
+      "w": 158,
+      "h": 48,
+      "fields": [
+        "font",
+        "color",
+        "bg",
+        "hour",
+        "minute",
+        "second",
+        "radius"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Rect": {
+      "title": "矩形",
+      "group": "静态绘制",
+      "icon": "layout",
+      "w": 160,
+      "h": 96,
+      "fields": [
+        "bg",
+        "radius",
+        "alpha",
+        "mainAlpha",
+        "borderAlpha",
+        "borderWidth",
+        "borderColor",
+        "pixmap",
+        "gradientColor",
+        "shadowSize",
+        "shadowColor"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Line": {
+      "title": "线条",
+      "group": "静态绘制",
+      "icon": "minus",
+      "w": 140,
+      "h": 2,
+      "fields": [
+        "color",
+        "alpha",
+        "thickness",
+        "dashed",
+        "dash",
+        "gap",
+        "x2",
+        "y2"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Circle": {
+      "title": "圆",
+      "group": "静态绘制",
+      "icon": "circle",
+      "w": 104,
+      "h": 104,
+      "fields": [
+        "color"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Ring": {
+      "title": "圆环",
+      "group": "静态绘制",
+      "icon": "circle",
+      "w": 104,
+      "h": 104,
+      "fields": [
+        "color",
+        "thickness"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Polygon": {
+      "title": "多边形",
+      "group": "静态绘制",
+      "icon": "circle",
+      "w": 104,
+      "h": 104,
+      "fields": [
+        "color",
+        "vertices"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Curve": {
+      "title": "曲线",
+      "group": "静态绘制",
+      "icon": "circle",
+      "w": 104,
+      "h": 104,
+      "fields": [
+        "color",
+        "thickness"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Canvas": {
+      "title": "画布",
+      "group": "静态绘制",
+      "icon": "circle",
+      "w": 104,
+      "h": 104,
+      "fields": [
+        "bg",
+        "color"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "RectExt": {
+      "title": "多圆角矩形",
+      "group": "静态绘制",
+      "icon": "circle",
+      "w": 104,
+      "h": 104,
+      "fields": [
+        "bg",
+        "radiusTL",
+        "radiusTR",
+        "radiusBL",
+        "radiusBR"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Ball": {
+      "title": "球体",
+      "group": "静态绘制",
+      "icon": "circle",
+      "w": 104,
+      "h": 104,
+      "fields": [
+        "color",
+        "bg"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "LabelExt": {
+      "title": "旋转文本",
+      "group": "文本与图标",
+      "icon": "text",
+      "w": 186,
+      "h": 46,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "bg",
+        "rotation"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "SlimLabel": {
+      "title": "紧凑文本",
+      "group": "文本与图标",
+      "icon": "text",
+      "w": 186,
+      "h": 46,
+      "fields": [
+        "text",
+        "font",
+        "color"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "ArcLabel": {
+      "title": "弧形文本",
+      "group": "文本与图标",
+      "icon": "text",
+      "w": 170,
+      "h": 132,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "angle"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Span": {
+      "title": "混排文本",
+      "group": "文本与图标",
+      "icon": "text",
+      "w": 186,
+      "h": 46,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "bg"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "TextLine": {
+      "title": "单行文本",
+      "group": "文本与图标",
+      "icon": "text",
+      "w": 186,
+      "h": 46,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "bg"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "TextBox": {
+      "title": "文本框",
+      "group": "文本与图标",
+      "icon": "text",
+      "w": 186,
+      "h": 46,
+      "fields": [
+        "text",
+        "font",
+        "color",
+        "bg",
+        "radius"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Icon": {
+      "title": "图标",
+      "group": "文本与图标",
+      "icon": "bolt",
+      "w": 40,
+      "h": 40,
+      "fields": [
+        "color",
+        "glyph"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "ImageExt": {
+      "title": "旋转图片",
+      "group": "图像与媒体",
+      "icon": "photo",
+      "w": 128,
+      "h": 128,
+      "fields": [
+        "src",
+        "rotation",
+        "scale"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "UnzipImage": {
+      "title": "压缩图片",
+      "group": "图像与媒体",
+      "icon": "photo",
+      "w": 128,
+      "h": 128,
+      "fields": [
+        "src"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Sprite": {
+      "title": "精灵图",
+      "group": "图像与媒体",
+      "icon": "photo",
+      "w": 128,
+      "h": 128,
+      "fields": [
+        "src"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Gif": {
+      "title": "GIF动画",
+      "group": "图像与媒体",
+      "icon": "photo",
+      "w": 128,
+      "h": 128,
+      "fields": [
+        "src",
+        "interval",
+        "repeatCount",
+        "finishDelay",
+        "onStart",
+        "onReady",
+        "onComplete"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "GifDec": {
+      "title": "GIF解码",
+      "group": "图像与媒体",
+      "icon": "photo",
+      "w": 128,
+      "h": 128,
+      "fields": [
+        "path",
+        "interval",
+        "repeatCount",
+        "bg",
+        "onStart",
+        "onReady",
+        "onComplete"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Avi": {
+      "title": "AVI视频",
+      "group": "图像与媒体",
+      "icon": "photo",
+      "w": 128,
+      "h": 128,
+      "fields": [
+        "path",
+        "loop",
+        "fps",
+        "onLoad"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "QRCode": {
+      "title": "二维码",
+      "group": "图像与媒体",
+      "icon": "photo",
+      "w": 128,
+      "h": 128,
+      "fields": [
+        "text",
+        "color",
+        "bg"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Barcode": {
+      "title": "条形码",
+      "group": "图像与媒体",
+      "icon": "align",
+      "w": 194,
+      "h": 78,
+      "fields": [
+        "text",
+        "color",
+        "bg",
+        "font"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "FileBrowser": {
+      "title": "文件浏览",
+      "group": "文件系统",
+      "icon": "folder",
+      "w": 240,
+      "h": 156,
+      "fields": [
+        "device",
+        "font",
+        "color",
+        "bg",
+        "selectedColor",
+        "borderColor",
+        "borderWidth",
+        "pathColor",
+        "iconWidth",
+        "radius",
+        "onSelect"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "Explorer": {
+      "title": "资源浏览",
+      "group": "文件系统",
+      "icon": "folder",
+      "w": 240,
+      "h": 156,
+      "fields": [
+        "device",
+        "font",
+        "color",
+        "bg",
+        "selectedColor",
+        "borderColor",
+        "borderWidth",
+        "pathColor",
+        "iconWidth",
+        "radius",
+        "onSelect"
+      ],
+      "bind": null,
+      "twoWay": false
+    },
+    "FileDialog": {
+      "title": "文件对话框",
+      "group": "文件系统",
+      "icon": "folder",
+      "w": 240,
+      "h": 156,
+      "fields": [
+        "device",
+        "font",
+        "color",
+        "bg",
+        "directory",
+        "iconWidth",
+        "onConfirm"
+      ],
+      "bind": null,
+      "twoWay": false
+    }
+  },
+  "events": {
+    "clicked": "点击",
+    "valueChanged": "数值变化",
+    "pressed": "按下",
+    "released": "释放",
+    "longPressed": "长按",
+    "longClicked": "长按后松开",
+    "motion": "移动",
+    "moveUp": "上滑",
+    "moveDown": "下滑",
+    "moveLeft": "左滑",
+    "moveRight": "右滑",
+    "focused": "获得焦点",
+    "unfocused": "失去焦点",
+    "keyUp": "方向键上",
+    "keyDown": "方向键下",
+    "keyLeft": "方向键左",
+    "keyRight": "方向键右",
+    "keyEsc": "退出键",
+    "keyCancel": "取消键",
+    "destroyed": "销毁",
+    "drawInit": "绘制初始化",
+    "drawMain": "主绘制"
+  },
+  "variants": [
+    "Button",
+    "Switch",
+    "Slider",
+    "Gauge",
+    "Chart",
+    "Battery"
+  ]
+}

@@ -53,7 +53,7 @@ internal sealed class Frames(Stream source)
 
 internal sealed class StudioPipe
 {
-    private const string Name="SglStudio.Mcp.v1";
+    private static readonly string Name=Catalog.PipeName("SglStudio.Mcp.v1");
     private bool connected;
 
     private static async Task<JsonDocument> SendAsync(string tool, JsonElement arguments, CancellationToken cancel)

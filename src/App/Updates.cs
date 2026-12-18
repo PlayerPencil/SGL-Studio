@@ -14,6 +14,19 @@ internal sealed partial class Window
     bool checking;
     string? pending;
 
+    // Retry transient connection failures only. A bad release or digest must fail closed.
+    static async Task<HttpResponseMessage> Fetch(string url,HttpCompletionOption mode,CancellationToken token)
+    {
+        for(int attempt=0;;attempt++){
+            using var req=new HttpRequestMessage(HttpMethod.Get,url);
+            req.Headers.UserAgent.ParseAdd("SglStudio/"+typeof(Window).Assembly.GetName().Version!.ToString(3));
+            try{return await Github.SendAsync(req,mode,token);}
+            catch(HttpRequestException) when(attempt<2 && !token.IsCancellationRequested){
+                await Task.Delay(500*(attempt+1),token);
+            }
+        }
+    }
+
     async Task CheckUpdate(bool manual)
     {
         if(checking||pending!=null){
@@ -24,10 +37,8 @@ internal sealed partial class Window
         var title=Text;
         try{
             var current=typeof(Window).Assembly.GetName().Version!.ToString(3);
-            using var request=new HttpRequestMessage(HttpMethod.Get,"https://api.github.com/repos/"+Repository+"/releases/latest");
-            request.Headers.UserAgent.ParseAdd("SglStudio/"+current);
             using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(18));
-            using var response=await Github.SendAsync(request,timeout.Token);
+            using var response=await Fetch("https://api.github.com/repos/"+Repository+"/releases/latest",HttpCompletionOption.ResponseContentRead,timeout.Token);
             response.EnsureSuccessStatusCode();
             using var json=JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(timeout.Token));
             var release=json.RootElement;
@@ -67,10 +78,8 @@ internal sealed partial class Window
         try{
             File.SetAttributes(stage,FileAttributes.Hidden);
             var zip=Path.Combine(stage,"package.zip");
-            using(var req=new HttpRequestMessage(HttpMethod.Get,url)){
-                req.Headers.UserAgent.ParseAdd("SglStudio/1.0");
-                using var limit=new CancellationTokenSource(TimeSpan.FromMinutes(10));
-                using var reply=await Github.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,limit.Token);
+            using(var limit=new CancellationTokenSource(TimeSpan.FromMinutes(30))){
+                using var reply=await Fetch(url,HttpCompletionOption.ResponseHeadersRead,limit.Token);
                 reply.EnsureSuccessStatusCode();
                 if(reply.RequestMessage?.RequestUri?.Scheme!="https")throw new IOException("下载地址不安全。");
                 await using var stream=await reply.Content.ReadAsStreamAsync(limit.Token);

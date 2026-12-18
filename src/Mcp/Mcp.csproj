@@ -5,6 +5,75 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0</Version>
+    <Version>0.1.1</Version>
   </PropertyGroup>
+  <!-- Explicit allowlist. Never expose arbitrary files from a user workspace. -->
+  <ItemGroup>
+    <EmbeddedResource Include="widgets.json" LogicalName="palette" />
+    <EmbeddedResource Include="../../skills/sgl-studio/agents/openai.yaml" LogicalName="guide/skills/sgl-studio/agents/openai.yaml" />
+    <EmbeddedResource Include="../../skills/sgl-studio/assets/TaskLab/project.xml" LogicalName="guide/skills/sgl-studio/assets/TaskLab/project.xml" />
+    <EmbeddedResource Include="../../skills/sgl-studio/assets/TaskLabAll/project.xml" LogicalName="guide/skills/sgl-studio/assets/TaskLabAll/project.xml" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/cli.md" LogicalName="guide/skills/sgl-studio/references/cli.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/design.md" LogicalName="guide/skills/sgl-studio/references/design.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/desktop.md" LogicalName="guide/skills/sgl-studio/references/desktop.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/device.md" LogicalName="guide/skills/sgl-studio/references/device.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/features.md" LogicalName="guide/skills/sgl-studio/references/features.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/mcp.md" LogicalName="guide/skills/sgl-studio/references/mcp.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/recovery.md" LogicalName="guide/skills/sgl-studio/references/recovery.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/tasks.md" LogicalName="guide/skills/sgl-studio/references/tasks.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/widgets.md" LogicalName="guide/skills/sgl-studio/references/widgets.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/xml.md" LogicalName="guide/skills/sgl-studio/references/xml.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/scripts/verify.py" LogicalName="guide/skills/sgl-studio/scripts/verify.py" />
+    <EmbeddedResource Include="../../skills/sgl-studio/SKILL.md" LogicalName="guide/skills/sgl-studio/SKILL.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/agents/openai.yaml" LogicalName="guide/skills/sgl-studio-beautify/agents/openai.yaml" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/assets/Atelier/mark.png" LogicalName="guide/skills/sgl-studio-beautify/assets/Atelier/mark.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/assets/Atelier/project.xml" LogicalName="guide/skills/sgl-studio-beautify/assets/Atelier/project.xml" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/containers-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/containers-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/containers.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/containers.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/dashboard-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/dashboard-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/dashboard.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/dashboard.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/dialog-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/dialog-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/dialog.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/dialog.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/documents-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/documents-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/documents.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/documents.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/drives-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/drives-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/drives.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/drives.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/fileChoice-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/fileChoice-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/fileChoice.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/fileChoice.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/inputPad-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/inputPad-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/inputPad.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/inputPad.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/media-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/media-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/media.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/media.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/navPanel-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/navPanel-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/navPanel.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/navPanel.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/parameters-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/parameters-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/parameters.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/parameters.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/pictures-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/pictures-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/pictures.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/pictures.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/reports-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/reports-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/reports.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/reports.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/shapes-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/shapes-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/shapes.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/shapes.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/textLab-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/textLab-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/textLab.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/textLab.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/timePanel-original.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/timePanel-original.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/frames/timePanel.png" LogicalName="guide/skills/sgl-studio-beautify/references/frames/timePanel.png" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/proof.md" LogicalName="guide/skills/sgl-studio-beautify/references/proof.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/recipes.md" LogicalName="guide/skills/sgl-studio-beautify/references/recipes.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/references/workflow.md" LogicalName="guide/skills/sgl-studio-beautify/references/workflow.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio-beautify/SKILL.md" LogicalName="guide/skills/sgl-studio-beautify/SKILL.md" />
+    <EmbeddedResource Include="../../samples/BatteryMonitor/project.xml" LogicalName="guide/samples/BatteryMonitor/project.xml" />
+    <EmbeddedResource Include="../../samples/Components/BatteryCell.xml" LogicalName="guide/samples/Components/BatteryCell.xml" />
+    <EmbeddedResource Include="../../samples/Components/home.xml" LogicalName="guide/samples/Components/home.xml" />
+    <EmbeddedResource Include="../../samples/Components/project.xml" LogicalName="guide/samples/Components/project.xml" />
+    <EmbeddedResource Include="../../samples/Counter/project.xml" LogicalName="guide/samples/Counter/project.xml" />
+    <EmbeddedResource Include="../../samples/Helio/project.xml" LogicalName="guide/samples/Helio/project.xml" />
+    <EmbeddedResource Include="../../samples/ModernKit/project.xml" LogicalName="guide/samples/ModernKit/project.xml" />
+    <EmbeddedResource Include="../../samples/PowerLab/project.xml" LogicalName="guide/samples/PowerLab/project.xml" />
+    <EmbeddedResource Include="../../samples/StudioFlow/project.xml" LogicalName="guide/samples/StudioFlow/project.xml" />
+    <EmbeddedResource Include="../../samples/Volt/project.xml" LogicalName="guide/samples/Volt/project.xml" />
+    <EmbeddedResource Include="../../samples/WidgetGallery/mark.png" LogicalName="guide/samples/WidgetGallery/mark.png" />
+    <EmbeddedResource Include="../../samples/WidgetGallery/project.xml" LogicalName="guide/samples/WidgetGallery/project.xml" />
+    <EmbeddedResource Include="../../samples/WidgetGallery/README.md" LogicalName="guide/samples/WidgetGallery/README.md" />
+  </ItemGroup>
 </Project>

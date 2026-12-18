@@ -6,12 +6,16 @@ namespace SglMCP;
 // (including the transport handshake) must never be forwarded from stdin.
 internal static class Catalog
 {
+    internal static string PipeName(string fallback) =>
+        Guid.TryParseExact(Environment.GetEnvironmentVariable("SGL_STUDIO_TEST_PIPE"),"N",out var id)
+        ? "SglStudio.Mcp.Test."+id.ToString("N") : fallback;
+
     private enum Kind { String, Integer, Scalar, Attributes }
     private sealed record Field(string Name, string Description, Kind Type = Kind.String, bool Optional = false);
     private sealed record Tool(string Name, string Description, Field[] Fields, bool Write = false,
-        bool Session = false, bool Board = false)
+        bool Session = false, bool Board = false, bool Local = false)
     {
-        internal IEnumerable<Field> Inputs => Fields.Append(new Field("version",
+        internal IEnumerable<Field> Inputs => Local ? Fields : Fields.Append(new Field("version",
             "project_inspect 返回的当前工程版本令牌，按原文传递。", Optional: !Write));
     }
 
@@ -22,6 +26,14 @@ internal static class Catalog
     private static readonly string[] Scalars = ["string", "integer", "boolean"];
     private static readonly Tool[] Tools =
     [
+        new("studio_overview","首次连接先读。返回版本、内置 Skill 入口、设计到交付流程和限制。",[], Local:true),
+        new("skill_list","列出两套内置 Skill、参考文档、脚本和示例路径。无需桌面或文件权限。",[], Local:true),
+        new("skill_read","读取内置 Skill 全文。默认读取操作手册，按 skill_list 的相对路径可读取章节、示例或对比图。",
+            [new("skill","sgl-studio 或 sgl-studio-beautify",Optional:true),new("path","例如 references/tasks.md，默认 SKILL.md",Optional:true)], Local:true),
+        new("widget_catalog","列出控件或查询指定控件的属性、绑定、事件和 XML 示例。",[new("widget","英文标签或中文名，例如 Switch",Optional:true)],Local:true),
+        new("example_list","列出内置工程及其文件，包含澜光、任务调度、复用与美化案例。",[],Local:true),
+        new("example_read","只读获取示例 XML 或配套资源，不切换活动工程。",[new("example","example_list 中的工程 ID 或中文名称"),new("path","默认 project.xml，可指定该工程下的配套文件",Optional:true)],Local:true),
+        new("design_guide","美化前读取设计流程，指定控件可查外观配方与可合并属性。",[new("widget","英文标签或中文名，例如 Gauge",Optional:true)],Local:true),
         new("project_inspect", "获取活动工程的版本令牌、页面及控件概况。修改前先调用本工具。", []),
         new("project_open", "读取桌面当前工程的完整 XML。", []),
         new("project_validate", "校验给定 XML，省略 xml 时校验当前工程。不会应用更改。", [Xml with { Optional = true }]),
@@ -47,6 +59,7 @@ internal static class Catalog
     ];
 
     private static readonly Dictionary<string,Tool> Index = Tools.ToDictionary(t=>t.Name,StringComparer.Ordinal);
+    public static bool IsLocal(string name) => Index[name].Local;
     public static bool Contains(string name) => Index.ContainsKey(name);
 
     private static object Schema(Field field) => field.Type switch

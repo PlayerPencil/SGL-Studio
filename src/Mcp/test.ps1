@@ -9,7 +9,8 @@ if($LASTEXITCODE){throw 'MCP build failed'}
 $privatePipe="SglStudio.Mcp.Test.$([Guid]::NewGuid().ToString('N'))"
 $tmp=Join-Path $PSScriptRoot 'obj/pipe-test'
 New-Item -ItemType Directory -Path $tmp -Force | Out-Null
-Copy-Item "$PSScriptRoot/Mcp.csproj","$PSScriptRoot/Catalog.cs","$PSScriptRoot/Program.cs" -Destination $tmp -Force
+(Get-Content "$PSScriptRoot/Mcp.csproj" -Raw).Replace('Include="../../','Include="../../../../') | Set-Content "$tmp/Mcp.csproj"
+Copy-Item "$PSScriptRoot/Knowledge.cs","$PSScriptRoot/widgets.json","$PSScriptRoot/Catalog.cs","$PSScriptRoot/Program.cs" -Destination $tmp -Force
 (Get-Content "$PSScriptRoot/StudioPipe.cs" -Raw -Encoding utf8).Replace('SglStudio.Mcp.v1',$privatePipe) | Set-Content "$tmp/StudioPipe.cs" -Encoding utf8
 & $dotnetExe build "$tmp/Mcp.csproj" -v:q
 if($LASTEXITCODE){throw 'Test bridge build failed'}
@@ -64,10 +65,11 @@ try{
     $client.StandardInput.WriteLine('{"jsonrpc":"2.0","method":"notifications/initialized"}')
     Send-McpRequest 'tools/list'
     $defs=(Read-McpResponse).result.tools
-    if($defs.Count -ne 22){throw "Expected 22 tools, got $($defs.Count)"}
+    if($defs.Count -ne 29){throw "Expected 29 tools, got $($defs.Count)"}
     $write=@('screen_create','widget_add','widget_update','xml_apply','project_undo','project_redo','project_save','code_generate','board_build','board_flash')
     foreach($def in $defs){
         $schema=$def.inputSchema
+        if($def.name -in "studio_overview","skill_list","skill_read","widget_catalog","example_list","example_read","design_guide"){continue}
         if(!$schema.properties.version -or $schema.additionalProperties -ne $false -or
             ($schema.required -contains 'version') -ne ($write -contains $def.name)){throw "Incorrect schema for $($def.name)"}
     }
@@ -116,7 +118,7 @@ try{
     if(!(Read-McpResponse).result){throw 'Ping after disconnection failed'}
     $client.StandardInput.Close()
     if(!$client.WaitForExit(5000) -or $client.ExitCode){throw 'Process shutdown failed'}
-    Write-Host 'PASS 22 schemas, protocol negotiation, offline use, private handshake, UTF-8, PNG, long XML and errors.'
+    Write-Host 'PASS 29 schemas, protocol negotiation, offline use, private handshake, UTF-8, PNG, long XML and errors.'
 }finally{
     if($mock){$mock.Dispose()}
     if(!$client.HasExited){$client.Kill($true)}

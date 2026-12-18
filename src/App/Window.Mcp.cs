@@ -37,7 +37,7 @@ internal sealed partial class Window
                 error=null;
                 if(!enable)StopMcp();
                 else if(listener==null){
-                    listener=new NamedPipeServerStream("SglStudio.Mcp.v1",PipeDirection.InOut,1,PipeTransmissionMode.Byte,
+                    listener=new NamedPipeServerStream(Testing?SglMCP.Catalog.PipeName("SglStudio.Mcp.v1"):"SglStudio.Mcp.v1",PipeDirection.InOut,1,PipeTransmissionMode.Byte,
                         PipeOptions.Asynchronous|PipeOptions.CurrentUserOnly|PipeOptions.FirstPipeInstance);
                     lifetime=new();
                     _=Serve(listener,lifetime.Token);
@@ -88,7 +88,7 @@ internal sealed partial class Window
                     try{
                         var call=await ReadCall(pipe,token);
                         var name=call.GetProperty("tool").GetString()!;
-                        if(name!="_connect"&&!SglMCP.Catalog.Contains(name))throw new ArgumentException("未知工具");
+                        if(name!="_connect"&&(!SglMCP.Catalog.Contains(name)||SglMCP.Catalog.IsLocal(name)))throw new ArgumentException("未知工具");
                         tool=name;
                         var a=call.GetProperty("arguments");
                         if(tool!="_connect"&&SglMCP.Catalog.Validate(tool,a) is string problem)throw new ArgumentException(problem);
