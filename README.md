@@ -51,7 +51,7 @@ v0.1.1 的桌面 MCP 提供 29 个工具。点击底栏 MCP 复制配置，连�
 
 ## 启动
 
-面向 SGL 的中文界面设计器。解压整个发行包到可写目录，双击 SglStudio.exe。已包含 .NET 10 桌面运行时。工作台需要 Microsoft Edge WebView2 Runtime，若未安装请从 [Microsoft 下载页](https://developer.microsoft.com/microsoft-edge/webview2/) 安装 Evergreen Runtime。新建、编辑、仿真变量、生成 C 均不需要 ARM 工具链。原生仿真额外需要 Windows PowerShell 或 PowerShell 7、CMake、MinGW-w64 GCC 和 Ninja 或 mingw32-make，均需在 PATH 中可用。
+面向 SGL 的中文界面设计器。解压整个发行包到可写目录，双击 SglStudio.exe。已包含 .NET 10 桌面运行时。工作台需要 Microsoft Edge WebView2 Runtime，若未安装请从 [Microsoft 下载页](https://developer.microsoft.com/microsoft-edge/webview2/) 安装 Evergreen Runtime。新建、编辑、仿真变量、生成 C 均不需要 ARM 工具链。从 v0.1.2 起，工作台、CLI 和 MCP 的原生仿真直接调用 CMake，无需运行 PowerShell 脚本。原生仿真需要 CMake 3.18+、MinGW-w64 GCC 和 Ninja 或 mingw32-make，均需在 PATH 中可用。
 
 储能示例的最新 RAM、Flash、原生刷新开销及缓冲行数选择见[缓冲优化实测](docs/Buffers.md)。
 

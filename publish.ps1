@@ -20,7 +20,7 @@ try {
     foreach($dir in 'native','third_party/sgl','tools','schemas','sdk','docs'){
         New-Item -ItemType Directory -Path (Join-Path $Destination $dir) -Force | Out-Null
     }
-    foreach($path in 'native/CMakeLists.txt','native/preview.c','native/build.ps1','third_party/sgl/LICENSE','tools/README.md','tools/firmware.py','tools/sources.cmake','schemas/sgl.xsd','sdk/sgl_studio.py','README.md','FEATURES.md','native/README.md','docs/SGL-69.html','docs/SGL-69.csv','docs/StudioFlow.md','docs/widget-cost.csv','docs/Modern.md','docs/Buffers.md','docs/volt-buffers.csv','docs/volt-refresh.json','docs/volt-instructions.json','docs/flow-memory.csv','docs/modern-memory.csv','docs/Kit-Before.png','docs/Kit-After.png','docs/Studio.png'){
+    foreach($path in 'native/CMakeLists.txt','native/preview.c','third_party/sgl/LICENSE','tools/README.md','tools/firmware.py','tools/sources.cmake','schemas/sgl.xsd','sdk/sgl_studio.py','README.md','FEATURES.md','native/README.md','docs/SGL-69.html','docs/SGL-69.csv','docs/StudioFlow.md','docs/widget-cost.csv','docs/Modern.md','docs/Buffers.md','docs/volt-buffers.csv','docs/volt-refresh.json','docs/volt-instructions.json','docs/flow-memory.csv','docs/modern-memory.csv','docs/Kit-Before.png','docs/Kit-After.png','docs/Studio.png'){
         Copy-Item -LiteralPath $path -Destination (Join-Path $Destination $path) -Force
     }
     foreach($path in 'source','cmake'){

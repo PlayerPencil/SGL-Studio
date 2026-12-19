@@ -16,8 +16,8 @@ public sealed class NativePreview : IDisposable
     {
         foreach (string start in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
             for (var d = new DirectoryInfo(start); d != null; d = d.Parent)
-                if (File.Exists(Path.Combine(d.FullName, "native", "build.ps1"))) return d.FullName;
-        throw new FileNotFoundException("未找到 native/build.ps1，请从完整发行目录启动。");
+                if (File.Exists(Path.Combine(d.FullName, "native", "CMakeLists.txt"))) return d.FullName;
+        throw new FileNotFoundException("未找到 native/CMakeLists.txt，请从完整发行目录启动。");
     }
 
     static ProcessStartInfo Info(string exe, params string[] args)
@@ -56,7 +56,21 @@ public sealed class NativePreview : IDisposable
             using var config = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(profile));
             depth = config.RootElement.GetProperty("colorDepth").GetInt32();
         }
-        var cache = Path.Combine(Path.GetTempPath(), "sglpreview", "build-" + key + "-" + depth);
+        var dirs = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
+            .Select(dir => dir.Trim('"')).Where(Path.IsPathFullyQualified).ToArray();
+        string? Find(string name) => dirs.Select(dir => Path.Combine(dir, name)).FirstOrDefault(File.Exists);
+        var cmake = Find("cmake.exe");
+        var gcc = Find("gcc.exe");
+        var ninja = Find("ninja.exe");
+        var make = ninja ?? Find("mingw32-make.exe");
+        var missing = new List<string>();
+        if (cmake == null) missing.Add("CMake 3.18+");
+        if (gcc == null) missing.Add("MinGW-w64 GCC");
+        if (make == null) missing.Add("Ninja 或 mingw32-make");
+        if (missing.Count != 0)
+            throw new FileNotFoundException($"原生仿真缺少 {string.Join("、", missing)}。请安装并将工具所在目录加入 PATH，重启工作台后重试。");
+
+        var cache = Path.Combine(Path.GetTempPath(), "sglpreview", "build-" + key + "-" + depth + (ninja != null ? "-ninja" : "-make"));
         var source = Directory.CreateDirectory(Path.Combine(cache, "source")).FullName;
         using var cacheLock = await AcquireAsync(Path.Combine(cache, "build.lock")).ConfigureAwait(false);
         // Stable ASCII paths avoid passing user project names through MinGW and Ninja.
@@ -74,11 +88,17 @@ public sealed class NativePreview : IDisposable
             if (!File.Exists(to) || !bytes.AsSpan().SequenceEqual(File.ReadAllBytes(to)))
                 File.WriteAllBytes(to, bytes);
         }
-        var shell = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
-            .Select(dir => Path.Combine(dir.Trim('"'), "pwsh.exe")).FirstOrDefault(File.Exists)
-            ?? Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
-        var info = Info(shell, "-NoProfile", "-NonInteractive", "-File", Path.Combine(root, "native", "build.ps1"),
-            "-Generated", source, "-BuildDir", cache);
+        // Keep generated paths as individual arguments, without a shell or script host.
+        var generator = ninja != null ? "Ninja" : "MinGW Makefiles";
+        await RunBuildAsync(cache, Info(cmake!, "-S", Path.Combine(root, "native"), "-B", cache,
+            "-G", generator, $"-DGENERATED:PATH={source}", $"-DCMAKE_C_COMPILER:FILEPATH={gcc}",
+            $"-DCMAKE_MAKE_PROGRAM:FILEPATH={make}", "-DCMAKE_BUILD_TYPE=Release")).ConfigureAwait(false);
+        await RunBuildAsync(cache, Info(cmake!, "--build", cache, "--parallel", "6")).ConfigureAwait(false);
+        File.Copy(Path.Combine(cache, "sgl_preview.exe"), Path.Combine(folder, "sgl_preview.exe"));
+    }
+
+    static async Task RunBuildAsync(string cache, ProcessStartInfo info)
+    {
         info.RedirectStandardError = true;
         info.WorkingDirectory = cache;
         using var build = Process.Start(info)!;
@@ -91,7 +111,6 @@ public sealed class NativePreview : IDisposable
             throw new TimeoutException("SGL 原生预览构建超时，请检查 CMake、GCC 和构建工具。");
         }
         if (build.ExitCode != 0) throw new IOException((await errors) + (await log));
-        File.Copy(Path.Combine(cache, "sgl_preview.exe"), Path.Combine(folder, "sgl_preview.exe"));
     }
 
     public static async Task<NativePreview> StartAsync(string generatedDir)
