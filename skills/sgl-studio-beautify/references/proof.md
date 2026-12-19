@@ -29,7 +29,7 @@
 
 ## 离线复测
 
-在发行目录打开 PowerShell。原始样例与新样例使用不同的输出路径。遇到非零退出码先处理首条错误。需要本机 PowerShell、CMake、MinGW-w64 GCC 与 Ninja 或 mingw32-make。
+在发行目录打开 PowerShell。原始样例与新样例使用不同的输出路径。遇到非零退出码先处理首条错误。v0.1.2 发行包内置仿真工具。开发版需要 CMake、MinGW-w64 GCC 与 Ninja 或 mingw32-make。
 
 ~~~powershell
 $old = '.\samples\WidgetGallery\project.xml'

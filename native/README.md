@@ -4,6 +4,8 @@
 
 ## 构建
 
+v0.1.2 的完整发行包内置 TinyCC 0.9.28rc（3d75aa81），支持 8/16/24/32 位色深。运行时只编译预览入口、生成的 UI 和资源，在独立临时目录链接对应 engine.o。打包脚本 native/package.ps1 从 GitHub 下载固定版本源码并核验 SHA-256，在开发机编译 Win64 工具，缓存于 native/obj/downloads。发行包 app/native 内包含编译器、源码压缩包、TinyCC-LGPL.txt、和 preview-kit.zip。可从源代码重新打包替换工具。以下为开发者手工构建流程。
+
 使用 Windows PowerShell 或 PowerShell 7，确保 PATH 包含 MinGW-w64 GCC、CMake 3.18+ 及 Ninja 或 mingw32-make。在源代码根目录执行以下命令。发行版如已含 third_party/sgl，可跳过 submodule 命令。generated 目录应已由当前版本编译器导出。
 
 ```powershell
@@ -11,6 +13,8 @@ git submodule update --init
 ./native/build.ps1 -Generated ./generated -BuildDir ./native/build
 'frame native/build/首页.bmp','quit' | ./native/build/sgl_preview.exe
 ```
+
+v0.1.2 的完整发行包内置 TinyCC 0.9.28rc（3d75aa81），支持 8/16/24/32 位色深。运行时只编译预览入口、生成的 UI 和资源，在独立临时目录链接对应 engine.o。打包脚本 native/package.ps1 从 GitHub 下载固定版本源码并核验 SHA-256，在开发机编译 Win64 工具，缓存于 native/obj/downloads。发行包 app/native 内包含编译器、源码压缩包、TinyCC-LGPL.txt、和 preview-kit.zip。可从源代码重新打包替换工具。以下为开发者手工构建流程。
 
 使用 Windows PowerShell 5.1 管道发送中文路径时请先设置 `$OutputEncoding = [Text.UTF8Encoding]::new($false)`。仅构建可信的 C 文件。定义 SGL_STUDIO_PREVIEW 后，生成器忽略自定义 Call 函数，预览不链接 user/ui_events.c。实际业务回调须另做目标工程测试。
 

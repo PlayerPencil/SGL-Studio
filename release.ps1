@@ -1,7 +1,7 @@
 param(
     [string]$Dotnet='dotnet',
     [string]$Destination=(Join-Path $PSScriptRoot 'dist/release'),
-    [string]$Version='0.1.1'
+    [string]$Version='0.1.2'
 )
 $ErrorActionPreference='Stop'
 if($Version -notmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$'){throw 'Use major.minor.patch'}
@@ -14,6 +14,7 @@ $headers=Get-ChildItem (Join-Path (Split-Path $dotExe) 'packs/Microsoft.NETCore.
 if(!$headers){throw 'Install .NET 10 Windows x64 SDK including hostfxr.h'}
 Get-Command g++,windres -ErrorAction Stop|Out-Null
 & "$PSScriptRoot/publish.ps1" -Dotnet $dotExe -Destination $app -Version $Version
+& "$PSScriptRoot/native/package.ps1" -App $app
 $build=Join-Path $PSScriptRoot "src/Launcher/obj/$Version"
 New-Item -ItemType Directory -Force -Path $build|Out-Null
 Push-Location "$PSScriptRoot/src/Launcher"

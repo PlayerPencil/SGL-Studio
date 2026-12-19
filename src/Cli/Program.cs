@@ -87,7 +87,7 @@ internal static class Program
             ["project_open"]="读取当前工程 XML",["project_validate"]="校验当前 XML 并返回绑定状态",["memory_analyze"]="统计缓冲区字节与控件数",
             ["screen_create"]="用 id 创建空白页",["widget_add"]="向内联页面 screen 添加单个控件 xml",["widget_update"]="修改内联页面 screen 的控件 id 的属性 key 为 text",
             ["variable_set"]="设置变量 name 和 value",["simulation_click"]="点击控件 id",["simulation_input"]="回写控件 id 和 value",
-            ["xml_apply"]="校验并替换内存工程 xml，不写入源文件",["code_generate"]="生成到工程 generated 目录",["preview_render"]="编译并返回当前页面 PNG",["build_verify"]="使用 GCC 和 SGL 验证生成代码"};
+            ["xml_apply"]="校验并替换内存工程 xml，不写入源文件",["code_generate"]="生成到工程 generated 目录",["preview_render"]="编译并返回当前页面 PNG",["build_verify"]="使用原生仿真工具链和 SGL 验证生成代码"};
         object Schema(string name)
         {
             string[] required=name switch{"variable_set"=>["name","value"],"simulation_input"=>["id","value"],"simulation_click" or "screen_create"=>["id"],"xml_apply"=>["xml"],"widget_add"=>["screen","xml"],"widget_update"=>["screen","id","key","text"],_=>[]};

@@ -33,7 +33,7 @@
 
 旧程序保留在安装目录的隐藏文件夹 `.sgl-ready-*/previous`。如需回退，关闭软件后将其中的启动器和 app 复制到独立目录运行。更新保留顶层「示例」和自建工程，新版内置示例位于 `app/samples`。请勿把个人文件保存在 `app` 内。下文的命令行、技能及工具路径均以发行包的 `app` 为基准。
 
-源码构建请使用 `git clone --recurse-submodules https://github.com/PlayerPencil/SGL-Studio.git`。在 Windows x64 上安装 .NET 10 SDK、PowerShell 7 和 MinGW-w64（含 g++ 与 windres），进入仓库执行 `pwsh -File ./release.ps1 -Version 0.1.1` 可生成便携目录、ZIP 和 SHA-256 文件。每次打包请使用新版本号或新输出目录。
+源码构建请使用 `git clone --recurse-submodules https://github.com/PlayerPencil/SGL-Studio.git`。在 Windows x64 上安装 .NET 10 SDK、PowerShell 7 和 MinGW-w64（含 g++ 与 windres）、CMake 3.18+ 和 tar.exe，进入仓库执行 `pwsh -File ./release.ps1 -Version 0.1.2` 可生成便携目录、ZIP 和 SHA-256 文件。每次打包请使用新版本号或新输出目录。
 
 ## 让 AI 使用工作台
 
@@ -51,7 +51,7 @@ v0.1.1 的桌面 MCP 提供 29 个工具。点击底栏 MCP 复制配置，连�
 
 ## 启动
 
-面向 SGL 的中文界面设计器。解压整个发行包到可写目录，双击 SglStudio.exe。已包含 .NET 10 桌面运行时。工作台需要 Microsoft Edge WebView2 Runtime，若未安装请从 [Microsoft 下载页](https://developer.microsoft.com/microsoft-edge/webview2/) 安装 Evergreen Runtime。新建、编辑、仿真变量、生成 C 均不需要 ARM 工具链。从 v0.1.2 起，工作台、CLI 和 MCP 的原生仿真直接调用 CMake，无需运行 PowerShell 脚本。原生仿真需要 CMake 3.18+、MinGW-w64 GCC 和 Ninja 或 mingw32-make，均需在 PATH 中可用。
+面向 SGL 的中文界面设计器。解压整个发行包到可写目录，双击 SglStudio.exe。已包含 .NET 10 桌面运行时。工作台需要 Microsoft Edge WebView2 Runtime，若未安装请从 [Microsoft 下载页](https://developer.microsoft.com/microsoft-edge/webview2/) 安装 Evergreen Runtime。新建、编辑、仿真变量、生成 C 均不需要 ARM 工具链。v0.1.2 Windows x64 发行包自带 TinyCC 和四套预编译 SGL 引擎。工作台、CLI 和 MCP 原生仿真离线可用，不需要安装 CMake、GCC、Ninja 或修改 PowerShell 策略。仅在可信工程上运行原生仿真。开发版保留 CMake 构建路径。
 
 储能示例的最新 RAM、Flash、原生刷新开销及缓冲行数选择见[缓冲优化实测](docs/Buffers.md)。
 

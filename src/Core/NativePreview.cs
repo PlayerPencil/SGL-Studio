@@ -56,6 +56,32 @@ public sealed class NativePreview : IDisposable
             using var config = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(profile));
             depth = config.RootElement.GetProperty("colorDepth").GetInt32();
         }
+        var native = Path.Combine(root, "native");
+        var kit = Path.Combine(native, "preview-kit.zip");
+        var compiler = Path.Combine(native, "tcc.exe");
+        if (File.Exists(kit) || File.Exists(compiler))
+        {
+            if (!File.Exists(kit) || !File.Exists(compiler) || !File.Exists(Path.Combine(native, "libtcc.dll")))
+                throw new FileNotFoundException("内置仿真工具不完整，请重新解压完整发行包。");
+            if (depth is not (8 or 16 or 24 or 32)) throw new InvalidDataException("不支持的仿真色深。");
+            // Use only relative inputs so the compiler never has to decode the install or project path.
+            System.IO.Compression.ZipFile.ExtractToDirectory(kit, folder);
+            var args = new List<string> { "-B./tcc", "-I.", $"-I{depth}", "-Isgl/source", "-Isgl/source/include",
+                "-D__MINGW32__", "-DSGL_STUDIO_PREVIEW=1",
+                "-DCONFIG_SGL_FOCUSED_WIDTH=2", "-DCONFIG_SGL_FOCUSED_COLOR=sgl_rgb(72,228,193)",
+                "preview.c", "ui.c" };
+            foreach (var name in new[] { "ui.c", "ui.h", "assets.c", "assets.h" })
+            {
+                var from = Path.Combine(generatedDir, name);
+                if (!File.Exists(from) && name.StartsWith("assets.")) continue;
+                File.Copy(from, Path.Combine(folder, name));
+                if (name == "assets.c") args.Add(name);
+            }
+            args.AddRange([$"{depth}/engine.o", "-o", "sgl_preview.exe"]);
+            await RunBuildAsync(folder, Info(compiler, args.ToArray())).ConfigureAwait(false);
+            return;
+        }
+
         var dirs = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
             .Select(dir => dir.Trim('"')).Where(Path.IsPathFullyQualified).ToArray();
         string? Find(string name) => dirs.Select(dir => Path.Combine(dir, name)).FirstOrDefault(File.Exists);
@@ -108,7 +134,7 @@ public sealed class NativePreview : IDisposable
         catch (TimeoutException)
         {
             if (!build.HasExited) build.Kill(entireProcessTree: true);
-            throw new TimeoutException("SGL 原生预览构建超时，请检查 CMake、GCC 和构建工具。");
+            throw new TimeoutException("SGL 原生预览构建超时，请检查仿真工具及临时目录。");
         }
         if (build.ExitCode != 0) throw new IOException((await errors) + (await log));
     }
