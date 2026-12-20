@@ -1,0 +1,227 @@
+/**
+  * @file      sgl_cfgfix.h
+  * @brief     配置 Studio 增强内核编译开关
+  * @copyright 石家庄云鼎科技有限公司
+  * @author    杨鏊腾
+  * @date      2026-12-20
+  * @version   V1.0 - Studio 增强版扩展，原版许可证见下文
+  */
+/* source/include/sgl_cfgfix.h
+ *
+ * MIT License
+ *
+ * Copyright(c) 2023-present All contributors of SGL
+ * Document reference link: https://sgl-docs.readthedocs.io
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+#ifndef __SGL_CFGFIX_H__
+#define __SGL_CFGFIX_H__
+
+#include <sgl_config.h>
+
+#ifndef SGL_STUDIO_SKIP_SAME
+#define SGL_STUDIO_SKIP_SAME 1
+#endif
+#ifndef SGL_STUDIO_FAST_ALPHA
+#define SGL_STUDIO_FAST_ALPHA 1
+#endif
+#ifndef SGL_STUDIO_SIMD
+#define SGL_STUDIO_SIMD 1
+#endif
+#ifndef SGL_STUDIO_ACCEL_MIN
+#define SGL_STUDIO_ACCEL_MIN 128
+#endif
+#define SGL_STUDIO_ENGINE_VERSION 0x010000
+#ifndef SGL_STUDIO_QUEUE
+#define SGL_STUDIO_QUEUE 1
+#endif
+#ifndef SGL_STUDIO_AMBIENT_MS
+#define SGL_STUDIO_AMBIENT_MS 40
+#endif
+#ifndef SGL_STUDIO_MERGE_COST
+#define SGL_STUDIO_MERGE_COST 0
+#endif
+#if SGL_STUDIO_AMBIENT_MS < 0 || SGL_STUDIO_AMBIENT_MS > 500 || SGL_STUDIO_MERGE_COST < 0 || SGL_STUDIO_MERGE_COST > 65535
+#error Invalid Studio engine policy
+#endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/**
+ * @brief sgl config fix file, it will fix the macro if not defined
+ * @note please add the macro in this file if you want to add new macro into source code
+ */
+
+#ifndef CONFIG_SGL_FBDEV_PIXEL_DEPTH
+#define CONFIG_SGL_FBDEV_PIXEL_DEPTH                               (16)  /* FBDEV pixel depth (16/24/32) */
+#endif
+
+#ifndef CONFIG_SGL_FBDEV_ROTATION
+#define CONFIG_SGL_FBDEV_ROTATION                                  (0)  /* FBDEV rotation (0/90/180/270 deg) */
+#endif
+
+#ifndef CONFIG_SGL_FBDEV_RUNTIME_ROTATION
+#define CONFIG_SGL_FBDEV_RUNTIME_ROTATION                          (0)  /* Runtime display rotation enable */
+#endif
+
+#ifndef CONFIG_SGL_FBDEV_EVEN_COORDS
+#define CONFIG_SGL_FBDEV_EVEN_COORDS                               (0)  /* FBDEV even coordinates */
+#endif
+
+#ifndef CONFIG_SGL_FBDEV_TE
+#define CONFIG_SGL_FBDEV_TE                                        (0)  /* FBDEV tearing effect */
+#endif
+
+#ifndef CONFIG_SGL_USE_FBDEV_VRAM
+#define CONFIG_SGL_USE_FBDEV_VRAM                                  (0)  /* Use FBDEV VRAM directly */
+#endif
+
+#ifndef CONFIG_SGL_SYSTICK_MS
+#define CONFIG_SGL_SYSTICK_MS                                      (10)  /* System tick interval (ms) */
+#endif
+
+#ifndef CONFIG_SGL_COLOR16_SWAP
+#define CONFIG_SGL_COLOR16_SWAP                                    (0)  /* Swap 16-bit color bytes */
+#endif
+
+#ifndef CONFIG_SGL_EVENT_QUEUE_SIZE
+#define CONFIG_SGL_EVENT_QUEUE_SIZE                                (16)  /* Max input event queue size， this is a power of 2 */
+#endif
+
+#ifndef CONFIG_SGL_FOCUSED_COLOR
+#define CONFIG_SGL_FOCUSED_COLOR                                   sgl_rgb(0x00, 0xFF, 0x00) /* Focused color */
+#endif
+
+#ifndef CONFIG_SGL_FOCUSED_WIDTH
+#define CONFIG_SGL_FOCUSED_WIDTH                                   (0)  /* Focused width */
+#endif
+
+#ifndef CONFIG_SGL_MOUSE_CURSOR
+#define CONFIG_SGL_MOUSE_CURSOR                                    (0)  /* Mouse cursor enable */
+#endif
+
+#ifndef CONFIG_SGL_DIRTY_AREA_NUM_MAX
+#define CONFIG_SGL_DIRTY_AREA_NUM_MAX                              (16)  /* Max dirty regions for partial refresh */
+#endif
+
+#ifndef CONFIG_SGL_DIRTY_AREA_TRACE
+#define CONFIG_SGL_DIRTY_AREA_TRACE                                (0)  /* Dirty region debug trace */
+#endif
+
+#ifndef CONFIG_SGL_DIRTY_AREA_TRACE_COLOR
+#define CONFIG_SGL_DIRTY_AREA_TRACE_COLOR                          sgl_rgb(0, 0, 0)  /* Dirty region debug trace color */
+#endif
+
+#ifndef CONFIG_SGL_MONITOR_TRACE
+#define CONFIG_SGL_MONITOR_TRACE                                   (0)  /* Monitor debug trace */
+#endif
+
+#ifndef CONFIG_SGL_MONITOR_BG_COLOR
+#define CONFIG_SGL_MONITOR_BG_COLOR                                (SGL_COLOR_BLACK)  /* Monitor background */
+#endif
+
+#ifndef CONFIG_SGL_MONITOR_TEXT_COLOR
+#define CONFIG_SGL_MONITOR_TEXT_COLOR                              (SGL_COLOR_WHITE)  /* Monitor text */
+#endif
+
+#ifndef CONFIG_SGL_MONITOR_ALPHA
+#define CONFIG_SGL_MONITOR_ALPHA                                   (128)  /* Monitor page alpha */
+#endif
+
+#ifndef CONFIG_SGL_PIXMAP_BILINEAR_INTERP
+#define CONFIG_SGL_PIXMAP_BILINEAR_INTERP                          (0)  /* Pixmap bilinear interpolation */
+#endif
+
+#ifndef CONFIG_SGL_IMG_BUFFER_LINES
+#define CONFIG_SGL_IMG_BUFFER_LINES                                (1)  /* External image line buffer size in lines, 0=auto (use full height) */
+#endif
+
+#ifndef CONFIG_SGL_LOG_LEVEL
+#define CONFIG_SGL_LOG_LEVEL                                       (0)  /* 0=off, 1=error, 2=warning, 3=info, 4=trace */
+#endif
+
+#ifndef CONFIG_SGL_LOG_COLOR
+#define CONFIG_SGL_LOG_COLOR                                       (0)  /* Colored log output */
+#endif
+
+#ifndef CONFIG_SGL_OBJ_USE_NAME
+#define CONFIG_SGL_OBJ_USE_NAME                                    (0)  /* Enable object name support */
+#endif
+
+#ifndef CONFIG_SGL_HEAP_ALGO
+#define CONFIG_SGL_HEAP_ALGO                                       (lwmem)  /* Heap allocation algorithm */
+#endif
+
+#ifndef CONFIG_SGL_HEAP_MEMORY_SIZE
+#   define CONFIG_SGL_HEAP_MEMORY_SIZE                             (10240)  /* GUI heap size (bytes) */
+#   ifndef CONFIG_SGL_TLSF_INDEX_MAX
+#       define CONFIG_SGL_TLSF_INDEX_MAX                           (13)  /* Max font link index */
+#   endif
+#endif
+
+#ifndef CONFIG_SGL_FONT_COMPRESSED
+#define CONFIG_SGL_FONT_COMPRESSED                                 (0)  /* Enable font compression */
+#endif
+
+#ifndef CONFIG_SGL_FONT_SMALL_TABLE
+#define CONFIG_SGL_FONT_SMALL_TABLE                                (1)  /* Use small font table */
+#endif
+
+#ifndef CONFIG_SGL_FLASH_FONT
+#define CONFIG_SGL_FLASH_FONT                                      (0)  /* Support font bitmap stored in external flash */
+#endif
+
+#ifndef CONFIG_SGL_FLASH_FONT_CACHE_SIZE
+#define CONFIG_SGL_FLASH_FONT_CACHE_SIZE                           (1024) /* Read ahead window (bytes) of the external flash font bitmap */
+#endif
+
+#ifndef CONFIG_SGL_SNPRINTF_FLOAT
+#define CONFIG_SGL_SNPRINTF_FLOAT                                  (0)  /* Enable float format support of sgl_snprintf */
+#endif
+
+#ifndef CONFIG_SGL_FONT_SONG23
+#define CONFIG_SGL_FONT_SONG23                                     (0)  /* Enable Song23 font */
+#endif
+
+#ifndef CONFIG_SGL_FONT_CONSOLAS14
+#define CONFIG_SGL_FONT_CONSOLAS14                                 (0)  /* Enable Consolas14 font */
+#endif
+
+#ifndef CONFIG_SGL_FONT_CONSOLAS23
+#define CONFIG_SGL_FONT_CONSOLAS23                                 (0)  /* Enable Consolas23 font */
+#endif
+
+#ifndef CONFIG_SGL_FONT_CONSOLAS24
+#define CONFIG_SGL_FONT_CONSOLAS24                                 (0)  /* Enable Consolas24 font */
+#endif
+
+#ifndef CONFIG_SGL_FONT_CONSOLAS32
+#define CONFIG_SGL_FONT_CONSOLAS32                                 (0)  /* Enable Consolas32 font */
+#endif
+
+#ifndef CONFIG_SGL_BOOT_LOGO
+#define CONFIG_SGL_BOOT_LOGO                                       (1)  /* Show boot logo */
+#endif
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // !__SGL_CFGFIX_H__
