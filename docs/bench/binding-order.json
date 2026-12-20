@@ -1,0 +1,176 @@
+[
+  [
+    {
+      "writes": {
+        "source.color": 11,
+        "source.knob_color": 11,
+        "state.color": 11,
+        "state.text_color": 11,
+        "number.text_color": 10,
+        "number.text": 10,
+        "mark.visible": 5,
+        "mark.color": 5,
+        "mark.pos_x": 5,
+        "mark.pos_y": 5,
+        "state.clickable": 1,
+        "state.flexible": 1,
+        "watts.text": 2,
+        "primary.text": 2,
+        "meter.value": 1,
+        "secondary.text": 1
+      },
+      "events": [
+        "MODEL read 1 0 7 2 3 0 0 1 5 idle copy",
+        "MODEL stage 1 1 4 9 18 0 0 1 5 staged copy",
+        "MODEL final 1 1 4 9 28 14 23 24 29 done staged"
+      ],
+      "ui": [
+        "UI down 1 9841 25124 1 8761 49147 133 35756 28 done staged 29 22 121 0 13947 d45b976c4445827d",
+        "UI up 1 9841 65535 1 8761 49147 133 35756 28 done staged 29 22 121 0 13947 fdac2263005b5931"
+      ]
+    },
+    {
+      "writes": {
+        "source.color": 11,
+        "source.knob_color": 11,
+        "state.color": 11,
+        "state.text_color": 11,
+        "number.text_color": 10,
+        "number.text": 10,
+        "mark.visible": 5,
+        "mark.color": 5,
+        "mark.pos_x": 5,
+        "mark.pos_y": 5,
+        "state.movable": 1,
+        "state.clickable": 1,
+        "watts.text": 2,
+        "primary.text": 2,
+        "meter.value": 1
+      },
+      "events": [
+        "MODEL read 0 1 4 9 28 14 23 24 29 done staged",
+        "MODEL stage 0 2 6 12 24 14 23 24 29 staged staged",
+        "MODEL final 0 2 6 12 38 18 30 32 40 done staged"
+      ],
+      "ui": [
+        "UI down 0 5588 25124 0 8748 63500 178 53024 38 done staged 40 26 122 1 13947 4068472717431618",
+        "UI up 0 5588 65535 0 8748 63500 178 53024 38 done staged 40 26 122 1 13947 176a5a6cd3c22a20"
+      ]
+    },
+    {
+      "writes": {
+        "source.color": 11,
+        "source.knob_color": 11,
+        "state.color": 11,
+        "state.text_color": 11,
+        "number.text_color": 10,
+        "number.text": 10,
+        "mark.visible": 5,
+        "mark.color": 5,
+        "mark.pos_x": 5,
+        "mark.pos_y": 5,
+        "state.clickable": 1,
+        "state.flexible": 1,
+        "watts.text": 2,
+        "primary.text": 2,
+        "meter.value": 1
+      },
+      "events": [
+        "MODEL read 1 2 6 12 38 18 30 32 40 done staged",
+        "MODEL stage 1 3 10 15 30 18 30 32 40 staged staged",
+        "MODEL final 1 3 10 15 48 20 35 38 51 done staged"
+      ],
+      "ui": [
+        "UI down 1 9841 25124 1 61028 49147 221 53024 48 done staged 51 28 123 0 13947 b1900121517c21f0",
+        "UI up 1 9841 65535 1 61028 49147 221 53024 48 done staged 51 28 123 0 13947 14207e96d1e4a660"
+      ]
+    }
+  ],
+  [
+    {
+      "writes": {
+        "number.text_color": 1,
+        "number.text": 1,
+        "mark.visible": 1,
+        "mark.color": 1,
+        "mark.pos_x": 1,
+        "mark.pos_y": 1,
+        "source.color": 1,
+        "source.knob_color": 1,
+        "state.clickable": 1,
+        "state.flexible": 1,
+        "state.color": 1,
+        "state.text_color": 1,
+        "watts.text": 1,
+        "meter.value": 1,
+        "primary.text": 1,
+        "secondary.text": 1
+      },
+      "events": [
+        "MODEL read 1 0 7 2 3 0 0 1 5 idle copy",
+        "MODEL stage 1 1 4 9 18 0 0 1 5 staged copy",
+        "MODEL final 1 1 4 9 28 14 23 24 29 done staged"
+      ],
+      "ui": [
+        "UI down 1 9841 25124 1 8761 49147 133 35756 28 done staged 29 22 121 0 13947 d45b976c4445827d",
+        "UI up 1 9841 65535 1 8761 49147 133 35756 28 done staged 29 22 121 0 13947 fdac2263005b5931"
+      ]
+    },
+    {
+      "writes": {
+        "number.text_color": 1,
+        "number.text": 1,
+        "mark.visible": 1,
+        "mark.color": 1,
+        "mark.pos_x": 1,
+        "mark.pos_y": 1,
+        "source.color": 1,
+        "source.knob_color": 1,
+        "state.movable": 1,
+        "state.clickable": 1,
+        "state.color": 1,
+        "state.text_color": 1,
+        "watts.text": 1,
+        "meter.value": 1,
+        "primary.text": 1
+      },
+      "events": [
+        "MODEL read 0 1 4 9 28 14 23 24 29 done staged",
+        "MODEL stage 0 2 6 12 24 14 23 24 29 staged staged",
+        "MODEL final 0 2 6 12 38 18 30 32 40 done staged"
+      ],
+      "ui": [
+        "UI down 0 5588 25124 0 8748 63500 178 53024 38 done staged 40 26 122 1 13947 4068472717431618",
+        "UI up 0 5588 65535 0 8748 63500 178 53024 38 done staged 40 26 122 1 13947 176a5a6cd3c22a20"
+      ]
+    },
+    {
+      "writes": {
+        "number.text_color": 1,
+        "number.text": 1,
+        "mark.visible": 1,
+        "mark.color": 1,
+        "mark.pos_x": 1,
+        "mark.pos_y": 1,
+        "source.color": 1,
+        "source.knob_color": 1,
+        "state.clickable": 1,
+        "state.flexible": 1,
+        "state.color": 1,
+        "state.text_color": 1,
+        "watts.text": 1,
+        "meter.value": 1,
+        "primary.text": 1
+      },
+      "events": [
+        "MODEL read 1 2 6 12 38 18 30 32 40 done staged",
+        "MODEL stage 1 3 10 15 30 18 30 32 40 staged staged",
+        "MODEL final 1 3 10 15 48 20 35 38 51 done staged"
+      ],
+      "ui": [
+        "UI down 1 9841 25124 1 61028 49147 221 53024 48 done staged 51 28 123 0 13947 b1900121517c21f0",
+        "UI up 1 9841 65535 1 61028 49147 221 53024 48 done staged 51 28 123 0 13947 14207e96d1e4a660"
+      ]
+    }
+  ]
+]

@@ -1,5 +1,5 @@
 """Run the extracted Windows release without development tools on PATH."""
-import os, subprocess, sys, tempfile, struct
+import os, time, subprocess, sys, tempfile, struct
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix="仿真 test ") as tmp:
         assert data.startswith(b"\x89PNG") and len(data)>200
         print(name,struct.unpack(">II",data[16:24]),len(data),flush=True)
     projects=list((root/"示例").glob("*/*.sglproj"))
-    assert len(projects)==9
+    assert len(projects)==10
     for i,project in enumerate(projects):
         render(project,project.stem)
     for depth in (8,16,24,32):
@@ -30,4 +30,18 @@ with tempfile.TemporaryDirectory(prefix="仿真 test ") as tmp:
     signal=cwd/"web.txt"
     subprocess.run([root/"SglStudio.exe","--smoke",signal],cwd=cwd,env=env,timeout=105,check=True)
     assert signal.read_text()=="PASS"
+    component=cwd/"component.txt"
+    subprocess.run([root/"SglStudio.exe","--smoke","--components",component],cwd=cwd,env=env,timeout=105,check=True)
+    assert component.read_text()=="PASS"
+    print("PASS WebView2 battery template and 350x196 native probe",flush=True)
+    # WebView2 subprocesses can hold temp files briefly after the host exits.
+    deadline=time.monotonic()+10
+    while True:
+        try:
+            for path in cwd.glob("*.tmp"):
+                path.unlink(missing_ok=True)
+            break
+        except PermissionError:
+            if time.monotonic()>=deadline: raise
+            time.sleep(.1)
     print("PASS native desktop smoke and portable rendering")

@@ -351,20 +351,24 @@
       "twoWay": true
     },
     "ViewList": {
-      "title": "视图列表",
+      "title": "虚拟列表",
       "group": "容器与导航",
       "icon": "layout",
       "w": 234,
       "h": 144,
       "fields": [
         "items",
+        "itemCount",
+        "rowHeight",
+        "value",
         "font",
         "color",
         "bg",
+        "selectedColor",
         "radius"
       ],
-      "bind": null,
-      "twoWay": false
+      "bind": "number",
+      "twoWay": true
     },
     "TextList": {
       "title": "文字列表",

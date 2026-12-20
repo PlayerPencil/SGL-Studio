@@ -58,3 +58,21 @@
 #right .budget-guide[data-fit=""]{background:#fff3e9;color:#a14c13}
 #right .budget-guide small{display:block;line-height:1.65;margin-top:5px;color:#53657f;font-size:11.5px}
 #right .budget-meter .kv{flex-wrap:wrap;gap:2px}
+/* Component studio, same compact rails as the project inspector. */
+#left .kit-tabs{display:flex;margin:0 12px 8px;padding:3px;border-radius:8px;background:#f1f4f9;gap:2px}
+#left .kit-tabs button{flex:1;padding:6px 3px;font-size:12px;justify-content:center;white-space:nowrap;color:#576983}
+#left .kit-tabs button.active{background:#fff;color:#2563eb;box-shadow:0 1px 3px #2039621a}
+#left #visibleKinds{font-style:normal}
+#left .widgetgrid[hidden],#left .widgetgrid button[hidden],#left h4[hidden]{display:none}
+#targets .kit-marquee{position:absolute;pointer-events:none;z-index:1000;border:1px solid #2563eb;background:#2563eb19}
+#right .kit-field{display:flex;align-items:center;gap:10px;margin:6px 0}
+#right .kit-field label{display:flex;align-items:center;gap:5px;min-width:0;flex:1;overflow-wrap:anywhere;margin:0}
+#right .kit-field input[type="checkbox"]{width:15px;height:15px;flex:none;accent-color:#2563eb}
+#right .kit-field>input{min-width:0;width:43%;font-family:Consolas,monospace}
+#right .kit-looks{display:flex;gap:6px;padding:10px 14px}
+#right .block .kit-looks{padding:0 0 10px}
+#right .kit-looks button{flex:1;justify-content:center;font-size:12px;min-width:0;padding:0 6px}
+#right .kit-looks i{height:11px;width:11px;order:-1;border-radius:4px;box-shadow:inset 0 0 0 1px #22324b12}
+
+#left .widgetgrid button:has(small){gap:2px}
+#left .widgetgrid small{font-size:10px;color:#486697;background:#eff5ff;padding:0 5px;border-radius:4px;line-height:15px}

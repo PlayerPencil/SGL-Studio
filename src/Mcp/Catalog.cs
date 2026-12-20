@@ -26,6 +26,8 @@ internal static class Catalog
     private static readonly string[] Scalars = ["string", "integer", "boolean"];
     private static readonly Tool[] Tools =
     [
+        new("component_catalog","读取当前工程组件、参数、分类、版本及内联实例位置。",[]),
+        new("component_expand","校验工程并返回指定实例展开后的控件树，不修改工程。",[Screen,Id,new("xml","可选完整候选工程 XML",Optional:true)]),
         new("studio_overview","首次连接先读。返回版本、内置 Skill 入口、设计到交付流程和限制。",[], Local:true),
         new("skill_list","列出两套内置 Skill、参考文档、脚本和示例路径。无需桌面或文件权限。",[], Local:true),
         new("skill_read","读取内置 Skill 全文。默认读取操作手册，按 skill_list 的相对路径可读取章节、示例或对比图。",
@@ -34,6 +36,9 @@ internal static class Catalog
         new("example_list","列出内置工程及其文件，包含澜光、任务调度、复用与美化案例。",[],Local:true),
         new("example_read","只读获取示例 XML 或配套资源，不切换活动工程。",[new("example","example_list 中的工程 ID 或中文名称"),new("path","默认 project.xml，可指定该工程下的配套文件",Optional:true)],Local:true),
         new("design_guide","美化前读取设计流程，指定控件可查外观配方与可合并属性。",[new("widget","英文标签或中文名，例如 Gauge",Optional:true)],Local:true),
+        new("performance_capture","主动采集当前工程原生页面性能，按 25 次 40ms 虚拟步进。",[new("screen","页面标识，默认当前页",Optional:true)]),
+        new("performance_board","只读采集指定串口 8 秒，115200 8N1。仅解析数值，不返回原始串口文本。",[new("port","已连接的 COM 端口，例如 COM12")],Board:true),
+        new("performance_report", "读取性能面板当前工程最近一次原生采集或实板日志报告。仅返回已有快照，不执行采集或读文件。", []),
         new("project_inspect", "获取活动工程的版本令牌、页面及控件概况。修改前先调用本工具。", []),
         new("project_open", "读取桌面当前工程的完整 XML。", []),
         new("project_validate", "校验给定 XML，省略 xml 时校验当前工程。不会应用更改。", [Xml with { Optional = true }]),
@@ -51,7 +56,7 @@ internal static class Catalog
         new("simulation_reset", "将仿真状态还原到工程初始值。", [], Session:true),
         new("preview_render", "渲染指定页面并返回 PNG，省略 screen 时使用当前页。", [Screen with { Optional = true }]),
         new("memory_analyze", "估算当前工程的 Flash、RAM 和显示缓冲占用。", []),
-        new("code_generate", "为当前工程导出 C 源码和资源文件。", [], Write:true),
+        new("code_generate", "按 Display.exportMode 导出完整源码包、仅引擎与通用接口或仅 UI，返回实际目录。无硬件驱动。", [], Write:true),
         new("build_verify", "验证当前工程能否通过原生构建。", []),
         new("board_status", "查询开发板及串口状态，可指定串口。", [Port with { Optional = true }], Board:true),
         new("board_build", "生成当前工程的目标板构建产物。", [], Write:true),

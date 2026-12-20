@@ -95,7 +95,23 @@ public static partial class Generator
             long ticks = w.Attribute("scaleAngle") != null ? sweep / Number(w, "scaleAngle") :
                 w.Attribute("scaleStep") != null ? (span + Number(w, "scaleStep") - 1) / Number(w, "scaleStep") : 10;
             string color = Rgb(w, "color", "#2DD4BF");
+            // Match the pinned engine's integer-degree Q15 sine table, including cardinal angles.
+            int divs=(int)Math.Clamp(ticks,1,90);
+            int divisions=divs<=16&&Math.Min(Number(w,"width"),Number(w,"height"))>=137?5:divs<=24?2:1;
+            int count=divs*divisions;
+            static int Sin(long degrees){
+                long a=degrees%360;
+                var quadrant=a%180;
+                return (a>=180?-1:1)*(int)Math.Round(Math.Sin(Math.Min(quadrant,180-quadrant)*Math.PI/180)*32767);
+            }
+            Init("static const ui_dial_mark_t marks[] = {");
+            for(int i=0;i<=count;i++){
+                long deg=(i*sweep+count/2)/count,angle=start+90+deg;
+                Init($"    {{ {Sin(angle)}, {-Sin(angle+90)}, {deg} }},");
+            }
+            Init("};");
             Init("static const ui_dial_t dial = {");
+            Init($"    .marks=marks, .sub={divisions},");
             Init($"    .start={(start + 90) % 360}, .sweep={sweep}, .min={min}, .range={span}, .limit={Number(w, "warningValue", min + span + 1)},");
             Init($"    .divs={Math.Clamp(ticks, 1, 90)}, .every={Number(w, "textInterval", 2)}, .arc={Number(w, "arcWidth")}, .tick={Number(w, "scaleWidth", 1)},");
             Init($"    .len={Number(w, "scaleLength")}, .needle={Number(w, "pointerWidth", 3)}, .hub={Number(w, "hubRadius")},");
@@ -108,7 +124,10 @@ public static partial class Generator
         void EmitDataGauge()
         {
             C("""
+typedef struct { int16_t dx, dy, deg; } ui_dial_mark_t;
 typedef struct {
+    const ui_dial_mark_t *marks;
+    uint8_t sub;
     int16_t min, range;
     int32_t limit;
     uint16_t start, sweep;
@@ -124,7 +143,22 @@ typedef struct {
     arc->start_angle = span == 360 ? 0 : start % 360;
     arc->end_angle = span == 360 ? 360 : (start + span) % 360;
     arc->color = color;
-    sgl_draw_fill_arc(s, a, arc);
+    if (span>=270) { sgl_draw_fill_arc(s,a,arc); return; }
+    /* Bound the arc midline by its endpoints and any cardinal extrema.
+       Pad for round caps, the antialias fringe and SGL's Q8 plane tests. */
+    int r=(arc->radius_out+arc->radius_in)/2;
+    int pad=arc->radius_out-r+3+(r>>7);
+    int x0=r*sgl_sin(start)/SGL_SIN_FIXED_ONE, y0=-r*sgl_cos(start)/SGL_SIN_FIXED_ONE;
+    int x1=r*sgl_sin(start+span)/SGL_SIN_FIXED_ONE, y1=-r*sgl_cos(start+span)/SGL_SIN_FIXED_ONE;
+    int left=sgl_min(x0,x1), right=sgl_max(x0,x1), top=sgl_min(y0,y1), bottom=sgl_max(y0,y1);
+    for(int q=start/90+1;q*90<start+span;++q){
+        switch(q&3){ case 0: top=-r;break; case 1: right=r;break; case 2: bottom=r;break;default:left=-r;break; }
+    }
+    int cy=arc->cy,cx=arc->cx;
+    if(cy+top-pad>s->y2 || cy+bottom+pad<s->y1 || cx+left-pad>s->x2 || cx+right+pad<s->x1)return;
+    sgl_area_t bounds={.x1=sgl_max(a->x1,cx+left-pad), .x2=sgl_min(a->x2,cx+right+pad),
+        .y1=sgl_max(a->y1,cy+top-pad), .y2=sgl_min(a->y2,cy+bottom+pad)};
+    if(bounds.x1<=bounds.x2 && bounds.y1<=bounds.y2)sgl_draw_fill_arc(s,&bounds,arc);
 """);
             End();
             Begin(Doc("绘制分段仪表", "使用 SGL 定点三角函数绘制进度、警戒区、刻度、指针及读数。", "无",
@@ -151,15 +185,24 @@ typedef struct {
     int label_r=outer-tick_len-font_h;
     for (int i=0;i<=count;i++) {
         if (i==count && d->sweep==360) break;
-        int deg=(i*d->sweep + count/2)/count;
-        int dx=sgl_sin(d->start+deg), dy=-sgl_cos(d->start+deg);
+        int deg,dx,dy;
+        if(minors==d->sub){
+            const ui_dial_mark_t *mark=d->marks+i;
+            deg=mark->deg; dx=mark->dx; dy=mark->dy;
+        }else{
+            deg=(i*d->sweep + count/2)/count;
+            dx=sgl_sin(d->start+deg); dy=-sgl_cos(d->start+deg);
+        }
         bool major=(i%minors)==0;
         int inner=outer-(major ? tick_len : sgl_max(2,tick_len/2));
-        sgl_color_t shade=deg>=warn && d->limit<=d->min+d->range ? alarm : (deg<=active ? d->active : d->scale);
-        sgl_draw_line_t line={.x1=cx+outer*dx/SGL_SIN_FIXED_ONE, .y1=cy+outer*dy/SGL_SIN_FIXED_ONE,
-            .x2=cx+inner*dx/SGL_SIN_FIXED_ONE, .y2=cy+inner*dy/SGL_SIN_FIXED_ONE,
-            .width=sgl_min(major ? d->tick+1 : d->tick,6), .alpha=major ? 255 : 170, .color=shade};
-        sgl_draw_line(s,a,&line);
+        int y1=cy+outer*dy/SGL_SIN_FIXED_ONE,y2=cy+inner*dy/SGL_SIN_FIXED_ONE;
+        if(sgl_min(y1,y2)<=s->y2+7 && sgl_max(y1,y2)>=s->y1-7){
+            sgl_color_t shade=deg>=warn && d->limit<=d->min+d->range ? alarm : (deg<=active ? d->active : d->scale);
+            sgl_draw_line_t line={.x1=cx+outer*dx/SGL_SIN_FIXED_ONE, .y1=cy+outer*dy/SGL_SIN_FIXED_ONE,
+                .x2=cx+inner*dx/SGL_SIN_FIXED_ONE, .y2=cy+inner*dy/SGL_SIN_FIXED_ONE,
+                .width=sgl_min(major ? d->tick+1 : d->tick,6), .alpha=major ? 255 : 170, .color=shade};
+            sgl_draw_line(s,a,&line);
+        }
         if (major && label_r>font_h*2 && (i/minors)%d->every==0) {
             ui_data_text(s,a,cx+label_r*dx/SGL_SIN_FIXED_ONE,cy+label_r*dy/SGL_SIN_FIXED_ONE,
                 d->min+(i*d->range+count/2)/count,false,d->font,d->label);
@@ -263,6 +306,19 @@ typedef struct {
             End();
         }
 
+        void EmitFeed(XElement w)
+        {
+            string n=names[w],feed=A(w,"feed");
+            long count=Number(w,"points",60), min=Number(w,"min"), max=Number(w,"max",100);
+            Begin(Doc("追加独立图表采样","每次调用均保存一个样本，包括重复值。单独管理采集和刷新频率，不修改变量。","无","[in] point 样本，按图表范围限幅","[in] publish 当前样本后请求重绘"),$"void ui_feed_{feed}(int32_t point, bool publish)");
+            Init($"if (point<{min}) point={min};");
+            Init($"if (point>{max}) point={max};");
+            Init($"samples_{n}[head_{n}]=({SampleType(w)})point;");
+            Init($"head_{n}=head_{n}=={count-1}?0:head_{n}+1;");
+            Init($"if (publish && {n}) sgl_obj_set_dirty({n});");
+            End();
+        }
+
         void DataChartInstance(XElement w)
         {
             var n = names[w];
@@ -290,7 +346,7 @@ typedef struct {
                     var b = Convert.FromHexString((colors.ElementAtOrDefault(i - 1) ?? defaults[i - 1])[1..]);
                     color = $"sgl_rgb({b[0]},{b[1]},{b[2]})";
                 }
-                Init($"ui_data_curve(surf,area,&bounds,&plot,samples_{n}{(i == 0 ? "" : "_" + i)},{color});");
+                Init($"ui_data_curve(surf,area,&bounds,&plot,samples_{n}{(i == 0 ? "" : "_" + i)},head_{n},{color});");
             }
         }
 
@@ -351,9 +407,14 @@ typedef struct {
                 "static int ui_data_slope(int a, int b)", false);
             Init("return a>0 && b>0 ? sgl_min(a,b) : (a<0 && b<0 ? sgl_max(a,b) : 0);");
             End();
+            Begin(Doc("读取采样列极值","按时间顺序访问环形缓冲，列区间左闭右开。","无","[in] data 环形样本","[in] count 环长","[in] head 最早样本","[in] first 起始序号","[in] end 结束序号","[out] low 最小值","[out] high 最大值"),$"static void ui_plot_extrema(const {ModernSampleType} *data, unsigned count, unsigned head, unsigned first, unsigned end, int *low, int *high)",false);
+            Init("unsigned at=head+first; if(at>=count) at-=count;");
+            Init("int lo=data[at],hi=lo;");
+            Init("while (++first<end) { if (++at==count) at=0; int v=data[at]; if (v<lo) lo=v; if (v>hi) hi=v; }");
+            Init("*low=lo; *high=hi;");End();
             Begin(Doc("绘制单条采样曲线", "逐列进行 Q8 三次插值和抗锯齿混色。直接写当前分块，不申请整屏像素或工作数组。", "无",
-                "[in,out] s 分块帧缓冲", "[in] a 裁剪范围", "[in] b 曲线区域", "[in] p 绘制选项", "[in] samples 已限幅的采样序列", "[in] ink 线条颜色"),
-                $"static void ui_data_curve(sgl_surf_t *s, sgl_area_t *a, const sgl_area_t *b, const ui_plot_t *p, const {ModernSampleType} *samples, sgl_color_t ink)", false);
+                "[in,out] s 分块帧缓冲", "[in] a 裁剪范围", "[in] b 曲线区域", "[in] p 绘制选项", "[in] samples 已限幅的采样序列", "[in] head 环形缓冲最早样本位置", "[in] ink 线条颜色"),
+                $"static void ui_data_curve(sgl_surf_t *s, sgl_area_t *a, const sgl_area_t *b, const ui_plot_t *p, const {ModernSampleType} *samples, unsigned head, sgl_color_t ink)", false);
             C("""
     sgl_area_t clip;
     if (!sgl_surf_clip(s,a,&clip)) return;
@@ -361,17 +422,36 @@ typedef struct {
     int inset=sgl_max(6,sgl_max(p->points+3,p->lw/2));
     int top=sgl_max(clip.y1,b->y1-inset), bottom=sgl_min(clip.y2,b->y2+inset);
     if(top>bottom || clip.x1>b->x2+16 || clip.x2<b->x1-16) return;
+    if(p->line && !p->points && p->count>w+1){
+        int columns=w+1, prev=0;
+        for(int i=0;i<columns;i++){
+            int low,high;
+            ui_plot_extrema(samples,p->count,head,i*p->count/columns,(i+1)*p->count/columns,&low,&high);
+            int y0=b->y2-(high-p->min)*h/(int)p->span;
+            int y1=b->y2-(low-p->min)*h/(int)p->span;
+            int x=b->x1+i;
+            if(p->fill && y1<b->y2) sgl_draw_fill_vline(s,a,x,y1+1,b->y2,1,ink,p->fill);
+            int mid=(y0+y1)/2;
+            if(i){y0=sgl_min(y0,prev);y1=sgl_max(y1,prev);}
+            if(y1>=top && y0<=bottom)sgl_draw_fill_vline(s,a,x,y0,y1,p->lw,ink,255);
+            prev=mid;
+        }
+        return;
+    }
+    unsigned pos=head;
     int fade=((int)p->fill<<16)/h, previous=0, y=0, next=0, following=0, prevq=0;
     for(int i=0;i<=last;i++){
         int x=b->x1+i*w/last;
         if(!i){
-            y=previous=b->y2-(int)(((int64_t)samples[0]-p->min)*h/p->span);
-            next=b->y2-(int)(((int64_t)samples[1]-p->min)*h/p->span);
+            y=previous=b->y2-(int)(((int64_t)samples[pos]-p->min)*h/p->span);
+            next=b->y2-(int)(((int64_t)samples[pos+1==p->count?0:pos+1]-p->min)*h/p->span);
             prevq=y*256;
         }
+        unsigned ahead=pos+2; if(ahead>=p->count)ahead-=p->count;
+        if(++pos==p->count)pos=0;
         if(i<last && p->line){
             int right=b->x1+(i+1)*w/last;
-            int beyond=i+2<=last?b->y2-(int)(((int64_t)samples[i+2]-p->min)*h/p->span):next;
+            int beyond=i+2<=last?b->y2-(int)(((int64_t)samples[ahead]-p->min)*h/p->span):next;
             int delta=next-y;
             int m0=i?ui_data_slope(y-previous,delta):delta;
             int m1=i+1<last?ui_data_slope(delta,beyond-next):delta;
@@ -409,7 +489,7 @@ typedef struct {
             if(i==last)sgl_draw_fill_circle(s,a,x,y,1,SGL_COLOR_WHITE,255);
         }
         previous=y; y=next;
-        if(i+2<=last)next=p->line?following:b->y2-(int)(((int64_t)samples[i+2]-p->min)*h/p->span);
+        if(i+2<=last)next=p->line?following:b->y2-(int)(((int64_t)samples[ahead]-p->min)*h/p->span);
     }
 """);
             End();

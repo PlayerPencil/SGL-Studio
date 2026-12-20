@@ -21,12 +21,13 @@ public static partial class Studio
         ["Progress"]="value bind mode color bg radius min max fillGap fillRadius fillWidth fillAlpha trackAlpha borderWidth borderColor pixmap",
         ["Slider"]="value bind mode color bg radius min max borderWidth knobColor direction thickness",
         ["Arc"]="value bind mode color bg min max alpha startAngle sweep thickness arcMode",
-        ["Chart"]="value bind mode color bg min max points history series seriesColors grid axisLabels lineWidth plotMode fill font gridColor gridAlpha gridDashed axisColor axisTicks xStep yStep pointShape pointSize fillAlpha borderColor openAnim",
+        ["Chart"]="value bind mode color bg min max points history series seriesColors grid axisLabels lineWidth plotMode fill font gridColor gridAlpha gridDashed axisColor axisTicks xStep yStep pointShape pointSize fillAlpha borderColor openAnim feed",
         ["Image"]="src alpha images imageIndex"
     };
     internal static bool Container(XElement w)=>w.Name=="Rect"||ExtraWidgets.Containers.Contains(w.Name.LocalName);
     internal static bool Dynamic(XElement w,string key)=>((string?)w.Attribute(key))?.StartsWith('{')==true;
-    internal static readonly string[] DynamicKeys=["visible","color","bg","x","y","imageIndex","expr"];
+    internal static readonly HashSet<string> AlphaWidgets=["Label","Button","Switch","Image","Checkbox","Dropdown","Roller","Rect","Line","NumberKeyboard","Keyboard","Calendar","Box","ScrollView","TabView","ViewList","Table","Menu","MessageBox","Toast","Led","Scope","BarChart","Spinner","DigitalClock","Circle","Ring","Polygon","Curve","Icon","QRCode","Barcode","FileBrowser"];
+    internal static readonly string[] DynamicKeys=["alpha","visible","color","bg","x","y","imageIndex","expr"];
     static void Allow(XElement e,string fields)
     {
         var names=fields.Split(' ',StringSplitOptions.RemoveEmptyEntries);
@@ -48,7 +49,7 @@ public static partial class Studio
             if(w.Attribute("pixmap")!=null&&(w.Attribute("gradientColor")!=null||(int?)w.Attribute("shadowSize")>0))
                 throw Error(w,"渐变和阴影不能与背景贴图同时使用");
         }
-        if(kind is "Button" or "Switch" or "Checkbox" or "Stepper" or "Slider" or "Roller" or "Dropdown"){
+        if(kind is "Button" or "Switch" or "Checkbox" or "Stepper" or "Slider" or "Roller" or "Dropdown" or "ViewList"){
             fields+=" focusOrder";
             if(w.Attribute("focusOrder")!=null){
                 Num(w,"focusOrder",0,1,16383);
@@ -59,16 +60,20 @@ public static partial class Studio
         if(kind is "Button" or "Switch" or "Slider" or "Gauge" or "Chart" or "Battery"){
             fields+=" variant"; Choice(w,"variant","classic","modern");
         }
-        if(kind=="Screen"){fields+=" resident";Choice(w,"resident","true","false","1","0");}
+        if(kind=="Screen"){
+            fields+=" resident peakBytes";Choice(w,"resident","true","false","1","0");
+            if(w.Attribute("peakBytes")!=null)Num(w,"peakBytes",0,0,int.MaxValue);
+        }
         if(Container(w))fields+=" layout gap columns padding";
         if(extra&&(ExtraWidgets.Numeric.Contains(kind)||ExtraWidgets.Boolean.Contains(kind)))fields+=" bind mode";
+        if(AlphaWidgets.Contains(kind))fields+=" alpha";
         fields += ThemeResolver.Validate(w,vars.Values);
         Allow(w,fields!);
         if(extra)ExtraWidgets.Validate(w);
         foreach(var a in w.Attributes()){
             var k=a.Name.LocalName;
             if(a.Value.StartsWith('{')&&DynamicKeys.Contains(k)){
-                if(kind=="Screen"||extra&&k is "color" or "bg"||k=="color"&&kind=="Chart")
+                if(kind=="Screen" || (k=="alpha" && !AlphaWidgets.Contains(kind)) || (extra && k is "color" or "bg") || (k=="color" && kind=="Chart"))
                     throw Error(w,"此控件暂不支持动态 "+k);
                 try{_ = new Formula(a.Value,vars.Values,k is "color" or "bg");}catch(Exception ex){throw Error(w,k+" "+ex.Message);}
                 continue;
@@ -104,6 +109,13 @@ public static partial class Studio
             }else if(w.Attribute("imageIndex")!=null)throw Error(w,"imageIndex 需要 images");
         }
         if(kind=="Chart"){
+            if(w.Attribute("feed")!=null){
+                var feed=Id(w,"feed");
+                if((string?)w.Attribute("variant")!="modern"||w.Attribute("series")!=null)
+                    throw Error(w,"feed 仅支持增强单曲线图表");
+                if(w.Ancestors("Screens").Single().Descendants("Chart").Count(c=>(string?)c.Attribute("feed")==feed)>1)
+                    throw Error(w,"重复的采样入口 "+feed);
+            }
             foreach(var k in new[]{"gridColor","axisColor"})if(w.Attribute(k) is XAttribute c&&!Regex.IsMatch(c.Value,@"^#[a-fA-F0-9]{6}\z"))throw Error(w,"颜色格式应为 #RRGGBB");
             foreach(var k in new[]{"axisTicks","gridDashed","openAnim"})Choice(w,k,"0","1","true","false");
             foreach(var k in new[]{"xStep","yStep"})if(w.Attribute(k)!=null)Num(w,k,1,1,32767);
@@ -129,7 +141,26 @@ public static partial class Studio
         var tasks=Index(Tasks(root));
         foreach(var t in tasks.Values){
             bool anim=t.Name=="Animation";
-            Allow(t,anim?"id screen target property from to duration delay path autoplay repeat":"id screen interval repeat autoplay");
+            Allow(t,anim?"id screen target property from to duration delay path autoplay repeat scope":"id screen interval repeat autoplay scope screens catchUp");
+            var scope=(string?)t.Attribute("scope")??"";
+            if(anim)Choice(t,"scope","page","once");else Choice(t,"scope","page","once","global","shared");
+            if(scope=="once"){
+                Choice(t,"repeat","false","0");
+                t.SetAttributeValue("repeat","false");
+            }
+            if(scope=="shared"){
+                var allowed=Required(t,"screens").Split(',').Select(id=>id.Trim()).ToArray();
+                if(allowed.Any(id=>!pages.ContainsKey(id))||allowed.Distinct().Count()!=allowed.Length)
+                    throw Error(t,"共享任务 screens 必须是以逗号分隔的不重复页面标识");
+                t.SetAttributeValue("screens",string.Join(',',allowed));
+            }else if(t.Attribute("screens")!=null)throw Error(t,"仅共享任务可设置 screens");
+            if(scope is "global" or "shared" && t.Elements().Any(a=>a.Name.LocalName is "Show" or "Hide"))
+                throw Error(t,"全局与共享任务不能引用页面控件，请改用变量绑定");
+            if(t.Attribute("catchUp")!=null){
+                if((string?)t.Attribute("repeat") is "false" or "0")throw Error(t,"仅周期任务可设置 catchUp");
+                if(Num(t,"catchUp",1,1,8)>1 && t.Elements().Any(a=>a.Name.LocalName is "Navigate" or "Push" or "Home" or "Back" or "Start" or "Stop"))
+                    throw Error(t,"补算任务不能切页或启停任务");
+            }
             Choice(t,"repeat","0","1","true","false");Choice(t,"autoplay","0","1","true","false");
             string page=(string?)t.Attribute("screen")??Required(root.Element("Screens")!,"startup");
             if(!pages.TryGetValue(page,out var screen))throw Error(t,"任务页面不存在");
@@ -137,7 +168,7 @@ public static partial class Studio
             if(anim){
                 var target=Target(t,screen);
                 var property=Required(t,"property");Choice(t,"property","x","y","width","height","alpha");
-                if(property=="alpha"&&target.Name.LocalName is not ("Label" or "Button" or "Rect" or "Image" or "Switch" or "Arc" or "Line"))throw Error(t,"此控件不支持透明度动画");
+                if(property=="alpha"&&target.Name.LocalName!="Arc"&&!AlphaWidgets.Contains(target.Name.LocalName))throw Error(t,"此控件不支持透明度动画");
                 Choice(t,"path","linear","easeIn","easeOut","easeInOut");
                 foreach(string key in new[]{"from","to"}){
                     Required(t,key);

@@ -17,7 +17,7 @@ window.Widgets={
   Box:{"title":"容器","group":"容器与导航","icon":"layout","w":234,"h":144,"fields":["bg","radius"],"bind":null,"twoWay":false},
   ScrollView:{"title":"滚动视图","group":"容器与导航","icon":"layout","w":234,"h":144,"fields":["bg","radius","contentHeight"],"bind":null,"twoWay":false},
   TabView:{"title":"选项卡","group":"容器与导航","icon":"layout","w":284,"h":150,"fields":["items","font","color","bg","value"],"bind":"number","twoWay":true},
-  ViewList:{"title":"视图列表","group":"容器与导航","icon":"layout","w":234,"h":144,"fields":["items","font","color","bg","radius"],"bind":null,"twoWay":false},
+  ViewList:{"title":"虚拟列表","group":"容器与导航","icon":"layout","w":234,"h":144,"fields":["items","itemCount","rowHeight","value","font","color","bg","selectedColor","radius"],"bind":"number","twoWay":true},
   TextList:{"title":"文字列表","group":"容器与导航","icon":"layout","w":234,"h":144,"fields":["items","font","color","bg","radius"],"bind":null,"twoWay":false},
   Table:{"title":"表格","group":"容器与导航","icon":"layout","w":234,"h":144,"fields":["items","font","color","bg","columns","rowHeight"],"bind":null,"twoWay":false},
   Menu:{"title":"菜单","group":"容器与导航","icon":"layout","w":234,"h":144,"fields":["items","font","color","bg","title"],"bind":null,"twoWay":false},
@@ -108,6 +108,8 @@ window.SglPresets={
 };
 
 // Existing projects without a variant keep the SGL default. Only the new-widget preset opts in.
+window.AlphaWidgets=new Set('Label Button Switch Image Checkbox Dropdown Roller Rect Line NumberKeyboard Keyboard Calendar Box ScrollView TabView ViewList Table Menu MessageBox Toast Led Scope BarChart Spinner DigitalClock Circle Ring Polygon Curve Icon QRCode Barcode FileBrowser'.split(' '));
+for(const kind of AlphaWidgets)if(!Widgets[kind].fields.includes('alpha'))Widgets[kind].fields.push('alpha');
 window.VariantKinds=['Button','Switch','Slider','Gauge','Chart','Battery'];
 for(const kind of VariantKinds){
     Widgets[kind].fields.push('variant');

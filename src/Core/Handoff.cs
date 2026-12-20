@@ -12,10 +12,13 @@ internal static class Handoff
         string fs=(string?)display.Attribute("filesystem")??"none";
         int width=(int)display.Attribute("width")!,height=(int)display.Attribute("height")!;
         int lines=(int?)display.Attribute("bufferLines")??Math.Min(10,height),count=(int?)display.Attribute("buffers")??1;
+        string flush=(string?)display.Attribute("transfer")=="async565"
+            ? "完整源码包依次包含 ui.h 和 port/studio_display.h。仅 UI 模式可用 firmware.py export 生成 integration/studio_display.h。单独提供后台帧，在初始化时调用 studio_display_configure 读取工程阈值及超时。在 flush_area 中调用 studio_display_flush，禁止再次调用 sgl_fbdev_flush_ready。换帧前先 studio_display_drain，确认没有 rejected 再提交。单缓冲同步等待，双缓冲可以重叠。异步硬件与缓存维护由板级代码提供。"
+            : "完成传输后调用 sgl_fbdev_flush_ready()。";
         var text=new StringBuilder($"""
             # 界面移植说明
 
-            本工程按 SGL 867c908 生成，显示尺寸 {(int)display.Attribute("width")!} × {(int)display.Attribute("height")!}，{depth} 位颜色。适用于已移植 SGL 的 C99 工程。
+            本工程按 {((string?)display.Attribute("engine")=="studio"?"Studio 增强引擎（基于 SGL 867c908）":"官方 SGL 867c908")} 生成，显示尺寸 {(int)display.Attribute("width")!} × {(int)display.Attribute("height")!}，{depth} 位颜色。适用于已移植 SGL 的 C99 工程。
 
             1. 添加 ui.c、assets.c 和用到的 user/ui_events.c，包含当前目录及 SGL 的 source、source/include。源文件和执行字符集使用 UTF-8。不要定义 SGL_STUDIO_PREVIEW。
             2. 在目标工程注册 LCD、输入设备和时基，调用 sgl_init() 成功后调用 ui_init()，用 ui_is_ready() 确认初始化成功。页面策略见下方页面入口，按实际工程设置 SGL 堆和刷新缓冲区。
@@ -24,9 +27,9 @@ internal static class Handoff
 
             ## 显示、内存与文件系统
 
-            运行 `python tools/firmware.py export 生成目录`，根据 hardware.json 导出 integration/sgl_config.h、CMake 工程、Keil 和 EIDE 文件清单。已有移植项目请合并配置，避免同时编译两份 SGL。
+            {((string?)display.Attribute("exportMode")=="full"?"本包包含选定内核、配置、CMake 和 Keil/EIDE 文件清单。集成步骤见 PORTING.md。":"如需完整内核和可移植的 CMake 工程，请选择完整源码包。")}已有移植项目请合并配置，避免同时编译两份 SGL。
             - 显示色深 {depth} 位，旋转 {rotation}°，RGB565 字节交换 {((string?)display.Attribute("swap") is "true" or "1"?"开启":"关闭")}。工程坐标为旋转后的逻辑坐标。LCD 注册尺寸为 {(rotation is 90 or 270?height:width)} × {(rotation is 90 or 270?width:height)}。桌面预览使用逻辑方向，不模拟物理总线交换。
-            - 每个缓冲 {lines} 行，共 {count} 个，需要 {width*lines*count*(depth/8)} 字节。驱动自行分配并注册缓冲，完成传输后调用 sgl_fbdev_flush_ready()。
+            - 每个缓冲 {lines} 行，共 {count} 个，需要 {width*lines*count*(depth/8)} 字节。驱动自行分配并注册缓冲。{flush}
             - SGL 堆 {(int?)display.Attribute("heap")??16384} 字节，外置字体预读缓存 {(int?)display.Attribute("cache")??1024} 字节。请根据真机峰值调整，仿真堆大小不代表 MCU 实际用量。
             - 文件系统 {fs}。{(fs=="none"?"未要求挂载存储。":$"初始化介质后调用 sgl_{fs}_register()，按所选后端的参数调用 sgl_fs_mount()。设备名和媒体路径必须与界面属性一致。")} 介质驱动、挂载及文件部署由板级工程提供。
             - ui.h 定义 UI_HAS_KEYS 时，在 GUI 线程调用 ui_input。EC11 每个消抖后的定位格发送一次 UI_KEY_RIGHT 或 UI_KEY_LEFT，按下和松开分别发送 UI_KEY_PRESS 和 UI_KEY_RELEASE。独立返回键发送 UI_KEY_BACK。不要再把同一动作送到 sgl_event_encoder_input。

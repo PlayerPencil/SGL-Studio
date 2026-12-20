@@ -28,7 +28,9 @@ internal sealed partial class Workspace(Form owner) : IDisposable
     readonly Stack<string> undo=new(), redo=new();
     readonly List<string> calls=[];
     NativePreview? native;
-    long nativeTime;
+    long nativeTime,frameNumber;
+    public byte[]? CurrentFrame {get;private set;}
+    string? previousTick;
     public bool Loaded => raw!=null;
     bool Dirty => draft!=null || raw.ToString()!=saved;
 
@@ -76,7 +78,16 @@ internal sealed partial class Workspace(Form owner) : IDisposable
             if(type!="" && File.Exists(source))images[(string)item.Attribute("id")!]=
                 $"data:image/{type};base64,"+Convert.ToBase64String(File.ReadAllBytes(source));
         }
-        return new {xml=raw.ToString(),expanded=sim.Snapshot(),running=sim.Running,path=file??"",images,values=sim.AllValues,
+        previousTick=null;
+        var fontFiles=new Dictionary<string,string>();
+        foreach(var f in model.Root!.Element("Fonts")?.Elements("Font")??[]){
+            string src=(string?)f.Attribute("src")??"";
+            if(src.StartsWith("system:")||fontFiles.ContainsKey(src)||
+                Path.GetExtension(src).ToLowerInvariant() is not (".ttf" or ".otf"))continue;
+            var path=Path.GetFullPath(src,folder);
+            if(File.Exists(path))fontFiles[src]=Convert.ToBase64String(File.ReadAllBytes(path));
+        }
+        return new {version,fontFiles,xml=raw.ToString(),expanded=sim.Snapshot(),running=sim.Running,path=file??"",images,values=sim.AllValues,
             screen=sim.Screen,pageStack=sim.PageStack,history=History(),dirty=Dirty,canUndo=undo.Count>0,canRedo=redo.Count>0};
     }
     object History()=>sim.Values.Keys.ToDictionary(k=>k,k=>sim.History(k));
@@ -119,13 +130,13 @@ internal sealed partial class Workspace(Form owner) : IDisposable
     async Task<string> Generate(bool export,bool live=false)
     {
         var source=live?sim.PreviewSource(raw):raw;
-        string dest=export?Path.Combine(folder,"generated"):Path.Combine(scratch,"generated");
+        string dest=export?Path.Combine(folder,FirmwareBundle.Folder(raw)):Path.Combine(scratch,"generated");
         var inputs=raw.Descendants().Attributes("src").Concat(model.Root!.Elements()
             .Where(g=>g.Name.LocalName is "Images" or "Fonts").Elements().Attributes("src"))
             .Where(a=>!a.Value.StartsWith("system:")).Select(a=>Path.GetFullPath(a.Value,folder)).Distinct();
         string key=folder+source+string.Join("\n",inputs.Select(f=>f+File.GetLastWriteTimeUtc(f).Ticks));
         if(export || stamp!=key || !File.Exists(Path.Combine(dest,"ui.c"))){
-            await Task.Run(()=>Studio.Export(new XDocument(source),folder,dest));
+            await Task.Run(()=>Studio.Export(new XDocument(source),folder,dest,export));
             if(!export)stamp=key;
         }
         return dest;
@@ -133,15 +144,16 @@ internal sealed partial class Workspace(Form owner) : IDisposable
     async Task<object> Code(bool export)
     {
         var dest=await Generate(export);
+        bool onlyEngine=export && FirmwareBundle.Folder(raw)=="generated-engine";
         var files=new Dictionary<string,string>();
         long bytes=0;
-        foreach(var name in new[]{"ui.c","ui.h","assets.c","assets.h","fonts.json","assets.json","images.json","hardware.json","budget.json","bindings.csv","INTEGRATION.md"}){
+        foreach(var name in new[]{"ui.c","ui.h","assets.c","assets.h","fonts.json","assets.json","images.json","hardware.json","budget.json","bindings.csv","INTEGRATION.md","manifest.json","CMakeLists.txt","config/sgl_config.h","PORTING.md","port/sgl_port.h"}){
             var path=Path.Combine(dest,name);
             if(!File.Exists(path))continue;
             files[name]=File.ReadAllText(path);
             if(name.EndsWith(".c")||name.EndsWith(".h"))bytes+=new FileInfo(path).Length;
         }
-        return new {files,budget=JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(Path.Combine(dest,"budget.json"))),images=JsonSerializer.Deserialize<JsonElement>(files.GetValueOrDefault("images.json","[]")),fonts=JsonSerializer.Deserialize<JsonElement>(files.GetValueOrDefault("fonts.json","[]")),bytes,path=export?dest:"",projectPath=file,project=export?State():null};
+        return new {files,budget=onlyEngine?(JsonElement?)null:JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(Path.Combine(dest,"budget.json"))),images=JsonSerializer.Deserialize<JsonElement>(files.GetValueOrDefault("images.json","[]")),fonts=JsonSerializer.Deserialize<JsonElement>(files.GetValueOrDefault("fonts.json","[]")),bytes,path=export?dest:"",projectPath=file,project=export?State():null};
     }
 
     public async Task<object> Handle(JsonElement q)
@@ -161,15 +173,49 @@ internal sealed partial class Workspace(Form owner) : IDisposable
                     }
                     break;
                 case "draft":draft=xml==raw.ToString()||Get("clear")=="True"?null:xml;return new {};
+                case "componentValidate":{
+                    var next=Parse(xml);
+                    CheckSources(next);
+                    Studio.Expand(next,folder);
+                    var template=next.Root!.Element("Components")?.Elements("Component").FirstOrDefault(n=>(string?)n.Attribute("name")==name);
+                    if(template!=null && template.Elements("Param").All(p=>p.Attribute("default")!=null)
+                        && !next.Root.Element("Screens")!.Descendants().Any(n=>n.Name.LocalName==name)
+                        && next.Root.Element("Screens")!.Elements("Screen").FirstOrDefault(n=>n.Attribute("src")==null) is {} testPage
+                        && (template.Elements("Param").Any() || !template.ToString().Contains("${"))){
+                        testPage.Add(new XElement(name,new XAttribute("id","check"+Guid.NewGuid().ToString("N"))));
+                        Studio.Expand(next,folder);
+                    }
+                    return new {valid=true};
+                }
+                case "componentProbe":return await ProbeComponent(Parse(xml),int.TryParse(Get("ms"),out var msPart)?msPart:0);
+                case "componentAssets":return ComponentAssets(q);
+                case "componentFiles":return ImportComponentFiles(q);
                 case "apply":Apply(xml);break;
                 case "undo":case "redo":
                     var (from,to)=action=="undo"?(undo,redo):(redo,undo);
                     if(from.Count>0){Apply(from.Peek(),to);from.Pop();}break;
                 case "save":case "saveAs":if(!Save(action=="saveAs"))return cancelled;break;
+                case "welcomeInfo":
+                    return new{startup=Environment.GetCommandLineArgs().Length==1,
+                        testing=Environment.GetCommandLineArgs().Skip(1).Any(a=>a.StartsWith("--")),
+                        welcomeTest=Environment.GetCommandLineArgs().Contains("--welcome-test"),
+                        folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"SGL Studio")};
+                case "newFolder":
+                    using(var picker=new FolderBrowserDialog{Description="选择工程父目录",UseDescriptionForTitle=true})
+                        return picker.ShowDialog(owner)==DialogResult.OK?new{folder=picker.SelectedPath}:cancelled;
+                case "createProject":
+                    if(!Confirm())return cancelled;
+                    CreateProject(q);break;
+                case "openRecent":
+                    var recent=Path.GetFullPath(Get("path"));
+                    if(Path.GetExtension(recent).ToLowerInvariant() is not (".xml" or ".sglproj")||!File.Exists(recent))
+                        throw new FileNotFoundException("找不到此工程，请重新打开。");
+                    if(!Confirm())return cancelled;
+                    Load(recent);break;
                 case "new":if(!Confirm())return cancelled;Load(null);break;
                 case "sample":
                     string sample=Get("sample");
-                    if(sample is not ("Helio" or "ModernKit" or "StudioFlow" or "PowerLab" or "WidgetGallery" or "BatteryMonitor" or "Counter" or "Components" or "Volt"))
+                    if(sample is not ("Helio" or "ModernKit" or "StudioFlow" or "PowerLab" or "WidgetGallery" or "BatteryMonitor" or "Counter" or "BatteryCard" or "Components" or "Volt"))
                         throw new ArgumentException("未找到内置示例");
                     if(!Confirm())return cancelled;
                     Load(Path.Combine(AppContext.BaseDirectory,"samples",sample,"project.xml"));break;
@@ -191,11 +237,28 @@ internal sealed partial class Workspace(Form owner) : IDisposable
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(skills){UseShellExecute=true});
                     return new {};
                 case "folder":
-                    var dir=Path.Combine(folder,"generated");
+                    var dir=Path.Combine(folder,FirmwareBundle.Folder(raw));
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Directory.Exists(dir)?dir:folder){UseShellExecute=true});
                     return new {};
                 case "export":if(file==null&&!Save(false))return cancelled;return await Code(true);
                 case "code":return await Code(false);
+                case "performanceBoard":
+                    return KeepPerformance(await BoardSerial.Capture(q.GetProperty("port").GetString()??""));
+                case "performance":
+                    if(draft!=null)throw new InvalidOperationException("请先应用 XML。");
+                    return KeepPerformance(await CapturePerformance(page));
+                case "performanceImport":
+                    var serial=Get("content");
+                    return KeepPerformance(await Task.Run(()=>ImportPerformance(serial)));
+                case "performanceSave":
+                    var data=SnapshotJson();
+                    using(var dialog=new SaveFileDialog{FileName="SGL-profile.json",Filter="原生性能快照|*.json",DefaultExt="json"}){
+                        if(dialog.ShowDialog(owner)!=DialogResult.OK)return cancelled;
+                        File.WriteAllText(dialog.FileName,data);
+                        return new{saved=true};
+                    }
+                case "performanceClear":performanceData=null;return new{};
+                case "memoryProfile":return await MemoryAdvisor.MeasureAsync(model,await Generate(false));
                 case "map":
                     using(var chooser=new OpenFileDialog{Filter="链接映射文件|*.map;*.txt|所有文件|*.*"}){
                         if(chooser.ShowDialog(owner)!=DialogResult.OK)return cancelled;
@@ -216,15 +279,24 @@ internal sealed partial class Workspace(Form owner) : IDisposable
                         case "home":sim.Home();break;
                         default:throw new ArgumentException("未知仿真动作");
                     }
+                    if(kind=="tick" && page==sim.Screen && Get("partial")=="True"){
+                        var current=sim.ScreenSnapshot();
+                        var patch=current==previousTick?null:current;
+                        previousTick=current;
+                        return new {screen=sim.Screen,pageStack=sim.PageStack,values=sim.AllValues,history=History(),patch,running=sim.Running,calls=calls.ToArray()};
+                    }
+                    previousTick=null;
                     return new {screen=sim.Screen,pageStack=sim.PageStack,values=sim.AllValues,history=History(),expanded=sim.Snapshot(),running=sim.Running,calls=calls.ToArray()};
                 case "native":
-                    native?.Dispose();native=await NativePreview.StartAsync(await Generate(false,Get("live")=="True"));
+                    native?.Dispose();native=await NativePreview.StartAsync(await Generate(false,Get("live")=="True"),syncOnStart:true);
+                    CurrentFrame=null;
                     native.Command("screen "+(page==""?sim.Screen:page));
                     if(Get("live")=="True")foreach(var (k,v) in sim.Values)native.Command($"set {k} {v}");
                     var display=model.Root!.Element("Display")!;
+                    native.Command("sync-end");
                     nativeTime=Environment.TickCount64;
                     return new {width=(int)display.Attribute("width")!,height=(int)display.Attribute("height")!,keys=model.Descendants().Any(o=>o.Attribute("focusOrder")!=null)};
-                case "stop":native?.Dispose();native=null;return new {};
+                case "stop":CurrentFrame=null;native?.Dispose();native=null;return new {};
                 case "frame":
                     var runtime=native??throw new InvalidOperationException("未启动原生仿真");
                     return await Task.Run(()=>{
@@ -242,7 +314,11 @@ internal sealed partial class Workspace(Form owner) : IDisposable
                             runtime.Command($"{kind} {int.Parse(Get("x"))} {int.Parse(Get("y"))}");
                             nativeTime+=40;
                         }
-                        return new {src="data:image/bmp;base64,"+Convert.ToBase64String(runtime.Frame())};
+                        bool changed=runtime.Command("changed")!="OK 0";
+                        if(Get("stream")!="True")return (object)new {src="data:image/bmp;base64,"+Convert.ToBase64String(runtime.Frame())};
+                        if(!changed && CurrentFrame!=null)return new {unchanged=true};
+                        CurrentFrame=runtime.Frame();
+                        return new {src="https://frames.invalid/frame.bmp?v="+(++frameNumber)};
                     });
                 default:throw new ArgumentException("未知工作台指令 "+action);
             }

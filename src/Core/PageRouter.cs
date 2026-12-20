@@ -6,7 +6,7 @@ public static partial class Generator
 {
     private sealed partial class Emitter
     {
-        bool Routed=>Lazy || screens.Attribute("history")!=null || screens.Elements().Elements().Any(Studio.IsActionBlock)
+        bool Routed=>Lazy || Studio.Tasks(root).Any(t=>A(t,"scope")=="once") || screens.Attribute("history")!=null || screens.Elements().Elements().Any(Studio.IsActionBlock)
             || screens.Descendants("Event").Concat(Studio.Tasks(root)).Elements().Any(a=>Kind(a) is "Push" or "Back" or "Home");
 
         void EmitRouter(int focusCount)
@@ -29,6 +29,8 @@ public static partial class Generator
                 Init($"if (ui_current=={i}) {{");
                 Actions(leave,pages[i]);Init("}");
             }
+            foreach(var t in Studio.Tasks(root).Where(t=>A(t,"scope")=="once"))
+                Init($"if (ui_current=={pages.FindIndex(p=>Id(p)==A(t,"screen"))}) task_{Id(t)}_active=false;");
             if(Lazy){
                 if(Number(screens,"cachePages")>0)Init("ui_touch(next);");
                 Init("ui_collect_pending=true;");

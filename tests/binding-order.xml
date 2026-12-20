@@ -1,0 +1,56 @@
+<Project name="Batch acceptance">
+  <Display width="320" height="180" colorDepth="16" bufferLines="10"/>
+  <Variables>
+    <Variable name="live" type="bool" value="false"/>
+    <Variable name="count" type="int32" value="0"/>
+    <Variable name="base" type="int32" value="7"/>
+    <Variable name="limit" type="int32" value="2"/>
+    <Variable name="power" type="int32" value="3"/>
+    <Variable name="delta" type="int32" value="0"/>
+    <Variable name="samples" type="array" value="0,1"/>
+    <Variable name="target" type="uint8" min="0" max="100" value="5"/>
+    <Variable name="text" type="string" capacity="20" value="idle"/>
+    <Variable name="copy" type="string" capacity="20" value="copy"/>
+  </Variables>
+  <Theme>
+    <Style target="Button">
+      <State name="Disabled" bg="#224466" color="#FF0066"/>
+      <State name="Warning" bg="#EECC22"/>
+    </Style>
+    <Style target="Switch">
+      <State name="Checked" color="#22CC88"/>
+      <State name="Pressed" knobColor="#664422"/>
+    </Style>
+  </Theme>
+  <Screens startup="home">
+    <Screen id="home" bg="#001122">
+      <Switch id="source" x="20" y="10" width="54" height="30" bind="live" mode="TwoWay">
+        <Event type="valueChanged">
+          <Call function="onRead"/>
+          <Increment variable="count" value="1"/>
+          <Set variable="base" value="{count * 3 + eventValue}"/>
+          <Set variable="limit" value="{base + eventPrevious + 5}"/>
+          <Set variable="power" value="{limit * 2}"/>
+          <Set variable="text" value="staged"/>
+          <Call function="onStage"/>
+          <Set variable="delta" value="{power - base}"/>
+          <Set variable="samples" index="0" value="{delta + limit}"/>
+          <Set variable="samples" index="1" value="{samples[0] + count}"/>
+          <Set variable="power" value="{samples[1] + base}"/>
+          <Set variable="target" value="{power + count}"/>
+          <Set variable="copy" from="text"/>
+          <Set variable="text" value="done"/>
+          <Call function="onFinal"/>
+        </Event>
+      </Switch>
+      <Button id="state" x="110" y="8" width="155" height="36" text="Load" enabled="{live}" warning="{power &gt; 40}"
+              bg="{count ? '#2244CC' : '#AA8833'}" color="{live ? '#BBFFDD' : '#F0F0F0'}"/>
+      <Label id="number" x="12" y="55" width="75" height="30" expr="{live + count + base + limit + power + delta + samples[0] + samples[1] + target}" color="{power &gt; 30 ? '#CDE402' : '#887766'}"/>
+      <Label id="watts" x="90" y="55" width="70" height="30" bind="power"/>
+      <Label id="primary" x="160" y="55" width="70" height="30" bind="text"/>
+      <Label id="secondary" x="231" y="55" width="78" height="30" bind="copy"/>
+      <Slider id="meter" x="10" y="95" width="270" height="20" min="0" max="100" bind="target" mode="TwoWay"/>
+      <Rect id="mark" x="{delta + 8}" y="{120 + count}" width="20" height="12" visible="{live}" bg="{limit &gt; base ? '#33CCDD' : '#AA3311'}"/>
+    </Screen>
+  </Screens>
+</Project>

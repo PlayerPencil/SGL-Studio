@@ -27,11 +27,13 @@ public static partial class Generator
             var n = names[w];
             switch (Kind(w))
             {
-                case "ViewList":
+                case "ViewList" when w.Attribute("itemCount")==null:
                     var items = ExtraWidgets.Items(w);
                     Begin(Doc("读取列表项", "按原始 XML 中的项目序号填入缓存。", "无", "[in] list 列表对象", "[in] index 从零开始的行号", "[out] item 当前行缓存"),
                         $"static void row_{n}(sgl_obj_t *list, int32_t index, sgl_viewlist_item_t *item)", false);
-                    Init($"static const char *const rows[] = {{ {string.Join(", ", items.Select(Literal))} }};");
+                    Init("static const char *const rows[] = {");
+                    foreach(var line in items.Chunk(12))Init("    "+string.Join(", ",line.Select(Literal))+",");
+                    Init("};");
                     Init("(void)list;");
                     Init($"if (index >= 0 && index < {items.Length}) sgl_snprintf(item->text, sizeof(item->text), \"%s\", rows[index]);");
                     End();
@@ -39,8 +41,15 @@ public static partial class Generator
                 case "Canvas":
                     Begin(Doc("绘制画布", "使用当前裁剪区绘制背景和中心色块。", "无", "[in,out] surf 当前帧缓冲区", "[in] area 允许绘制的区域", "[in] obj 画布对象"),
                         $"static void paint_{n}(sgl_surf_t *surf, sgl_area_t *area, sgl_obj_t *obj)", false);
+                    if(w.Attribute("painter") is XAttribute painter){
+                        C("#if defined(SGL_STUDIO_CUSTOM_DRAW) && SGL_STUDIO_CUSTOM_DRAW");
+                        Init($"extern void studio_paint_{painter.Value}(sgl_surf_t *, sgl_area_t *, sgl_obj_t *);");
+                        Init($"studio_paint_{painter.Value}(surf, area, obj);");
+                        C("#else");
+                    }
                     Init($"sgl_draw_fill_rect(surf, area, &obj->coords, 0, {Rgb(w, "bg", "#17283E")}, 255);");
                     Init($"sgl_draw_fill_circle(surf, area, (obj->coords.x1+obj->coords.x2)/2, (obj->coords.y1+obj->coords.y2)/2, {Math.Min(Number(w, "width"), Number(w, "height")) / 4}, {Rgb(w, "color", "#14B8A6")}, 255);");
+                    if(w.Attribute("painter")!=null)C("#endif");
                     End();
                     break;
             }
@@ -49,6 +58,26 @@ public static partial class Generator
         void ExtraInput(XElement w)
         {
             var n = names[w]; var key = Bind(w); var api = ExtraApi(w);
+            if (Kind(w)=="ViewList")
+            {
+                if (w.Attribute("focusOrder")!=null)
+                {
+                    Init($"int32_t next = sgl_viewlist_get_selected({n});");
+                    Init("if (type == SGL_EVENT_KEY_LEFT || type == SGL_EVENT_KEY_UP) {");
+                    Init($"    if (next > 0) sgl_viewlist_set_selected({n}, next-1);");
+                    Init("} else if (type == SGL_EVENT_KEY_RIGHT || type == SGL_EVENT_KEY_DOWN) {");
+                    Init($"    if (next+1 < {ExtraWidgets.ListLength(w)}) sgl_viewlist_set_selected({n}, next+1);");
+                    Init("}");
+                }
+                if(TwoWay(w)){
+                    Init("if (type == SGL_EVENT_CLICKED || type == SGL_EVENT_KEY_LEFT || type == SGL_EVENT_KEY_RIGHT ||");
+                    Init("    type == SGL_EVENT_KEY_UP || type == SGL_EVENT_KEY_DOWN) {");
+                    Init($"    int32_t index = sgl_viewlist_get_selected({n});");
+                    Init($"    if (index >= 0) ui_set_{key}(index);");
+                    Init("}");
+                }
+                return;
+            }
             if (w.Attribute("onSelect") != null) { SelectionInput(w); return; }
             if (Kind(w) is "Keyboard" or "NumberKeyboard")
             {
@@ -94,7 +123,7 @@ public static partial class Generator
             var n = names[w]; var api = ExtraApi(w); var kind = Kind(w);
             if (kind == "NumberKeyboard") return;
             var min = Number(w, "min"); var max = Number(w, "max", 100);
-            if (kind is "TabView" or "Dropdown" or "Roller") { min = 0; max = ExtraWidgets.Items(w).Length - 1; }
+            if (kind is "TabView" or "Dropdown" or "Roller" or "ViewList") { min = 0; max = ExtraWidgets.ListLength(w) - 1; }
             Init("{");
             Init($"    int64_t current = {value};");
             if (kind is "Checkbox" or "Led") Init($"    sgl_{api}_set_status({n}, current != 0);");
@@ -104,6 +133,7 @@ public static partial class Generator
                 Init($"    if (current > {max}LL) current = {max}LL;");
                 switch (kind)
                 {
+                    case "ViewList": Init($"    if (sgl_viewlist_get_selected({n}) != current) sgl_viewlist_set_selected({n}, (int32_t)current);"); break;
                     case "TabView": Init($"    sgl_tabview_set_active({n}, (uint8_t)current);"); break;
                     case "Stepper": Init($"    sgl_stepper_set_value({n}, (int32_t)current);"); break;
                     case "Gauge": Init($"    sgl_gauge_set_value({n}, (int16_t)(current - ({min}LL)));"); break;
@@ -195,7 +225,13 @@ public static partial class Generator
                 case "TabView":
                     TextTheme(); foreach (var item in items) Fn("add_tab", Literal(item)); break;
                 case "ViewList":
-                    TextTheme(); Set("radius", radius); Set("item_get_cb", "row_" + n); Set("item_num", items.Length); break;
+                    TextTheme(); Set("radius", radius);
+                    if(w.Attribute("rowHeight")!=null)Set("item_height", Number(w,"rowHeight"));
+                    if(w.Attribute("selectedColor")!=null)Set("selected_color",Rgb(w,"selectedColor","#26556B"));
+                    if(w.Attribute("itemCount")==null)Set("item_get_cb", "row_" + n);
+                    Set("item_num", ExtraWidgets.ListLength(w));
+                    if(w.Attribute("focusOrder")!=null)Init($"sgl_obj_set_editable({n});");
+                    break;
                 case "TextList":
                     TextTheme(true); Set("radius", radius); foreach (var item in items) Fn("add_item", Literal(item)); break;
                 case "Table":
@@ -303,18 +339,18 @@ public static partial class Generator
                 default: throw new InvalidDataException("未知扩展控件 " + kind);
             }
             if (kind is not ("Gif" or "GifDec")) AdvancedStyle(w);
+            if (w.Attribute("alpha") != null && !Studio.Dynamic(w,"alpha")) Set("alpha", Number(w, "alpha"));
             if (kind is "Stepper" or "Checkbox" or "Roller" or "Dropdown")
             {
                 foreach (var (attr, prop) in new[] { ("buttonColor", "btn_color"), ("signColor", "sign_color"), ("checkColor", "check_color"), ("selectedColor", "selected_color"), ("borderColor", "border_color") })
                     if (w.Attribute(attr) != null) Set(prop, Rgb(w, attr, "#FFFFFF"));
-                if (w.Attribute("alpha") != null) Set("alpha", Number(w, "alpha"));
                 if (w.Attribute("borderWidth") != null)
                 {
                     if (kind == "Stepper") Init($"sgl_obj_set_border_width({n}, {Number(w, "borderWidth")});");
                     else Set("border_width", Number(w, "borderWidth"));
                 }
             }
-            if (Bind(w) == "" && (ExtraWidgets.Numeric.Contains(kind) || ExtraWidgets.Boolean.Contains(kind))) ExtraUpdate(w, Number(w, "value").ToString(CultureInfo.InvariantCulture));
+            if (Bind(w) == "" && (kind!="ViewList"||w.Attribute("value")!=null||w.Attribute("focusOrder")!=null) && (ExtraWidgets.Numeric.Contains(kind) || ExtraWidgets.Boolean.Contains(kind))) ExtraUpdate(w, Number(w, "value").ToString(CultureInfo.InvariantCulture));
             if (Bind(w) != "" && !TwoWay(w) && ExtraWidgets.Writable.Contains(kind))
             {
                 Init($"sgl_obj_set_unclickable({n});");

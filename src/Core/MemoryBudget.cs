@@ -15,6 +15,8 @@ public static class MemoryBudget
         long Read(string key)=>hw.RootElement.GetProperty(key).GetInt64();
         long heapBytes=Read("heap");
         long bufferBytes=(long)display.Attribute("width")!*Read("bufferLines")*Read("buffers")*Read("colorDepth")/8;
+        long backFrameBytes=(string?)display.Attribute("transfer")=="async565"?
+            2L*(int)display.Attribute("width")!*(int)display.Attribute("height")!:0;
         long assetBytes=0,externalBytes=0;
         using var assets=JsonDocument.Parse(File.ReadAllText(Path.Combine(dir,"assets.json")));
         foreach(var item in assets.RootElement.EnumerateArray()){
@@ -35,7 +37,9 @@ public static class MemoryBudget
             if(m.Groups[2].Value.StartsWith("text_",StringComparison.Ordinal))textBytes+=size;
         }
         staticBytes+=doc.Root.Element("Variables")?.Elements().Where(v=>(string?)v.Attribute("type")=="array").Sum(v=>4L*v.Attribute("value")!.Value.Split(',').Length)??0;
-        var budget=new{flashBytes,ramBytes,assetBytes,externalBytes,staticBytes,chartBytes,textBytes,heapBytes,bufferBytes,
+        long reserveFlashBytes=((long?)display.Attribute("reserveFlashKiB")??0)*1024;
+        long reserveRamBytes=((long?)display.Attribute("reserveRamKiB")??0)*1024;
+        var budget=new{flashBytes,ramBytes,reserveFlashBytes,reserveRamBytes,assetBytes,externalBytes,staticBytes,chartBytes,textBytes,heapBytes,bufferBytes,backFrameBytes,
             flashUsed=assetBytes,ramUsed=staticBytes+heapBytes+bufferBytes,
             note="已知数据预算。未含引擎代码、字体索引、栈、对齐和客户业务。外部资源使用回调加载时另计 RAM。"};
         File.WriteAllText(Path.Combine(dir,"budget.json"),JsonSerializer.Serialize(budget,new JsonSerializerOptions{WriteIndented=true}));

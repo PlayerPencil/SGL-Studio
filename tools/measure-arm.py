@@ -52,7 +52,7 @@ def link(generated, build, pages, elf, cached, extra=()):
     subprocess.run([*args, TOOLS / "measure-arm.c", build / "libsgl_studio_ui.a", "-lm", "-o", elf], check=True)
 
 
-def load(elf):
+def load(elf, timeout_us=5_000_000):
     cpu = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
     cpu.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M3)
     cpu.mem_map(FLASH, 0x100000, UC_PROT_READ | UC_PROT_EXEC)
@@ -73,7 +73,7 @@ def load(elf):
         cpu.reg_write(UC_ARM_REG_R0, arg & 0xffffffff)
         cpu.reg_write(UC_ARM_REG_R1, (arg >> 32) & 0xffffffff)
         try:
-            cpu.emu_start(symbols[name] | 1, STOP, timeout=5_000_000)
+            cpu.emu_start(symbols[name] | 1, STOP, timeout=timeout_us)
         except UcError as ex:
             raise RuntimeError(f"{name} at PC={cpu.reg_read(UC_ARM_REG_PC):#x}: {ex}") from ex
         if cpu.reg_read(UC_ARM_REG_PC) != STOP or cpu.reg_read(UC_ARM_REG_SP) != STACK:

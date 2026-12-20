@@ -18,7 +18,7 @@ internal static class ExtraWidgets
         ["Box"] = "bg radius",
         ["ScrollView"] = "bg radius contentHeight",
         ["TabView"] = "items font color bg value",
-        ["ViewList"] = "items font color bg radius",
+        ["ViewList"] = "items itemCount rowHeight selectedColor value font color bg radius",
         ["TextList"] = "items font color bg radius",
         ["Table"] = "items font color bg columns rowHeight header zebra cellPadding headerColor lineColor lineWidth selectedColor selectedTextColor selectedRow borderColor borderWidth columnWidths columnAlign",
         ["Menu"] = "items font color bg title",
@@ -45,7 +45,7 @@ internal static class ExtraWidgets
         ["Ring"] = "color thickness",
         ["Polygon"] = "color vertices",
         ["Curve"] = "color thickness",
-        ["Canvas"] = "bg color",
+        ["Canvas"] = "bg color painter",
         ["RectExt"] = "bg radiusTL radiusTR radiusBL radiusBR",
         ["Ball"] = "color bg",
         ["LabelExt"] = "text font color bg rotation",
@@ -68,11 +68,12 @@ internal static class ExtraWidgets
         ["FileDialog"] = "device font color bg directory iconWidth onConfirm",
     };
     internal static readonly string[] Boolean = ["Checkbox", "Led"];
-    internal static readonly string[] Numeric = ["Stepper", "Gauge", "Bar", "Battery", "Charge", "Scope", "TabView", "Dropdown", "Roller", "NumberKeyboard"];
-    internal static readonly string[] Writable = ["Checkbox", "Stepper", "TabView", "Dropdown", "Roller", "NumberKeyboard"];
+    internal static readonly string[] Numeric = ["Stepper", "Gauge", "Bar", "Battery", "Charge", "Scope", "ViewList", "TabView", "Dropdown", "Roller", "NumberKeyboard"];
+    internal static readonly string[] Writable = ["Checkbox", "Stepper", "ViewList", "TabView", "Dropdown", "Roller", "NumberKeyboard"];
     internal static readonly string[] Containers = ["Box", "ScrollView", "Window", "WinSlate"];
 
     internal static string[] Items(XElement w) => ((string?)w.Attribute("items") ?? "Alpha|Beta|Gamma").Split('|');
+    internal static int ListLength(XElement w) => (int?)w.Attribute("itemCount") ?? Items(w).Length;
     static string? HookType(string key) => key switch
     {
         "onStart" or "onReady" or "onComplete" or "function" => "void",
@@ -95,7 +96,13 @@ internal static class ExtraWidgets
         }
         foreach (var key in new[] { "charging", "loop", "directory", "vertical", "zebra", "header" })
             if (w.Attribute(key) != null && (string?)w.Attribute(key) is not ("true" or "false" or "0" or "1")) throw Error($"{key} 必须为布尔值");
-        if (w.Attribute("items") != null && (Items(w).Length > 100 || Items(w).Any(i => string.IsNullOrEmpty(i) || Encoding.UTF8.GetByteCount(i) > 128 || i.Contains('\n')))) throw Error("列表用 | 分隔，最多 100 项，每项 1 到 128 字节");
+        int maxItems=kind=="ViewList"?65535:100;
+        if(kind=="ViewList"){
+            if(w.Attribute("itemCount")!=null&&w.Attribute("items")!=null)throw Error("编号列表 itemCount 与自定义 items 请二选一");
+            Range("itemCount",0,1,maxItems);
+            Range("value",0,0,ListLength(w)-1);
+        }
+        if (w.Attribute("items") != null && (Items(w).Length > maxItems || Items(w).Any(i => string.IsNullOrEmpty(i) || Encoding.UTF8.GetByteCount(i) > 128 || i.Contains('\n')))) throw Error($"列表用 | 分隔，最多 {maxItems} 项，每项 1 到 128 字节");
         if (kind == "Icon" && w.Attribute("glyph") is XAttribute glyph && glyph.Value is not ("diamond" or "check" or "play" or "pause" or "back" or "home"))
             throw Error("glyph 必须为 diamond、check、play、pause、back 或 home");
         if (kind == "TabView" && Items(w).Length > 8) throw Error("TabView 最多支持 8 个选项卡");
@@ -114,6 +121,7 @@ internal static class ExtraWidgets
             var points = vertices.Value.Split(';');
             if (points.Length is < 3 or > 16 || points.Any(p => p.Split(',').Length != 2 || p.Split(',').Any(n => !short.TryParse(n, out _)))) throw Error("vertices 需要 3 到 16 个 x,y 坐标，以分号分隔");
         }
+        if(kind=="Canvas" && w.Attribute("painter")!=null) Studio.CallbackId(w,"painter");
         int min = Range("min", 0, -32768, 32766);
         int max = Range("max", 100, min + 1, 32767);
         if (max <= min || kind == "Gauge" && max - min > 32767) throw Error("数值范围无效或超出仪表的有符号 16 位范围");

@@ -133,6 +133,9 @@ internal sealed partial class Window
             var context=await view.ExecuteScriptAsync("window.mcpCanEdit()?"+check+":null");
             if(context=="null")throw new InvalidOperationException("请先提交编辑、结束拖动或退出手动仿真，再重试。");
             var (value,info,png)=await project.Mcp(tool,a,JsonSerializer.Deserialize<JsonElement>(context),token);
+            if(tool is "performance_capture" or "performance_board"){
+                await view.ExecuteScriptAsync("window.showPerformance?.("+JsonSerializer.Serialize(project.Performance)+")");
+            }
             if(sync){
                 var script="window.mcpApply("+JsonSerializer.Serialize(project.McpState())+","+JsonSerializer.Serialize(info)+")";
                 if(await view.ExecuteScriptAsync(script)!="true")throw new InvalidOperationException("工程已更改，画布同步失败，请重新检查工程。");

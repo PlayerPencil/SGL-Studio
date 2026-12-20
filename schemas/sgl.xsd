@@ -17,6 +17,20 @@
             <xs:attribute name="width" type="xs:positiveInteger"/>
             <xs:attribute name="height" type="xs:positiveInteger"/>
             <xs:attribute name="colorDepth" type="xs:integer" />
+            <xs:attribute name="engine" type="xs:string"/>
+            <xs:attribute name="exportMode" type="xs:string"/>
+            <xs:attribute name="strategy" type="xs:string"/>
+            <xs:attribute name="displayBus" type="xs:string"/>
+            <xs:attribute name="mcu" type="xs:string"/>
+            <xs:attribute name="flashKiB" type="xs:nonNegativeInteger"/>
+            <xs:attribute name="ramKiB" type="xs:nonNegativeInteger"/>
+            <xs:attribute name="externalFlashKiB" type="xs:nonNegativeInteger"/>
+            <xs:attribute name="externalRamKiB" type="xs:nonNegativeInteger"/>
+            <xs:attribute name="reserveFlashKiB" type="xs:nonNegativeInteger"/>
+            <xs:attribute name="reserveRamKiB" type="xs:nonNegativeInteger"/>
+            <xs:attribute name="transfer"><xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="driver"/><xs:enumeration value="async565"/></xs:restriction></xs:simpleType></xs:attribute>
+            <xs:attribute name="dmaMinPixels"><xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="16777216"/></xs:restriction></xs:simpleType></xs:attribute>
+            <xs:attribute name="dmaTimeoutMs"><xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="60000"/></xs:restriction></xs:simpleType></xs:attribute>
             <xs:attribute name="touchTolerance"><xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="2"/><xs:maxInclusive value="64"/></xs:restriction></xs:simpleType></xs:attribute>
             <xs:attribute name="touchReleaseMs"><xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="0"/><xs:maxInclusive value="200"/></xs:restriction></xs:simpleType></xs:attribute>
             <xs:attribute name="touchTrigger"><xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="event"/><xs:enumeration value="press"/><xs:enumeration value="click"/></xs:restriction></xs:simpleType></xs:attribute>

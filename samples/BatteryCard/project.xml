@@ -1,0 +1,46 @@
+<Project name="电池卡片工作台">
+  <Display width="800" height="480" engine="studio" colorDepth="16" />
+  <Fonts>
+    <Font id="body" src="system:Microsoft YaHei" size="18" bpp="4" />
+    <Font id="digits" src="system:Microsoft YaHei" size="40" weight="bold" bpp="4" />
+  </Fonts>
+  <Variables>
+    <Variable name="voltage" type="int32" value="5268" min="0" max="9999" />
+    <Variable name="backup" type="int32" value="4820" min="0" max="9999" />
+    <Variable name="charge" type="int32" value="86" min="0" max="100" />
+    <Variable name="reserve" type="int32" value="32" min="0" max="100" />
+  </Variables>
+  <Components>
+    <Component name="BatteryCard" category="能源监控" revision="1.0.0">
+      <Param name="title" type="string" default="电池电压"/>
+      <Param name="source" type="binding" default="voltage"/>
+      <Param name="percent" type="binding" default="charge"/>
+      <Param name="unit" type="enum" options="V|A|W" default="V"/>
+      <Param name="maximum" type="int" min="1" max="1000" default="100"/>
+      <Param name="threshold" type="int" min="0" max="100" default="20"/>
+      <Param name="normal" type="color" default="#45E2C5"/>
+      <Param name="alarm" type="color" default="#FF946F"/>
+      <Param name="onClick" type="event" default="open_details"/>
+      <View>
+        <Rect width="350" height="196" bg="#18283E" radius="18" clickable="true">
+          <Event type="clicked"><Call function="${onClick}"/></Event>
+          <Rect id="strip" x="22" y="23" width="5" height="20" bg="${normal}" radius="2"/>
+          <Label id="title" x="38" y="15" width="194" height="36" font="body" align="left" text="${title}" color="#E0EBF8"/>
+          <Label id="status" x="235" y="15" width="92" height="36" align="right" font="body" bind="${percent}" format="%d%%" color="{${percent} &lt; ${threshold} ? '${alarm}' : '${normal}'}"/>
+          <Label id="reading" x="20" y="59" width="248" height="68" font="digits" align="left" bind="${source}" decimals="2" color="#FAFCFF"/>
+          <Label id="unit" x="270" y="78" width="56" height="40" font="body" align="right" text="${unit}" color="#C4D6EF"/>
+          <Progress id="meter" x="22" y="151" width="306" height="12" radius="4" bind="${percent}" min="0" max="${maximum}" bg="#304561" color="{${percent} &lt; ${threshold} ? '${alarm}' : '${normal}'}"/>
+        </Rect>
+      </View>
+    </Component>
+  </Components>
+  <Screens startup="home">
+    <Screen id="home" bg="#0C1625">
+      <Label id="header" x="36" y="50" width="550" height="42" text="储能监测   /   电池组" align="left" color="#EDF6FF" font="body"/>
+      <BatteryCard id="primary" x="36" y="124" title="主电池电压"/>
+      <BatteryCard id="secondary" x="414" y="124" title="备用电池电压" source="backup" percent="reserve" threshold="40" onClick="backup_details"/>
+      <Slider id="adjust" x="36" y="374" width="350" height="36" bind="charge" mode="TwoWay" color="#45E2C5"/>
+      <Slider id="adjust2" x="414" y="374" width="350" height="36" bind="reserve" mode="TwoWay" color="#FF946F"/>
+    </Screen>
+  </Screens>
+</Project>

@@ -23,6 +23,7 @@ internal static class FontConverter
                 chars.Append((string?)w.Attribute(key));
             if(w.Name.LocalName is "Stepper" or "Battery" or "Gauge" or "Charge" or "DigitalClock" or "AnalogClock" or "Calendar" or "NumberKeyboard" or "Keyboard")
                 chars.Append("0123456789.-+%:/ ");
+            if(w.Name.LocalName=="ViewList"&&w.Attribute("itemCount")!=null)chars.Append("Item 0123456789");
             if(w.Name.LocalName=="Keyboard")chars.Append("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
             if(w.Attribute("expr")!=null || w.Name.LocalName=="Chart" && (string?)w.Attribute("axisLabels") is "true" or "1")chars.Append("0123456789.-");
             if((int?)w.Attribute("decimals")>0)chars.Append('.');

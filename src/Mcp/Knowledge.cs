@@ -15,9 +15,9 @@ internal static class Knowledge
     static readonly Dictionary<string,string> Examples=new(){
         ["Helio"]="澜光微网",["Volt"]="储能仪表",["StudioFlow"]="主题与页面调度",["PowerLab"]="储能测试台",
         ["ModernKit"]="六控件对比",["WidgetGallery"]="控件图鉴",["BatteryMonitor"]="电池监控",
-        ["Components"]="组件复用",["Counter"]="计数器",["TaskLab"]="离页暂停",["TaskLabAll"]="后台继续",["Atelier"]="深海青实验室"
+        ["Components"]="组件复用",["BatteryCard"]="电池组件设计",["Counter"]="计数器",["TaskLab"]="离页暂停",["TaskLabAll"]="后台继续",["Atelier"]="深海青实验室"
     };
-    internal const string Guide="首次连接请先调用 studio_overview 和 skill_read({}) 阅读 sgl-studio。美化前用 skill_read({\"skill\":\"sgl-studio-beautify\"}) 和 design_guide。用 skill_list 查章节，用 widget_catalog 查属性、事件和绑定，example_list 和 example_read 查示例。支持 Resources 时可直接读 "+Prefix+"skills/sgl-studio/SKILL.md 和 "+Prefix+"skills/sgl-studio-beautify/SKILL.md。页面调度见 references/features.md，任务和组件见 references/tasks.md。";
+    internal const string Guide="首次连接请先调用 studio_overview 和 skill_read({}) 阅读 sgl-studio。美化前用 skill_read({\"skill\":\"sgl-studio-beautify\"}) 和 design_guide。用 skill_list 查章节，用 widget_catalog 查属性、事件和绑定，example_list 和 example_read 查示例。支持 Resources 时可直接读 "+Prefix+"skills/sgl-studio/SKILL.md 和 "+Prefix+"skills/sgl-studio-beautify/SKILL.md。页面调度见 references/features.md，任务见 references/tasks.md，组件制作见 references/component-design.md。";
     static string Mime(string path)=>Path.GetExtension(path) switch{
         ".png"=>"image/png",".xml"=>"application/xml",".md"=>"text/markdown",".yaml"=>"application/yaml",_=>"text/plain"
     };
@@ -95,7 +95,7 @@ internal static class Knowledge
                 return new(){["content"]=new[]{block}};
             }
             object value=name switch{
-                "studio_overview"=>new{version=Version,guide=Program.Guide,skills=Skills(),workflow="project_inspect → project_open → project_validate → 按用户要求编辑 → 再校验 → preview_render 和 memory_analyze → 按需保存或生成。资料查询离线可用。"},
+                "studio_overview"=>new{version=Version,guide=Program.Guide,skills=Skills(),workflow="project_inspect → project_open → project_validate → 按用户要求编辑 → 再校验 → preview_render 和 memory_analyze → 按需保存或生成。用 performance_capture 主动采集原生性能，performance_board 从指定 COM 端口读实板，performance_report 读取已有快照。资料查询离线可用。"},
                 "skill_list"=>new{skills=Skills()},
                 "example_list"=>new{examples=Examples.Select(x=>new{id=x.Key,title=x.Value,files=Children(Folder(x.Key))})},
                 "widget_catalog" or "design_guide"=>Widget(Arg("widget"),name=="design_guide"),

@@ -1,5 +1,24 @@
 # SGL Studio
 
+**独立第三方工具，与 SGL 官方项目无隶属关系。** [Windows x64 下载](https://github.com/PlayerPencil/SGL-Studio/releases/latest) · [v0.1.3 更新日志](CHANGELOG.md) · [电池卡片组件设计](docs/ComponentDesign.md)
+
+## 开源增强内核
+
+[内核源码](engine) · [MIT 许可](engine/LICENSE) · [与官方逐文件对比](engine/CHANGES.md) · [仅下载内核及通用移植接口](https://github.com/PlayerPencil/SGL-Studio/releases/download/v0.1.3/SGL-Studio-Engine-1.0.0-dev.4.zip)
+
+Studio Engine 1.0.0-dev.4 基于官方 SGL 867c908。可以独立编译使用，保留官方内核兼容模式。内核的 MIT 许可范围见 engine 目录，其他第三方依赖沿用各自许可。
+
+[新建工程](docs/NewProject.md) · [独立源码包与实板统计](docs/Portable.md) · [自定义组件](docs/ComponentStudio.md) · [内核接口](engine/README.md) · [性能与资源对照](docs/StudioEngine.md)
+
+新工程支持 Studio 增强内核及官方 SGL。导出提供仅内核与移植接口、完整源码包、仅 UI 三种模式，不生成硬件驱动。纯内核包使用 generated-engine，完整包使用 generated-full。推荐先打开工程配置确认容量与所选内核。参考 tests/portable_bundle.py 实测独立构建与 Cortex-M3 链接预算。
+
+增强内核完整包默认按引用裁剪控件源码，含自定义 Call 时保留完整控件集。各控件的预设、绑定和编译依赖见[控件库与按需导出验收](docs/WidgetLibrary.md)。
+
+dev.4 的[44 项控件对照报告](docs/Widget44.md)记录了耗时、Flash、静态 RAM、堆峰值和原生事件测试。选中控件后可在属性面板绑定显隐或位置，添加动画或使用「点击播放」。支持不透明度联动的 33 类还可填写 0–255 或表达式，例如 {power * 3}，运行时自动限幅。
+
+
+[性能测试版使用说明](docs/PerformanceRuntime.md) · [开发与实测报告](docs/PerformanceResults.md) · [逐项验收表](docs/PerformanceAcceptance.csv)
+
 **SGL Studio 是独立开发的第三方工具，不是 [SGL](https://github.com/sgl-org/sgl) 官方项目。** SGL 图形库由上游项目维护。本仓库提供 Windows x64 可视化编辑器、工程示例和代码生成工具。
 
 [下载 Windows x64 发行包](https://github.com/PlayerPencil/SGL-Studio/releases/latest) · [澜光微网工程](samples/Helio/project.xml) · [控件与输入说明](FEATURES.md)
@@ -33,7 +52,7 @@
 
 旧程序保留在安装目录的隐藏文件夹 `.sgl-ready-*/previous`。如需回退，关闭软件后将其中的启动器和 app 复制到独立目录运行。更新保留顶层「示例」和自建工程，新版内置示例位于 `app/samples`。请勿把个人文件保存在 `app` 内。下文的命令行、技能及工具路径均以发行包的 `app` 为基准。
 
-源码构建请使用 `git clone --recurse-submodules https://github.com/PlayerPencil/SGL-Studio.git`。在 Windows x64 上安装 .NET 10 SDK、PowerShell 7 和 MinGW-w64（含 g++ 与 windres）、CMake 3.18+ 和 tar.exe，进入仓库执行 `pwsh -File ./release.ps1 -Version 0.1.2` 可生成便携目录、ZIP 和 SHA-256 文件。每次打包请使用新版本号或新输出目录。
+源码构建请使用 `git clone --recurse-submodules https://github.com/PlayerPencil/SGL-Studio.git`。在 Windows x64 上安装 .NET 10 SDK、PowerShell 7 和 MinGW-w64（含 g++ 与 windres）、CMake 3.18+ 和 tar.exe，进入仓库执行 `pwsh -File ./release.ps1 -Version 0.1.3` 可生成便携目录、ZIP 和 SHA-256 文件。每次打包请使用新版本号或新输出目录。
 
 ## 让 AI 使用工作台
 
@@ -51,11 +70,17 @@ v0.1.1 的桌面 MCP 提供 29 个工具。点击底栏 MCP 复制配置，连�
 
 ## 启动
 
-面向 SGL 的中文界面设计器。解压整个发行包到可写目录，双击 SglStudio.exe。已包含 .NET 10 桌面运行时。工作台需要 Microsoft Edge WebView2 Runtime，若未安装请从 [Microsoft 下载页](https://developer.microsoft.com/microsoft-edge/webview2/) 安装 Evergreen Runtime。新建、编辑、仿真变量、生成 C 均不需要 ARM 工具链。v0.1.2 Windows x64 发行包自带 TinyCC 和四套预编译 SGL 引擎。工作台、CLI 和 MCP 原生仿真离线可用，不需要安装 CMake、GCC、Ninja 或修改 PowerShell 策略。仅在可信工程上运行原生仿真。开发版保留 CMake 构建路径。
+面向 SGL 的中文界面设计器。解压整个发行包到可写目录，双击 SglStudio.exe。已包含 .NET 10 桌面运行时。工作台需要 Microsoft Edge WebView2 Runtime，若未安装请从 [Microsoft 下载页](https://developer.microsoft.com/microsoft-edge/webview2/) 安装 Evergreen Runtime。新建、编辑、仿真变量、生成 C 均不需要 ARM 工具链。v0.1.3 Windows x64 发行包自带 TinyCC 和四套预编译 SGL 引擎。工作台、CLI 和 MCP 原生仿真离线可用，不需要安装 CMake、GCC、Ninja 或修改 PowerShell 策略。仅在可信工程上运行原生仿真。开发版保留 CMake 构建路径。
 
 储能示例的最新 RAM、Flash、原生刷新开销及缓冲行数选择见[缓冲优化实测](docs/Buffers.md)。
 
-请先阅读[六控件前后对比、页面缓存与 RAM 实测](docs/Modern.md)、[增强控件、调度与 MCU 容量说明](docs/StudioFlow.md)和[逐控件资源表](docs/widget-cost.csv)。工程菜单有九个示例，推荐先打开「主题与页面调度」。另见[EC11 与按键接入说明](FEATURES.md)和[增强前的 69 类控件对照基线](docs/SGL-69.html)。
+请先阅读[六控件前后对比、页面缓存与 RAM 实测](docs/Modern.md)、[增强控件、调度与 MCU 容量说明](docs/StudioFlow.md)和[逐控件资源表](docs/widget-cost.csv)。工程菜单有十个示例。打开「电池组件设计」，双击卡片可编辑模板，详见[组件设计与工程主题](docs/ComponentDesign.md)。另见[EC11 与按键接入说明](FEATURES.md)和[增强前的 69 类控件对照基线](docs/SGL-69.html)。
+
+## 堆与显示缓冲推荐
+
+在「工程 → MCU 容量与用量」选择 Flash / RAM 预设，或手动填写两项容量。仅对可信工程运行。也可以点击「分析堆峰值并推荐」。确认方案后点击「应用推荐配置」，再保存工程、重新生成并编译。已有的页面常驻、缓存和显示缓冲块数保持不变。结果来自独立的 32 位原生进程，不需要 ARM 工具链。仅从源码运行时需先用 release.ps1 构建完整工具包。
+
+命令行使用 `sglc.exe profile samples/Helio/project.xml` 输出 JSON。可读取每次切页后的当前堆用量、累计峰值、推荐余量和不满足预算的原因。未填写容量仍可测量，应用前需填写容量。详见[两款示例的 RAM 和刷新验证](docs/MemoryAdvisor.md)。
 
 ## 触摸输入
 
@@ -195,7 +220,7 @@ python tests/mcp.py dist/SglStudio.exe tests/build/board --board "D:/your-board/
 
 ## 从源码构建
 
-在 Windows x64 安装 .NET 10 SDK，准备好 Git 子模块以及上文原生仿真依赖。无需使用官方设计器。首次构建通过 NuGet 自动还原 Microsoft.Web.WebView2 1.0.3537.50。发行包附 WebView2 的 LICENSE 和 NOTICE。开发版未经代码签名，无自动更新服务。
+在 Windows x64 安装 .NET 10 SDK，准备好 Git 子模块以及上文原生仿真依赖。无需使用官方设计器。首次构建通过 NuGet 自动还原 Microsoft.Web.WebView2 1.0.3537.50。发行包附 WebView2 的 LICENSE 和 NOTICE。开发版未经代码签名。便携发行包从 GitHub Releases 检查更新，确认后下载并校验 SHA-256。
 
 ~~~powershell
 git submodule update --init

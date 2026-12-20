@@ -8,6 +8,7 @@ public static partial class Generator
     {
         XElement[] dynamicWidgets=[];
         readonly HashSet<string> dynamicInputs=[];
+        int DynamicId(string name)=>Array.FindIndex(vars,v=>A(v,"name")==name)+1;
         static string Flag(XElement e,string k,bool fallback=false)=>A(e,k,fallback?"true":"false") is "true" or "1"?"true":"false";
         static string[] Series(XElement w)=>A(w,"series").Split(',',StringSplitOptions.RemoveEmptyEntries);
         XElement FindTarget(XElement page,string id)=>widgets.First(w=>w.Ancestors("Screen").First()==page && Id(w)==id);
@@ -16,7 +17,7 @@ public static partial class Generator
             if(api=="linechart")return; // SetupSeries emits chart-specific appearance.
             var n=names[w];
             foreach(var (attr,key) in new[]{("alpha","alpha"),("mainAlpha","main_alpha"),("borderAlpha","border_alpha"),("borderWidth","border_width"),("fillGap","fill_gap"),("fillRadius","fill_radius"),("fillWidth","fill_width"),("fillAlpha","fill_alpha"),("trackAlpha","track_alpha"),("knobMargin","knob_margin")})
-                if(w.Attribute(attr)!=null)Init($"sgl_{api}_set_{key}({n}, {Number(w,attr)});");
+                if(w.Attribute(attr)!=null&&!Studio.Dynamic(w,attr))Init($"sgl_{api}_set_{key}({n}, {Number(w,attr)});");
             foreach(var (attr,key) in new[]{("knobColor","knob_color"),("borderColor","border_color")})
                 if(w.Attribute(attr)!=null)Init($"sgl_{api}_set_{key}({n}, {Rgb(w,attr,"#ffffff")});");
             if(w.Attribute("pixmap")!=null)Init($"sgl_{api}_set_pixmap({n}, &{A(w,"pixmap")});");
@@ -82,10 +83,14 @@ public static partial class Generator
                 Init($"    if (point < {Number(w,"min")}LL) point={Number(w,"min")}LL;");
                 Init($"    if (point > {Number(w,"max",100)}LL) point={Number(w,"max",100)}LL;");
                 if(j>0)Init($"    if (!ui_ready) for(unsigned i=0;i<{count};i++) {arr}[i]=(int32_t)point;");
-                Init($"    for(unsigned i=1;i<{count};i++) {arr}[i-1]={arr}[i];");
-                Init($"    {arr}[{count-1}]=(int32_t)point;");
+                if(CanvasChart(w))Init($"    {arr}[head_{n}]=({SampleType(w)})point;");
+                else{
+                    Init($"    for(unsigned i=1;i<{count};i++) {arr}[i-1]={arr}[i];");
+                    Init($"    {arr}[{count-1}]=(int32_t)point;");
+                }
                 Init("}");j++;
             }
+            if(CanvasChart(w))Init($"head_{n}=head_{n}=={count-1}?0:head_{n}+1;");
             Init((Lazy?$"if ({n}) ":"")+(CanvasChart(w)?$"sgl_obj_set_dirty({n});":$"sgl_linechart_update({n});"));End();
         }
         void FixedLabel(XElement w,string value)
@@ -114,9 +119,9 @@ public static partial class Generator
                     foreach(var w in bound)Init((Lazy?$"if ({names[w]}) ":"")+$"sgl_label_set_text({names[w]}, data_{key});");End();
                 }
                 Begin(Doc($"写入 {key}","过长的内容保留原值。","无","[in] value 以零结尾的 UTF-8 字符串"),$"void ui_set_{key}(const char *value)");
-                Init($"if (!value || strlen(value)>=sizeof(data_{key})) return;");
+                Init($"if (!value || strlen(value)>=sizeof(data_{key}) || !strcmp(value,data_{key})) return;");
                 Init($"memmove(data_{key},value,strlen(value)+1);");
-                if(bound.Count>0)Init($"if (ui_ready) refresh_{key}();");End();
+                Changed(key,bound.Count>0);End();
             }else{
                 var items=A(v,"value").Split(',').Select(int.Parse).ToArray();
                 C($"static int32_t data_{key}[] = {{ {string.Join(",",items)} }};");
@@ -126,7 +131,7 @@ public static partial class Generator
                 Init($"if (index<0 || index>={items.Length}) return;");
                 Init($"if (data_{key}[index]==value) return;");
                 Init($"data_{key}[index]=value;");
-                if(dynamicInputs.Contains(key))Init("if (ui_ready) ui_refresh_dynamic();");End();
+                Changed(key,false);End();
             }
         }
         void PrepareBindings()
@@ -145,19 +150,37 @@ public static partial class Generator
                 Init($"return b ? ui_sat(a {op} b) : 0;");End();
             }
             if(dynamicWidgets.Length==0)return;
-            Begin(Doc("刷新表达式","变量更新之后重算动态属性。"),"static void ui_refresh_dynamic(void)",false);
+            Begin(Doc("刷新表达式","只刷新依赖变动变量的控件，初始化和建页时全量刷新。","无","[in] input 变量序号，从 1 开始，0 表示全部"),"static void ui_refresh_dynamic(unsigned input)",false);
             foreach(var w in dynamicWidgets){
                 string n=names[w];
-                if(Lazy)Init($"if ({n}) {{");
+                var inputs=Studio.DynamicKeys.Where(k=>Studio.Dynamic(w,k))
+                    .SelectMany(k=>new Formula(A(w,k),vars,k is "color" or "bg").Dependencies)
+                    .Select(DynamicId).Distinct().Order();
+                string guard=string.Join(" || ",inputs.Select(i=>$"UI_CHANGED({i})").Prepend("!input"));
+                string loaded=Lazy?n+" && ":"";
+                Init($"if ({loaded}({guard})) {{");
                 foreach(var k in Studio.DynamicKeys){
                     bool color=k is "color" or "bg";
+                    // The theme emitter resolves the dynamic base and state override together.
+                    if(color && themed.Contains(w) && ThemeResolver.States.Any(state=>w.Attribute(ThemeResolver.Field(state,k))!=null))continue;
                     if(!Studio.Dynamic(w,k)&&!(k=="imageIndex"&&w.Attribute("images")!=null))continue;
                     string value=Studio.Dynamic(w,k)?new Formula(A(w,k),vars,color).Emit():Number(w,k).ToString();
+                    bool cache=k is "expr" or "imageIndex";
+                    if(cache){
+                        Init("{");
+                        Init($"static int32_t previous; int32_t current=(int32_t)({value});");
+                        Init("if (!input || previous!=current) { previous=current;");
+                        value="current";
+                    }
                     if(Kind(w)=="Arc"){
                         if(k=="visible")Init($"if ({value}) sgl_obj_set_visible(track_{n}); else sgl_obj_set_hidden(track_{n});");
                         if(k is "x" or "y")Init($"sgl_obj_set_pos_{k}(track_{n}, (int16_t)({value}));");
                     }
                     switch(k){
+                        case "alpha":
+                            string alphaApi=Kind(w)=="Image"?"img":ExtraApi(w);
+                            Init($"{{ int64_t opacity={value}; sgl_{alphaApi}_set_alpha({n}, (uint8_t)(opacity<0 ? 0 : opacity>255 ? 255 : opacity)); }}");
+                            break;
                         case "visible":Init($"if ({value}) sgl_obj_set_visible({n}); else sgl_obj_set_hidden({n});");break;
                         case "x":case "y": Init($"sgl_obj_set_pos_{k}({n}, (int16_t)({value}));");break;
                         case "expr":Update(w,value);break;
@@ -175,8 +198,9 @@ public static partial class Generator
                             else if(IsModernData(w))ModernDataBackground(w,value);
                             else Init($"sgl_{api}_set_{prop}({n}, {value});");break;
                     }
+                    if(cache)Init("} }");
                 }
-                if(Lazy)Init("}");
+                Init("}");
             }
             RefreshTheme();
             End();
@@ -190,7 +214,13 @@ public static partial class Generator
                 C($"static bool task_{Id(t)}_active = {Flag(t,"autoplay",true)};");
                 C($"static uint32_t task_{Id(t)}_time;");
             }
-            Begin(Doc("推进定时任务与动画","在 UI 线程中按实际经过时间调用。每次每项至多执行一次，超期合并。","无","[in] ms 距上次更新的毫秒数"),"void ui_tick(uint32_t ms)");
+            bool diagnostics=tasks.Any(t=>Flag(t,"repeat",Kind(t)!="Animation")=="true");
+            if(diagnostics){
+                C("static uint32_t ui_skipped;");
+                Begin(Doc("读取累计合并周期数","周期任务超过补算上限的次数，计数饱和，非周期任务不计入。","累计值"),"uint32_t ui_missed_periods(void)");
+                Init("return ui_skipped;");End();
+            }
+            Begin(Doc("推进定时任务与动画","在 UI 线程中按实际经过时间调用。默认合并超期周期，按任务设置限制补算次数。","无","[in] ms 距上次更新的毫秒数"),"void ui_tick(uint32_t ms)");
             Init("if (!ui_ready || !ms) return;");
             if(Lazy)Init("ui_collect();");
             foreach(var t in tasks){
@@ -198,14 +228,20 @@ public static partial class Generator
                 var page=screens.Elements().First(x=>Id(x)==A(t,"screen"));
                 var delay=Number(t,"delay");var duration=Number(t,anim?"duration":"interval");var period=duration+delay;
                 var key="task_"+Id(t);
-                string active=A(screens,"schedule")=="active"?$" && sgl_screen_act()=={names[page]}":"";
-                if(Lazy)active+=$" && {names[page]}";
+                string scope=A(t,"scope");
+                string active=scope switch{
+                    "global"=>"",
+                    "shared"=>" && ("+string.Join(" || ",screens.Elements().Where(p=>A(t,"screens").Split(',').Contains(Id(p))).Select(p=>$"sgl_screen_act()=={names[p]}"))+")",
+                    "page" or "once"=>$" && sgl_screen_act()=={names[page]}",
+                    _=>A(screens,"schedule")=="active"?$" && sgl_screen_act()=={names[page]}":""
+                };
+                if(Lazy&&scope is not ("global" or "shared"))active+=$" && {names[page]}";
                 Init($"if ({key}_active{active}) {{");
                 Init($"    uint64_t elapsed = (uint64_t){key}_time + ms;");
                 if(anim){
                     string n=names[FindTarget(page,A(t,"target"))],prop=A(t,"property");
                     var target=FindTarget(page,A(t,"target"));
-                    string api=Kind(target)=="Image"?"img":Kind(target).ToLowerInvariant();
+                    string api=Kind(target)=="Image"?"img":ExtraApi(target);
                     string fn=prop switch{"alpha"=>$"sgl_{api}_set_alpha","x" or "y"=>"sgl_obj_set_pos_"+prop,_=>"sgl_obj_set_"+prop};
                     Init(delay==0?"    {":$"    if (elapsed >= {delay}u) {{");
                     Init($"        int64_t p = elapsed >= {period}u ? 10000 : (int64_t)((elapsed-{delay}u)*10000u/{duration}u);");
@@ -219,12 +255,23 @@ public static partial class Generator
                 }
                 Init($"    if (elapsed >= {period}u) {{");
                 Init($"        {key}_time = (uint32_t)(elapsed % {period}u);");
-                if(Flag(t,"repeat",!anim)=="false")Init($"        {key}_active=false;");
+                bool repeat=Flag(t,"repeat",!anim)=="true";
+                long limit=Number(t,"catchUp",1);
+                if(!repeat)Init($"        {key}_active=false;");
+                else{
+                    Init($"        uint64_t due=elapsed/{period}u;");
+                    Init($"        if (due>{limit}u) {{ uint64_t total=ui_skipped+due-{limit}u; ui_skipped=total>UINT32_MAX?UINT32_MAX:(uint32_t)total; }}");
+                    if(limit>1)Init($"        unsigned runs=due>{limit}u?{limit}u:(unsigned)due; do {{");
+                }
                 Actions(t,page);
+                if(limit>1)Init($"        }} while (--runs && {key}_active{active});");
                 Init($"    }} else {key}_time=(uint32_t)elapsed;");
                 Init("}");
             }
             End();
+            Begin(Doc("使用单调毫秒时钟推进任务","请先把调用方的时标初始化为当前时间，之后每轮调用一次，间隔必须小于一次回绕。不可与 ui_tick 重复推进。","无","[in,out] last 调用方保存的上次时标","[in] now 当前 32 位毫秒时标"),"void ui_tick_at(uint32_t *last, uint32_t now)");
+            Init("if (!last) return;");
+            Init("uint32_t delta=now-*last; *last=now; ui_tick(delta);");End();
         }
     }
 }

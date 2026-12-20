@@ -1,0 +1,32 @@
+{
+  "before": {
+    "rounds": 100,
+    "steps": 2500,
+    "bad": 0,
+    "fps": 24.9971,
+    "max_gap_us": 58239,
+    "mean_draw_us": 12449.64,
+    "p95_draw_us": 14915,
+    "mean_wait_us": 14396.82,
+    "peak_work_us": 17427,
+    "mean_mirror_us": 14.82,
+    "small": 13,
+    "decreasing": 52,
+    "failures": 0
+  },
+  "after": {
+    "rounds": 100,
+    "steps": 2500,
+    "bad": 0,
+    "fps": 24.9972,
+    "max_gap_us": 58232,
+    "mean_draw_us": 12486.73,
+    "p95_draw_us": 14949,
+    "mean_wait_us": 14384.94,
+    "peak_work_us": 27993,
+    "mean_mirror_us": 19.44,
+    "small": 13,
+    "decreasing": 52,
+    "failures": 0
+  }
+}

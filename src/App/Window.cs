@@ -55,9 +55,16 @@ internal sealed partial class Window : Form
             Icon=Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
             if(!Testing)ProjectFiles.OnStartup();
             string profile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SglStudio","WebView2");
+            if(Testing && args.Contains("--welcome-test")) profile=Path.Combine(Path.GetTempPath(),"SglStudio","WelcomeTestProfile");
             var env=await CoreWebView2Environment.CreateAsync(null,profile);
             await browser.EnsureCoreWebView2Async(env);
             var view=browser.CoreWebView2;
+            view.AddWebResourceRequestedFilter("https://frames.invalid/*",CoreWebView2WebResourceContext.Image);
+            view.WebResourceRequested+=(_,request)=>{
+                var data=project.CurrentFrame;
+                request.Response=env.CreateWebResourceResponse(data==null?null:new MemoryStream(data,false),
+                    data==null?404:200,data==null?"Closed":"OK","Content-Type: image/bmp\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: https://studio.local");
+            };
             view.Settings.AreDevToolsEnabled=false;
             view.Settings.AreDefaultContextMenusEnabled=false;
             view.Settings.AreBrowserAcceleratorKeysEnabled=false;
@@ -126,6 +133,7 @@ internal sealed partial class Window : Form
             string path=args.Last();
             var view=browser.CoreWebView2;
             await Task.Delay(300);
+            if(args.Contains("--performance-test"))await PerformanceCheck(path);
             if(args.Contains("--mcp-test")){await McpCheck(path);return;}
             if(args.Contains("--capture")){
                 string mode=args.Contains("--xml")?"xml":args.Contains("--code")?"code":args.Contains("--sim")?"sim":"design";
@@ -145,11 +153,13 @@ internal sealed partial class Window : Form
                         throw new TimeoutException("No native frame");
                     await Task.Delay(200);
                 }
+                if(args.Contains("--welcome-test"))await WelcomeCheck(path);
+                if(args.Contains("--welcome-home")){await view.ExecuteScriptAsync("showWelcome('home')");await Task.Delay(150);}
                 using var stream=File.Create(path);
                 await view.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
             }else{
                 bool passed=false;
-                await view.ExecuteScriptAsync(CheckScript);
+                await view.ExecuteScriptAsync(args.Contains("--components")?ComponentScript:args.Contains("--advisor")?AdvisorScript:CheckScript);
                 for(int i=0;i<750;i++){
                     await Task.Delay(100);
                     if(finished)return;
@@ -165,6 +175,60 @@ internal sealed partial class Window : Form
             finished=true;Close();
         }catch(Exception ex){Fail(ex);}
     }
+    const string ComponentScript="""
+        (async()=>{
+          await project('sample',{sample:'BatteryCard'});
+          const part=S.doc.querySelector('Components > Component[name="BatteryCard"]');
+          if(!part)throw Error('Missing battery component');
+          ComponentKit.edit(part);
+          const dlg=document.querySelector('dialog.kit-design');
+          dlg.querySelector('[data-preview]').click();
+          for(let i=0;i<600;i++){
+            await new Promise(resolve=>setTimeout(resolve,100));
+            const frame=dlg.querySelector('main img');
+            if(frame?.naturalWidth===350 && frame.naturalHeight===196 && dlg.querySelector('.kit-budget').innerText.includes('堆预留')){
+              dlg.querySelector('[data-preview]').click();
+              dlg.querySelector('[data-save]').click();
+              for(let j=0;j<100&&dlg.open;j++)await new Promise(resolve=>setTimeout(resolve,50));
+              if(dlg.open)throw Error(dlg.querySelector('footer').innerText);
+              window.testResult='PASS';return;
+            }
+            if(!dlg.querySelector('[data-run]')?.disabled && !frame?.src)break;
+          }
+          throw Error(dlg.querySelector('footer').innerText);
+        })().catch(e=>window.testResult=String(e.stack||e));
+        """;
+    const string AdvisorScript="""
+        (async()=>{
+          const wait=async check=>{
+            for(let i=0;i<600;i++){if(check())return;await new Promise(r=>setTimeout(r,100))}
+            throw Error('profile timeout '+document.querySelector('#right').innerText.slice(-400));
+          };
+          S.tab='project';renderRight();
+          const change=(selector,value)=>{
+            const field=document.querySelector('#right '+selector);
+            field.value=value;field.dispatchEvent(new Event('change',{bubbles:true}));
+          };
+          change('[data-profile]','256/64');
+          await wait(()=>S.heapReport?.peak>0 && !S.probeEpoch);
+          const start=S.heapReport, plan=start.plans[0];
+          if(plan.lines!==10||plan.saved<=0||plan.reasons.length||start.plans.length!==3)throw Error('recommendation');
+          change('[data-memory-mode]','compact');
+          await wait(()=>document.querySelector('[data-memory-plan="compact"]'));
+          change('[data-memory-mode]','speed');
+          await wait(()=>document.querySelector('[data-memory-plan="speed"]'));
+          const button=[...document.querySelectorAll('#right button')].find(b=>b.textContent.trim()==='应用推荐配置');
+          if(!button||button.disabled)throw Error('apply disabled');
+          button.click();
+          await wait(()=>S.heapReport && S.heapReport!==start && !S.probeEpoch);
+          const d=S.doc.querySelector('Display');
+          if(+d.getAttribute('heap')!==plan.heap||+d.getAttribute('bufferLines')!==10||S.heapReport.plans[0].saved!==0)throw Error('apply');
+          const previous=await host('undo');
+          if(previous.xml.includes('heap="'+plan.heap+'"'))throw Error('undo');
+          await host('undo');
+          window.testResult='PASS';
+        })().catch(e=>window.testResult=String(e.stack||e));
+        """;
     const string CheckScript="""
         (async()=>{
           const assert=(x,msg)=>{if(!x)throw Error(msg)};

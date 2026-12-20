@@ -1,0 +1,42 @@
+{
+  "studio": "b4b2369 baseline; EBike archived migration snapshot (before a578ee1 simplification); 8ba2fae optional engine",
+  "board": "7845557",
+  "vendor": "867c908",
+  "target": "ebike",
+  "settings": "[platformio]\ndefault_envs = ea8048\nsrc_dir = .\n\n[env]\nplatform = espressif32@6.13.0\nboard = 4d_systems_esp32s3_gen4_r8n16\nframework = arduino\nmonitor_speed = 115200\nupload_speed = 460800\nbuild_unflags = -DARDUINO_USB_CDC_ON_BOOT=1\nbuild_flags =\n    -DARDUINO_USB_CDC_ON_BOOT=0\n    -Iinclude\n    -Ivendor/sgl\n    -Ivendor/sgl/include\nbuild_src_filter = +<src/> +<vendor/sgl/>\n\n[env:ea8048]\nbuild_flags = ${env.build_flags} -Iui/8048 -DEA8048=1\nbuild_src_filter = ${env.build_src_filter} +<ui/8048/*.c>\n\n[env:ea4827]\nbuild_flags = ${env.build_flags} -Iui/4827 -DEA8048=0\nbuild_src_filter = ${env.build_src_filter} +<ui/4827/*.c>\n\n[env:ea8048_stress]\nextends = env:ea8048\nbuild_flags = ${env:ea8048.build_flags} -DEA_STRESS=1\n\n[env:helio]\nbuild_flags = ${env.build_flags} -Iui/Helio -DEA8048=1 -DHELIO=1\nbuild_src_filter = ${env.build_src_filter} +<ui/Helio/*.c>\n\n[env:helio_test]\nextends = env:helio\nbuild_flags = ${env:helio.build_flags} -DEA_STRESS=1\n\n[env:ebike]\nbuild_flags = ${env.build_flags} -Iui/EBike/generated -DEA8048=1 -DEBIKE=1 -Wl,--wrap=sgl_img_set_pixmap\nbuild_src_filter = ${env.build_src_filter} +<ui/EBike/generated/*.c>\n",
+  "app_partition": 65536,
+  "partitions_sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce",
+  "assets_sha256": "0962069833985d1cae1d947d97bbd1ce1642e5a76d4b6f67621cb972dd2216c0",
+  "matrix": {
+    "old": {
+      "flash": 4639513,
+      "staticRam": 102456,
+      "firmware_sha256": "a682a23ea66395fd62b8e3b00dcc68986b4adfd628c2411c499212a7deaeec52"
+    },
+    "compatible": {
+      "flash": 4642501,
+      "staticRam": 102520,
+      "firmware_sha256": "208533179178625e5af999cbe9734257d72142a6bed4910c2b1878db34df6ad9"
+    },
+    "enhanced": {
+      "flash": 4642745,
+      "staticRam": 102584,
+      "firmware_sha256": "38e99f5a645376454876b9ad1962a6be63738fe6f0332683939c6b35a46b13ee"
+    },
+    "restored": {
+      "flash": 4639513,
+      "staticRam": 102456,
+      "firmware_sha256": "a682a23ea66395fd62b8e3b00dcc68986b4adfd628c2411c499212a7deaeec52"
+    }
+  },
+  "toolchain": [
+    "- framework-arduinoespressif32 @ 3.20017.241212+sha.dcc1105b",
+    "- toolchain-xtensa-esp32s3 @ 8.4.0+2021r2-patch5"
+  ],
+  "generated": {
+    "ui.c": "2c6ef1beb7223cbac71c25f287ee9976fc045c54bdcdbe999b600cb4e407c105",
+    "ui.h": "d18518a9f16d5f6f0707d7d1dcb8a8b4f803526562600d172e7f73e32a7733f1",
+    "assets.c": "d3a1aeef802ef4b38b03e98124b77831c375fe3186b46297e4309a955a8ae6ae",
+    "assets.h": "37f1b55ab63e6656b7895863caa08aede2e6419f6c60db5809a0b58cb212dd72"
+  }
+}

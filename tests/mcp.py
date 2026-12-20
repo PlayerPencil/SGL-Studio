@@ -23,11 +23,12 @@ import xml.etree.ElementTree as ET
 
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 PROJECT_TOOLS = {
-    "project_inspect", "project_open", "project_validate", "screen_create", "widget_add",
+    "project_inspect", "project_open", "component_catalog", "component_expand", "project_validate", "screen_create", "widget_add",
     "widget_update", "xml_apply", "project_undo", "project_redo", "project_save",
     "screen_select", "variable_set", "simulation_click", "simulation_input",
-    "simulation_reset", "preview_render", "memory_analyze", "code_generate", "build_verify",
+    "performance_report", "performance_capture", "simulation_reset", "preview_render", "memory_analyze", "code_generate", "build_verify",
 }
+SERIAL_TOOL = {"performance_board"}
 BOARD_TOOLS = {"project_inspect", "board_status", "board_build"}
 
 
@@ -99,7 +100,7 @@ class Client:
         check(info["protocolVersion"] == "2025-06-18" and "tools" in info["capabilities"], "MCP negotiation")
         self.rpc("notifications/initialized", notification=True)
         declared = {tool["name"]: tool for tool in self.rpc("tools/list")["tools"]}
-        check(set(declared) == PROJECT_TOOLS | BOARD_TOOLS | {"board_flash","studio_overview","skill_list","skill_read","widget_catalog","example_list","example_read","design_guide"}, "Unexpected tool catalog")
+        check(set(declared) == PROJECT_TOOLS | BOARD_TOOLS | SERIAL_TOOL | {"board_flash","studio_overview","skill_list","skill_read","widget_catalog","example_list","example_read","design_guide"}, "Unexpected tool catalog")
         for name in ("widget_update", "project_save", "code_generate", "board_build", "board_flash"):
             check("version" in declared[name]["inputSchema"]["required"], f"{name} missing version gate")
 
@@ -130,7 +131,7 @@ class Client:
         return value
 
 
-def exercise(client, project, output, board):
+def exercise(client, project, output, board, serial=None):
     client.initialize()
     info = client.call("project_inspect")
     check(Path(info["path"]).resolve() == project.resolve(), "Wrong open document or another editor instance")
@@ -143,6 +144,26 @@ def exercise(client, project, output, board):
         check(client.calls == BOARD_TOOLS, "Incomplete board checks")
         return
 
+    if (output / "signal.board.json").is_file():
+        snapshot = client.call("performance_report")
+        expected = json.loads((output / "signal.board.json").read_text(encoding="utf-8"))
+        check(snapshot["available"] and snapshot["report"] == expected, "Panel/MCP report mismatch")
+        (output / "performance.json").write_text(json.dumps(snapshot,indent=2),encoding="utf-8")
+    check("components" in client.call("component_catalog"),"Missing catalog")
+    sample = (Path(__file__).resolve().parents[1]/"samples/BatteryCard/project.xml").read_text(encoding="utf-8")
+    part = client.call("component_expand",screen="home",id="secondary",xml=sample)
+    check("secondary_meter" in part["xml"] and 'bind="reserve"' in part["xml"],"Incorrect parameter expansion")
+    for tool,arguments,marker in [("skill_read",{"path":"references/component-design.md"},"component_expand"),("example_read",{"example":"BatteryCard"},"BatteryCard")]:
+        result=client.rpc("tools/call",{"name":tool,"arguments":arguments})
+        check(marker in str(result["content"]) and not result.get("isError"),tool)
+    capture=client.call("performance_capture")
+    check(capture["report"]["source"]=="native","Missing active native report")
+    client.allowed=client.allowed|SERIAL_TOOL
+    client.call("performance_board",port="invalid",reject=True)
+    if serial:
+        live=client.call("performance_board",port=serial)
+        check(live["report"]["source"]=="board","No board report")
+        (output/"serial.json").write_text(json.dumps(live,indent=2),encoding="utf8")
     def root():
         return ET.fromstring(client.call("project_open")["xml"])
 
@@ -191,11 +212,12 @@ def exercise(client, project, output, board):
     check(int(result["values"]["level"]) == 76, "Two-way slider write failed")
     check(int(client.call("simulation_reset")["values"]["level"]) == 60, "Simulation reset failed")
     client.call("preview_render", screen="home", png=output / "preview.png")
+    check(not client.call("performance_report")["available"], "Stale report after version change")
     client.call("memory_analyze")
     generated = client.call("code_generate")
     check(any(project.parent.rglob("ui.c")), f"No generated ui.c in sample copy: {str(generated)[:250]}")
     client.call("build_verify")
-    check(client.calls == PROJECT_TOOLS, f"Untested tools: {PROJECT_TOOLS-client.calls}")
+    check(client.calls == PROJECT_TOOLS | (SERIAL_TOOL if serial else set()), f"Untested tools: {PROJECT_TOOLS-client.calls}")
 
 
 def main():
@@ -205,6 +227,8 @@ def main():
     parser.add_argument("exe", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--board", type=Path, metavar="PROJECT_XML")
+    parser.add_argument("--performance-log", type=Path)
+    parser.add_argument("--serial")
     args = parser.parse_args()
     exe = args.exe.resolve(strict=True)
     bridge = (exe.parent / "app" / "SglMCP.exe" if (exe.parent / "app" / "SglStudio.dll").is_file() else exe.with_name("SglMCP.exe")).resolve(strict=True)
@@ -213,6 +237,8 @@ def main():
     if (output / "signal").exists() or (output / "Helio").exists() or (output / "signal.error").exists() or (output / "signal.done").exists():
         output = output / f"run-{time.time_ns()}"
         output.mkdir()
+    if args.performance_log and args.board:
+        parser.error("Performance test only runs against the temporary Helio copy")
     if args.board:
         project = args.board.resolve(strict=True)
     else:
@@ -231,13 +257,29 @@ def main():
         si.wShowWindow = subprocess.SW_HIDE
         flags["startupinfo"] = si
     with (output / "mcp.log").open("wb") as log:
-        host = subprocess.Popen([str(exe), str(project), "--mcp-test", str(signal)], cwd=exe.parent,
+        extra = ["--performance-test",str(args.performance_log.resolve(strict=True))] if args.performance_log else []
+        host = subprocess.Popen([str(exe), str(project), "--mcp-test", *extra, str(signal)], cwd=exe.parent,
                                 stdin=subprocess.DEVNULL, stdout=log, stderr=log, **flags)
         try:
             wait_ready(host, signal)
+            if args.performance_log:
+                import re
+                serial = args.performance_log.read_text(encoding="utf-8",errors="replace")
+                samples = [[int(n) for n in pair] for pair in re.findall(r"EBike speed_x10=-?\d+ scans=(\d+) swaps=(\d+)", serial)]
+                rolls = [[int(n) for n in pair] for pair in re.findall(r"ROLL -?\d+->-?\d+ n=(\d+) span=(\d+)", serial)]
+                report = json.loads((output / "signal.board.json").read_text(encoding="utf-8"))
+                check(report["scans"] == sum(s for s, _ in samples) and report["frames"] == sum(f for _, f in samples), "Board counters")
+                fps = sum(n-1 for n, _ in rolls)*1e6/sum(span for _, span in rolls)
+                check(abs(report["animation"]["fps"]-fps) < 0.000001, "Animation FPS")
+                native = json.loads((output / "signal.native.json").read_text(encoding="utf-8"))
+                imported = json.loads((output / "signal.imported.json").read_text(encoding="utf-8"))
+                check(imported.pop("imported") and imported==native, "Native report roundtrip")
+                snap = native["snapshot"]
+                check(snap["areas"] and snap["hotspots"] and snap["pixels"] >= 800*480, "Native trace")
+                check(native["staticBytes"] > 0 and native["heapBytes"] >= native["peak"] >= snap["heap"], "Native memory")
             client = Client(bridge, log, args.board is not None)
             try:
-                exercise(client, project, output, args.board is not None)
+                exercise(client, project, output, args.board is not None, args.serial)
             finally:
                 client.close()
         finally:
@@ -253,7 +295,7 @@ def main():
         raise RuntimeError(error.read_text(encoding="utf-8-sig", errors="replace"))
     check(host.returncode == 0, f"Editor exit code {host.returncode}")
     check((output / "signal.png").stat().st_size > 100, "Missing management screenshot")
-    print("PASS", "board status and build only" if args.board else "19 desktop MCP tools", flush=True)
+    print("PASS", "board status and build only" if args.board else f"{len(PROJECT_TOOLS)} desktop MCP tools", flush=True)
 
 
 if __name__ == "__main__":

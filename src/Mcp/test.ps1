@@ -65,7 +65,7 @@ try{
     $client.StandardInput.WriteLine('{"jsonrpc":"2.0","method":"notifications/initialized"}')
     Send-McpRequest 'tools/list'
     $defs=(Read-McpResponse).result.tools
-    if($defs.Count -ne 29){throw "Expected 29 tools, got $($defs.Count)"}
+    if($defs.Count -ne 32){throw "Expected 32 tools, got $($defs.Count)"}
     $write=@('screen_create','widget_add','widget_update','xml_apply','project_undo','project_redo','project_save','code_generate','board_build','board_flash')
     foreach($def in $defs){
         $schema=$def.inputSchema
@@ -118,7 +118,7 @@ try{
     if(!(Read-McpResponse).result){throw 'Ping after disconnection failed'}
     $client.StandardInput.Close()
     if(!$client.WaitForExit(5000) -or $client.ExitCode){throw 'Process shutdown failed'}
-    Write-Host 'PASS 29 schemas, protocol negotiation, offline use, private handshake, UTF-8, PNG, long XML and errors.'
+    Write-Host 'PASS 32 schemas, protocol negotiation, offline use, private handshake, UTF-8, PNG, long XML and errors.'
 }finally{
     if($mock){$mock.Dispose()}
     if(!$client.HasExited){$client.Kill($true)}

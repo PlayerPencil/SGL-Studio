@@ -22,12 +22,43 @@ const bounds=o=>{
     return [x,y,num(o,'width'),num(o,'height')];
 };
 let W=0,H=0,z=1,pan=[0,0],drag=null,observer=null,lastPage='',lastDoc=null;
-const images=new Map();
+const images=new Map(),fonts=new Map(),lastFrames=new Map();
+let fontSeq=0,assetFrame=0,refreshRail=false;
+function repaintAssets(rail){
+    refreshRail||=rail;
+    if(assetFrame)return;
+    assetFrame=requestAnimationFrame(()=>{
+        assetFrame=0;
+        if(S.model&&!drag){
+            paint($id('frame'),page());
+            if(refreshRail&&S.nav==='pages')renderLeft();
+        }
+        refreshRail=false;
+    });
+}
+window.installFonts=files=>{
+    for(const [src,entry] of fonts)if(files[src]!==entry.data){
+        document.fonts.delete(entry.face);fonts.delete(src);
+    }
+    for(const [src,data] of Object.entries(files)){
+        if(fonts.has(src))continue;
+        const family='studioFont'+(++fontSeq);
+        const face=new FontFace(family,Uint8Array.from(atob(data),ch=>ch.charCodeAt(0)));
+        fonts.set(src,{face,data,family});
+        document.fonts.add(face);
+        face.load().then(()=>repaintAssets(true)).catch(()=>log('error','预览字体加载失败 '+src));
+    }
+};
+window.canvasFont=(def,size,name='')=>{
+    const src=attr(def,'src'),entry=fonts.get(src);
+    const family=entry?.family||(src.startsWith('system:')?src.slice(7):name.startsWith('consolas')?'Consolas':'Microsoft YaHei');
+    return (attr(def,'weight')==='bold'?'bold ':'')+size+'px '+JSON.stringify(family)+', "Microsoft YaHei UI", sans-serif';
+};
 function imageFor(key){
     const src=S.images?.[key];if(!src)return null;
-    if(images.get(key)?.src!==src){
+    if(images.get(key)?.projectSource!==src){
         const im=new Image();images.set(key,im);
-        im.onload=()=>{if(!drag){renderStage();if(S.nav==='pages')renderLeft()}};
+        im.projectSource=src;im.onload=()=>repaintAssets(S.mode!=='sim');
         im.src=src;
     }
     const image=images.get(key);
@@ -101,8 +132,7 @@ function drawWidget(c,o){
         if(modern&&(isFocused||!num(o,'borderWidth')))rim(face,radius,isFocused?2:1,isFocused?'#FFFFFFD7':'#FFFFFF38');
         const font=attr(o,'font','consolas24'),def=[...S.model.querySelectorAll('Fonts > Font')].find(f=>id(f)===font);
         const fs=num(def,'size',Number(font.match(/\d+$/)?.[0])||24);
-        const family=attr(def,'src').startsWith('system:')?attr(def,'src').slice(7):font.startsWith('consolas')?'Consolas':'Microsoft YaHei';
-        c.font=(attr(def,'weight')==='bold'?'bold ':'')+fs+'px '+JSON.stringify(family)+', "Microsoft YaHei UI", sans-serif';
+        c.font=canvasFont(def,fs,font);
         c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';
         const raw=S.values?.[attr(o,'bind')],places=Math.min(8,Math.max(0,num(o,'decimals')));
         const text=o.hasAttribute('bind')?typeof raw==='string'?raw:attr(o,'format','%d').replace(/%[%du]/g,m=>m==='%%'?'%':(v/10**places).toFixed(places)):attr(o,'text');
@@ -160,7 +190,13 @@ function drawWidget(c,o){
         if(enabled(o,'dashed'))c.setLineDash([num(o,'dash',4),num(o,'gap',4)]);
         c.strokeStyle=color;c.lineWidth=num(o,'thickness',1);c.beginPath();c.moveTo(.5,.5);c.lineTo(num(o,'x2',num(o,'x')+w-1)-num(o,'x')+.5,num(o,'y2',num(o,'y')+h-1)-num(o,'y')+.5);c.stroke();break;
     case 'Image':{
-        const image=imageFor(attr(o,'src'));
+        const src=attr(o,'src');
+        let image=imageFor(src);
+        // Keep the last decoded sprite visible while its successor loads.
+        if(S.mode==='sim'&&o.hasAttribute('images')&&c.canvas===$id('frame')){
+            if(image)lastFrames.set(id(o),image);
+            else if(images.get(src)?.complete===false)image=lastFrames.get(id(o));
+        }
         if(image)c.drawImage(image,0,0,w,h);
         else {box(c,0,0,w,h,bg);c.fillStyle='#fff';c.textAlign='center';c.fillText(attr(o,'src'),w/2,h/2)}
         break;
@@ -175,8 +211,9 @@ function drawWidget(c,o){
     }
     c.restore();
 }
-function paint(canvas,p,thumbnail=false){
-    const display=S.model.querySelector('Display'),w=num(display,'width'),h=num(display,'height');
+window.paintTemplate=paint;
+function paint(canvas,p,thumbnail=false,width,height){
+    const display=S.model.querySelector('Display'),w=width||num(display,'width'),h=height||num(display,'height');
     const scale=thumbnail?Math.min(1,440/w,290/h):Math.min(2,Math.max(1,z*devicePixelRatio),4096/Math.max(w,h));
     const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
     if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;
@@ -200,13 +237,16 @@ function geometry(el,[x,y,w,h]){
     Object.assign(el.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
 }
 function targets(){
+    const known=S.mode==='design'&&source()&&!source().hasAttribute('src')?new Set([...source().querySelectorAll('[id]')].map(id)):null;
     const host=$id('targets');host.replaceChildren();host.classList.toggle('snap',S.snap&&S.mode==='design');
     if(S.mode!=='design'&&S.mode!=='sim')return;
     for(const o of widgets(page())){
         const interactive=visible(o)&&enabled(o,'enabled',true)&&enabled(o,'clickable',true)&&(o.querySelector(':scope > Event')||Widgets[o.tagName].twoWay||o.tagName==='Button'||o.tagName==='Keyboard'||enabled(o,'movable')||[...o.attributes].some(a=>/^(focused|pressed|editing)[A-Z]/.test(a.name)));
         if(S.mode==='sim'&&!interactive)continue;
         const el=document.createElement('div');
-        el.dataset.label=id(o);el.className=S.mode==='sim'?'sgl-sim-hit':'target';geometry(el,bounds(o));
+        let owner=o;
+        if(known)while(owner.parentElement.tagName!=='Screen'&&!known.has(id(owner)))owner=owner.parentElement;
+        el.dataset.label=id(owner);el.className=S.mode==='sim'?'sgl-sim-hit':'target';geometry(el,bounds(o));
         if(S.mode==='sim'&&focused===id(o)&&o.hasAttribute('focusOrder'))el.classList.add(editing?'key-edit':'key-focus');
         if(S.mode==='design'&&S.sel===id(o)){
             el.classList.add('focus');
@@ -219,12 +259,19 @@ function targets(){
         host.append(el);
     }
 }
+window.paintSimTick=changed=>{
+    if(!S.model||S.mode!=='sim')return;
+    if(focused&&!enabled(find(page(),focused),'enabled',true)){focused=null;editing=false;}
+    paint($id('frame'),page());
+    if(changed)targets();
+};
 function renderStage(){
     if(!S.model||!page())return;
     const d=S.model.querySelector('Display'),stage=$id('stage');
     if(!observer)install(stage);
     W=num(d,'width');H=num(d,'height');
     if(lastPage!==S.page||S.mode!=='sim'||focused&&!enabled(find(page(),focused),'enabled',true)){focused=null;editing=false;}
+    if(lastPage!==S.page||lastDoc!==S.doc||S.mode!=='sim')lastFrames.clear();
     if(lastPage!==S.page||lastDoc!==S.doc){lastDoc=S.doc;lastPage=S.page;images.forEach((_,key)=>{if(!S.images?.[key])images.delete(key)})}
     stage.classList.toggle('hand',S.tool==='hand');stage.classList.toggle('sim',S.mode==='sim');
     $id('pgTitle').innerHTML=ic(S.mode==='sim'?'play':'screen')+E(attr(page(),'title',id(page())))+'  ·  '+E(id(page()));
@@ -235,6 +282,15 @@ function surfaceZoom(factor){S.fit=false;S.zoom=clamp(z*factor,.06,8);renderStag
 
 const btn=(action,label,icon,css='wide')=>'<button class="'+css+'" data-a="'+action+'">'+ic(icon)+label+'</button>';
 const paletteKey='sgl-studio/original-presets/v1';
+// Legacy tags stay searchable, editable and available in the full palette.
+const advanced=window.specialWidgetKinds=new Set('Ball CoverFlow Launcher WinSlate Avi GifDec UnzipImage SlimLabel ImageExt RectExt Explorer StatusBar LabelExt Charge TextLine TextList FileDialog AnalogClock ArcLabel Span Spectrum Sprite Bar Window PieChart'.split(' '));
+function widgetBadge(k){
+    if(VariantKinds.includes(k))return '现代绘制';
+    if(advanced.has(k))return '官方兼容';
+    if(k==='Rect')return '硬件加速可选';
+    return '';
+}
+let showAll=false;
 let widgetFilter='',originalPresets=new Set();
 try{
     const stored=JSON.parse(localStorage.getItem(paletteKey)||'[]');
@@ -281,31 +337,45 @@ function renderLeft(){
         content=pages().map((p,i)=>'<div data-sglpage="'+i+'" tabindex="0" class="pageitem '+(id(p)===S.page?'sel':'')+'"><canvas></canvas><div class="row">'+ic(i?'pages':'layout')+'<b>'+E(attr(p,'title',id(p)))+'</b><small>'+E(id(p))+'</small></div></div>').join('');
         content+=btn('addPage','添加页面','plus','addpage');bottom=btn('widgets','打开控件库','grid');
     }else if(S.nav==='widgets'){
-        extra='<span>'+Object.keys(kinds).length+'</span><button id="chooseWidgets" title="自定义控件库">'+ic('eye')+'自定义</button>';
+        extra='<span><i id="visibleKinds"></i></span><button id="chooseWidgets" title="自定义控件库">'+ic('eye')+'自定义</button>';
         for(const [k,m] of Object.entries(Widgets)){
             if(!groups.has(m.group))groups.set(m.group,[]);
             groups.get(m.group).push(k);
         }
         for(const [group,keys] of groups){
-            content+='<h4>'+group+'</h4><div class="widgetgrid">'+keys.map(k=>'<button draggable="true" data-sglkind="'+k+'" title="'+k+(SglPresets[k]?originalPresets.has(k)?' · 原始样式':' · 优化样式':'')+'">'+ic(kinds[k][1])+kinds[k][0]+'</button>').join('')+'</div>';
+            content+='<h4>'+group+'</h4><div class="widgetgrid">'+keys.map(k=>'<button draggable="true" data-sglkind="'+k+'" title="'+k+(SglPresets[k]?originalPresets.has(k)?' · 原始样式':' · 优化样式':'')+'">'+ic(kinds[k][1])+kinds[k][0]+(widgetBadge(k)?'<small title="'+(k==='Rect'?'RGB565 需移植方实现加速接口':widgetBadge(k))+'">'+widgetBadge(k)+'</small>':'')+'</button>').join('')+'</div>';
         }
-        content+='<p class="muted" id="widgetsHint"></p>';bottom=btn('pages','项目页面','pages');
+        content+='<p class="muted" id="widgetsHint"></p>';bottom='<button id="addReadout">'+ic('plus')+'添加数字显示</button>';
     }else{
-        const list=widgets(page()).reverse();extra='<span>'+list.length+'</span>';
+        const xml=source();
+        const ids=xml&&!xml.hasAttribute('src')?new Set([...xml.querySelectorAll('[id]')].map(id)):null;
+        const list=widgets(page()).filter(node=>!ids||ids.has(id(node))).reverse();extra='<span>'+list.length+'</span>';
         content=list.map(o=>'<button data-sgllayer="'+E(id(o))+'" class="layer '+(id(o)===S.sel?'active':'')+'">'+ic(kinds[o.tagName][1])+'<b>'+E(id(o))+'</b><small>'+E(kinds[o.tagName][0])+'</small></button>').join('');
         bottom=btn('widgets','添加控件','plus');
     }
     left.innerHTML='<div class="heading"><b>'+title+'</b>'+extra+'</div><div class="scroll '+(S.nav==='pages'?'pages':'')+'">'+content+'</div><div class="bottom">'+bottom+'</div>';
     if(S.nav==='widgets'){
+        $id('addReadout').onclick=()=>window.addReadout();
         $id('chooseWidgets').onclick=()=>chooseWidgets(groups);
-        const search=document.createElement('div');search.className='ins-search';search.innerHTML='<input type="search" placeholder="搜索控件名称或 XML 标签">';
+        const search=document.createElement('div');search.className='ins-search';search.innerHTML='<input type="search" placeholder="搜索名称、XML 标签或能力">';
         left.querySelector('.heading').after(search);const box=search.firstChild;box.value=widgetFilter;
+        search.insertAdjacentHTML('afterend','<div class="kit-tabs"><button>常用</button><button>全部</button><button>我的组件</button></div>');
+        const [common,full,mine]=search.nextElementSibling.children;
+        common.onclick=full.onclick=e=>{showAll=e.currentTarget===full;box.value='';box.oninput();};
+        mine.onclick=()=>{
+            for(const b of [full,common,mine])b.classList.toggle('active',b===mine);
+            common.onclick=full.onclick=e=>{showAll=e.currentTarget===full;widgetFilter='';renderLeft()};
+            ComponentKit.shelf(window.placeComponent);
+        };
         box.oninput=()=>{
             widgetFilter=box.value;
+            common.classList.toggle('active',!showAll&&!widgetFilter.trim());
+            full.classList.toggle('active',showAll||!!widgetFilter.trim());
             for(const grid of left.querySelectorAll('.widgetgrid')){
-                for(const b of grid.children)b.hidden=!(b.title+b.textContent).toLowerCase().includes(widgetFilter.trim().toLowerCase());
+                for(const b of grid.children)b.hidden=(!widgetFilter.trim()&&!showAll&&advanced.has(b.dataset.sglkind))||!(b.title+b.textContent).toLowerCase().includes(widgetFilter.trim().toLowerCase());
                 grid.hidden=grid.previousElementSibling.hidden=![...grid.children].some(b=>!b.hidden);
             }
+            $id('visibleKinds').textContent=left.querySelectorAll('[data-sglkind]:not([hidden])').length;
             $id('widgetsHint').textContent=left.querySelector('[data-sglkind]:not([hidden])')?'单击添加，或拖入画布定位。':'未找到匹配的控件。';
         };box.oninput();
     }
@@ -442,7 +512,12 @@ function fire(o,type){
     if(o?.querySelector(':scope > Event[type="'+type+'"]'))sim('event',id(o),0,S.page,type);
 }
 function activate(d){
-    const {o,old:[left,top,w,h],point:[x,y]}=d,k=o.tagName,count=attr(o,'items','Alpha|Beta|Gamma').split('|').length;
+    const {o,old:[left,top,w,h],point:[x,y]}=d,k=o.tagName,count=k==='ViewList'?0:attr(o,'items','Alpha|Beta|Gamma').split('|').length;
+    if(k==='ViewList'){
+        const view=listViewport(o,value(o),h),index=Math.floor((y-top-3+view.scroll)/view.pitch);
+        if(index<0||index>=view.count)return;
+        sim('input',id(o),index);
+    }
     if(k==='Stepper')sim('input',id(o),clamp(value(o)+(x-left<w/2?-1:1)*num(o,'step',1),num(o,'min'),num(o,'max',100)));
     if(k==='TabView')sim('input',id(o),clamp(Math.floor((x-left)/w*count),0,count-1));
     if(k==='Dropdown')sim('input',id(o),(value(o)+1)%count);
@@ -464,6 +539,12 @@ function activate(d){
     }
     if(['Switch','Checkbox','Button'].includes(k)||o.querySelector(':scope > Event[type="clicked"]'))sim('click',id(o));
 }
+function marquee(d,e){
+    const [x,y]=coords(e),[a,b]=d.start;
+    d.area=[Math.min(a,x),Math.min(b,y),Math.abs(a-x),Math.abs(b-y)];
+    geometry(d.box,d.area);
+}
+let partTap=null;
 function down(e){
     if(drag||!e.isPrimary||![0,1].includes(e.button))return;
     const stage=$id('stage'),client=[e.clientX,e.clientY],hit=e.target.closest('[data-label]');
@@ -480,6 +561,19 @@ function down(e){
         else drag.long=setTimeout(()=>{if(drag?.o===o){drag.held=true;fire(o,'longPressed');}},500);
     }else if(S.mode==='design'){
         const key=hit?.dataset.label||null,edge=e.target.dataset.edge||'';
+        if((!key&&e.target.closest('#art'))||(e.shiftKey&&hit)){
+            const box=document.createElement('div');box.className='kit-marquee';$id('targets').append(box);
+            drag={box,start:coords(e),client,pointer:e.pointerId};stage.setPointerCapture(e.pointerId);
+            e.preventDefault();return;
+        }
+        if(key&&!edge){
+            const sourceNode=find(source(),key);
+            const part=sourceNode&&[...S.doc.querySelectorAll('Components > Component[name]')].find(c=>attr(c,'name')===sourceNode.tagName);
+            if(part&&partTap?.key===key&&performance.now()-partTap.time<460&&Math.abs(e.clientX-partTap.x)+Math.abs(e.clientY-partTap.y)<7){
+                e.preventDefault();partTap=null;ComponentKit.edit(part);return;
+            }
+            partTap=part?{key,time:performance.now(),x:e.clientX,y:e.clientY}:null;
+        }
         if(S.sel!==key)selectWidget(key);
         if(!key||!selected())return;
         const o=find(page(),key),members=new Map([o,...widgets(o)].map(n=>[id(n),n]));
@@ -496,10 +590,16 @@ function down(e){
 function move(e){
     if($id('xy')&&e.target.closest('#art')){const [x,y]=coords(e);$id('xy').textContent='X '+Math.round(x)+'   Y '+Math.round(y)}
     if(!drag||e.pointerId!==drag.pointer)return;
+    if(drag.box){marquee(drag,e);return;}
     if(drag.slider){slide(e);return}
     const dx=e.clientX-drag.client[0],dy=e.clientY-drag.client[1];
     if(drag.sim){
-        if(enabled(drag.o,'movable')){
+        if(drag.o.tagName==='ViewList'){
+            const view=listViewport(drag.o,value(drag.o),drag.old[3]);
+            drag.listStart??=view.scroll;
+            S.listScroll[view.key].scroll=clamp(drag.listStart-dy/z,0,view.max);
+            renderStage();
+        }else if(enabled(drag.o,'movable')){
             S.moves??={};S.moves[S.page+'/'+id(drag.o)]=[drag.base[0]+Math.round(dx/z),drag.base[1]+Math.round(dy/z)];renderStage();
         }
         if(Math.hypot(dx,dy)>8&&!drag.gesture){
@@ -515,6 +615,20 @@ async function finish(cancel=false){
     const d=drag;drag=null;
     const stage=$id('stage');
     if(stage.hasPointerCapture(d.pointer))stage.releasePointerCapture(d.pointer);
+    if(d.box){
+        d.box.remove();
+        if(cancel)return;
+        if(!d.area||d.area[2]<3||d.area[3]<3)return selectWidget(null);
+        const [x,y,w,h]=d.area;
+        const keys=widgets(page()).filter(o=>{
+            if(o.parentElement!==page()||!visible(o))return false;
+            const [a,b,c,f]=bounds(o);
+            return a>=x&&b>=y&&a+c<=x+w&&b+f<=y+h;
+        }).map(id);
+        if(keys.length)window.makePart(keys);
+        else toast('请完整框选页面上的控件');
+        return;
+    }
     if(d.sim){
         clearTimeout(d.long);paint($id('frame'),page());
         if(!cancel&&S.mode==='sim'&&d.page===S.page){
@@ -550,10 +664,10 @@ function inputKey(key){
         focused=id(next);editing=false;fire(next,'focused');
     }else if(enter){
         if(editing)editing=false;
-        else if(['Slider','Stepper','Roller','Dropdown'].includes(current.tagName))editing=true;
+        else if(['Slider','Stepper','Roller','Dropdown','ViewList'].includes(current.tagName))editing=true;
         else{fire(current,'pressed');fire(current,'released');sim('click',focused);}
     }else if(editing){
-        const max=['Roller','Dropdown'].includes(current.tagName)?attr(current,'items','Alpha|Beta|Gamma').split('|').length-1:num(current,'max',100);
+        const max=current.tagName==='ViewList'?listViewport(current,value(current),bounds(current)[3]).count-1:['Roller','Dropdown'].includes(current.tagName)?attr(current,'items','Alpha|Beta|Gamma').split('|').length-1:num(current,'max',100);
         const next=clamp(value(current)+direction*num(current,'step',1),num(current,'min'),max);
         fire(current,'key'+key.slice(5));sim('input',focused,next);
     }
@@ -573,8 +687,8 @@ function install(stage){
         S.fit=false;S.zoom=clamp(z*(e.deltaY<0?1.12:1/1.12),.06,8);
         pan[0]-=(x-W/2)*(S.zoom-old);pan[1]-=(y-H/2)*(S.zoom-old);renderStage();
     };
-    stage.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-sgl-widget')){e.preventDefault();e.dataTransfer.dropEffect='copy'}};
-    stage.ondrop=e=>{const k=e.dataTransfer.getData('application/x-sgl-widget');if(Object.hasOwn(kinds,k)){e.preventDefault();surfaceAdd(k,...coords(e))}};
+    stage.ondragover=e=>{if(e.dataTransfer.types.some(t=>['application/x-sgl-widget','application/x-sgl-component'].includes(t))){e.preventDefault();e.dataTransfer.dropEffect='copy'}};
+    stage.ondrop=e=>{const part=e.dataTransfer.getData('application/x-sgl-component');if(part){e.preventDefault();window.placeComponent(part,...coords(e));return}const k=e.dataTransfer.getData('application/x-sgl-widget');if(Object.hasOwn(kinds,k)){e.preventDefault();surfaceAdd(k,...coords(e))}};
     document.addEventListener('keydown',e=>{
         if(e.defaultPrevented||e.target.closest('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]'))return;
         if(e.key==='Escape'&&drag){finish(true);e.preventDefault();return}

@@ -1,4 +1,4 @@
-# 桌面 MCP 全部 29 个工具
+# 桌面 MCP 工具清单
 
 ## 先读内置知识库
 
@@ -57,6 +57,9 @@
 | simulation_input | id、value | 可选 | value 为有符号 32 位整数，检查回写和派生动作 |
 | simulation_reset | 无 | 可选 | 返回启动页及初始变量，回设计态 |
 | preview_render | screen 可省 | 可选 | 原生 PNG、width、height、screen，默认当前页 |
+| performance_capture | screen 可选 | 可选 | 启动原生进程主动采集所选页面 |
+| performance_board | port | 可选 | 经授权后读取指定串口 8 秒，115200 8N1。只解析统计数字，不烧录 |
+| performance_report | 无 | 可选 | 读取当前版本性能快照。见下方性能分析流程 |
 | memory_analyze | 无 | 可选 | budget 各项为字节，含估计边界，临时生成 |
 | code_generate | 无 | 必传 | path 是工程旁 generated，files 列顶层文件，另检查子目录 |
 | build_verify | 无 | 可选 | compiled=true、target=native，验证桌面编译 |
@@ -108,3 +111,11 @@ preview_render {"screen":"lab","version":"V"}
 ## 运行约束
 
 手动仿真、原生弹窗、拖动、未提交的输入和待处理请求可能暂时阻止调用。用户接管后停止自动操作。一次只有一个窗口提供接口，客户端仅绑定该窗口。发生阻塞、超时或状态冲突时参阅 [故障处理](recovery.md)。烧录前另读 [板级验证](device.md)。
+
+## 性能分析流程
+
+1. 先调用 `project_inspect`，把返回的 `version` 原样传给 `performance_report`。只读工具不会编译、烧录、导入文件或驱动设备。未应用的 XML 和打开的原生仿真窗口会阻止读取。
+2. `available=false` 表示当前版本没有报告。请从底部「性能」点击「采集当前页」，或点击「导入」选择 4 MiB 以内的 E-Bike 串口 .log / .txt 或由「保存快照」生成的原生 .json。原生快照保留采样时间，导入标记为 imported=true。导入时应打开对应的工程版本，页面名与画布边界检查不能确认 XML 完全相同。清除记录、修改或重新载入工程后请再采集。导入日志由用户选择，不能从串口内容证明它属于当前 XML。请核实案例名称。
+3. `report.source=native` 时，`page` 是被采集页面。32 位仿真从工程初值启动，选择页面、重绘并推进 25 次 40 ms。`snapshot.timeMs` 是虚拟时间，静态界面可能仅有一帧，不能据此推断屏幕刷新能力。`cpuUs` 和 `maxUs` 是电脑累计及最大 GUI 耗时，包含追踪开销。`areas` 为最后有效帧的 [x,y,宽,高] 分块。`hotspots` 每行包含控件 id、总微秒 us、调用次数 calls。按 us 降序定位控件，点击面板热点可在画布中选中。切页后以页面和 id 组合确认对象。堆当前值为 snapshot.heap，进程堆峰值为 peak，heapBytes 和 bufferBytes 为预留，staticBytes 和 assetBytes 是估算。内存单位均为字节。
+4. `report.source=board` 时，EBike 记录每段约 3 秒，扫描 Hz、提交 FPS 分别为 scans 和 frames 除以 timeMs/1000。animation.fps 使用完整 ROLL 记录的总步间隔数除以首末帧总跨度，跳过停留时间。missing 仅统计已记录轮次不足 25 步的差值。failedWindows 统计出现建页失败的窗口。没有中断事件或峰值的日志无法断定中断次数或堆峰值。
+5. 对比前后须使用相同来源、页面、输入和时间范围。报告中缺少的字段或 null 均写“未采集”。不要把未采集写成 0，不要把桌面数据当作实板数据。

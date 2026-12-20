@@ -46,19 +46,24 @@ public sealed class NativePreview : IDisposable
         }
     }
 
-    static async Task BuildAsync(string root, string generatedDir, string folder)
+    static async Task BuildAsync(string root, string generatedDir, string folder, bool profile32)
     {
         var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(root)))[..16];
         var profile = Path.Combine(generatedDir, "hardware.json");
         int depth = 16;
+        bool enhanced=false;
         if (File.Exists(profile))
         {
             using var config = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(profile));
+            enhanced = config.RootElement.TryGetProperty("engine",out var engine) && engine.GetString()=="studio";
             depth = config.RootElement.GetProperty("colorDepth").GetInt32();
         }
         var native = Path.Combine(root, "native");
-        var kit = Path.Combine(native, "preview-kit.zip");
-        var compiler = Path.Combine(native, "tcc.exe");
+        var kit = Path.Combine(native, enhanced ? "studio-kit.zip" : "preview-kit.zip");
+        if(enhanced)key+="-studio";
+        var compiler = Path.Combine(native, profile32 ? "i386-win32-tcc.exe" : "tcc.exe");
+        if (profile32 && !File.Exists(compiler))
+            throw new FileNotFoundException("未安装 32 位堆分析器，请使用完整发行包。");
         if (File.Exists(kit) || File.Exists(compiler))
         {
             if (!File.Exists(kit) || !File.Exists(compiler) || !File.Exists(Path.Combine(native, "libtcc.dll")))
@@ -67,7 +72,7 @@ public sealed class NativePreview : IDisposable
             // Use only relative inputs so the compiler never has to decode the install or project path.
             System.IO.Compression.ZipFile.ExtractToDirectory(kit, folder);
             var args = new List<string> { "-B./tcc", "-I.", $"-I{depth}", "-Isgl/source", "-Isgl/source/include",
-                "-D__MINGW32__", "-DSGL_STUDIO_PREVIEW=1",
+                "-DSGL_STUDIO_SIMD=0", "-D__MINGW32__", "-DSGL_STUDIO_PREVIEW=1",
                 "-DCONFIG_SGL_FOCUSED_WIDTH=2", "-DCONFIG_SGL_FOCUSED_COLOR=sgl_rgb(72,228,193)",
                 "preview.c", "ui.c" };
             foreach (var name in new[] { "ui.c", "ui.h", "assets.c", "assets.h" })
@@ -77,7 +82,12 @@ public sealed class NativePreview : IDisposable
                 File.Copy(from, Path.Combine(folder, name));
                 if (name == "assets.c") args.Add(name);
             }
-            args.AddRange([$"{depth}/engine.o", "-o", "sgl_preview.exe"]);
+            if (profile32)
+            {
+                File.Copy(Path.Combine(native, (enhanced?"studio-":"")+$"profile-{depth}.o"), Path.Combine(folder, "profile.o"));
+                args.InsertRange(0, ["-DSTUDIO_HEAP_PROBE=1", "-DLWMEM_CFG_ENABLE_STATS=1"]);
+            }
+            args.AddRange([profile32 ? "profile.o" : $"{depth}/engine.o", "-o", "sgl_preview.exe"]);
             await RunBuildAsync(folder, Info(compiler, args.ToArray())).ConfigureAwait(false);
             return;
         }
@@ -117,7 +127,7 @@ public sealed class NativePreview : IDisposable
         // Keep generated paths as individual arguments, without a shell or script host.
         var generator = ninja != null ? "Ninja" : "MinGW Makefiles";
         await RunBuildAsync(cache, Info(cmake!, "-S", Path.Combine(root, "native"), "-B", cache,
-            "-G", generator, $"-DGENERATED:PATH={source}", $"-DCMAKE_C_COMPILER:FILEPATH={gcc}",
+            "-G", generator, $"-DSGL_ROOT:PATH={Path.Combine(root,enhanced?"engine":"third_party/sgl")}", $"-DGENERATED:PATH={source}", $"-DCMAKE_C_COMPILER:FILEPATH={gcc}",
             $"-DCMAKE_MAKE_PROGRAM:FILEPATH={make}", "-DCMAKE_BUILD_TYPE=Release")).ConfigureAwait(false);
         await RunBuildAsync(cache, Info(cmake!, "--build", cache, "--parallel", "6")).ConfigureAwait(false);
         File.Copy(Path.Combine(cache, "sgl_preview.exe"), Path.Combine(folder, "sgl_preview.exe"));
@@ -139,7 +149,7 @@ public sealed class NativePreview : IDisposable
         if (build.ExitCode != 0) throw new IOException((await errors) + (await log));
     }
 
-    public static async Task<NativePreview> StartAsync(string generatedDir)
+    public static async Task<NativePreview> StartAsync(string generatedDir, bool profile32 = false, bool syncOnStart = false)
     {
         var folder = Path.Combine(Path.GetTempPath(), "sglpreview", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
@@ -148,18 +158,19 @@ public sealed class NativePreview : IDisposable
             var source = Path.GetFullPath(generatedDir);
             return await Task.Run(async () =>
             {
-                await BuildAsync(Root(), source, folder).ConfigureAwait(false);
-                return new NativePreview(folder);
+                await BuildAsync(Root(), source, folder, profile32).ConfigureAwait(false);
+                return new NativePreview(folder, syncOnStart);
             }).ConfigureAwait(false);
         }
         catch { Cleanup(folder); throw; }
     }
 
-    NativePreview(string folder)
+    NativePreview(string folder, bool syncOnStart)
     {
         this.folder = folder;
         var info = Info(Path.Combine(folder, "sgl_preview.exe"));
         info.WorkingDirectory = folder;
+        if (syncOnStart) info.Environment["SGL_STUDIO_SYNC"] = "1";
         process = Process.Start(info)!;
         try { if (Read() != "READY") throw new IOException("预览启动失败"); }
         catch { Dispose(); throw; }

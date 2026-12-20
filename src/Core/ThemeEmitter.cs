@@ -40,7 +40,6 @@ public static partial class Generator
         void ThemeEvent(XElement w){
             if(!themed.Contains(w))return;
             string n=names[w];
-            if(w.Attribute("enabled")!=null)Init($"if ((input_flags_{n} & 16u) != 0u) return;");
             if(HasStyle(w,"Pressed")){
                 Init($"if (type == SGL_EVENT_PRESSED) held_{n} = true;");
                 Init($"if (type == SGL_EVENT_RELEASED || type == SGL_EVENT_UNFOCUSED || type == SGL_EVENT_KEY_CANCEL || type == SGL_EVENT_CLICKED || type == SGL_EVENT_LONG_CLICKED) held_{n} = false;");
@@ -56,6 +55,11 @@ public static partial class Generator
             Begin(Doc("同步交互状态","仅处理声明了状态样式或可用性条件的控件，按状态优先级覆盖各颜色通道。"),
                 "static void ui_refresh_theme(void)",false);
             Init("if (!ui_ready) return;");
+            if(BatchTheme){
+                C("#if UI_BATCH_BINDINGS");
+                Init($"if (ui_batch_depth) {{ ui_pending[{vars.Length/8}] |= UI_BIT({vars.Length+1}); return; }}");
+                C("#endif");
+            }
             foreach(var w in themed){
                 if(Lazy)Init($"if ({names[w]}) {{");
                 string n=names[w],kind=Kind(w),api=kind.ToLowerInvariant();

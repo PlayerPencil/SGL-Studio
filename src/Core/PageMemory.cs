@@ -78,17 +78,35 @@ public static partial class Generator
                     Init($"{n}=NULL;");
                 }
                 Init($"if ({names[p]}) sgl_obj_delete({names[p]});");
+                if(limit>0)Init($"ui_age[{i}]=0;");
                 Init($"{names[p]}=NULL; break;");
             }
             Init("}");End();
+            if(pages.Any(p=>Number(p,"peakBytes")>0)){
+                Begin(Doc("核对建页可用内存","门槛包含用户预留量，不替代真实分配检查。仅释放已过回收安全点的缓存页，切换栈内不回收。","可尝试建页时为真","[in] bytes 建页门槛，字节"),"static bool ui_admit(size_t bytes)",false);
+                if(limit>0){
+                    Init("while (sgl_mm_get_monitor().free_size < bytes) {");
+                    Init("    if (ui_collect_pending) return false;");
+                    Init("    unsigned age=0, victim=0;");
+                    Init($"    for(unsigned i=0;i<{pages.Count};++i) if(i!=ui_current && ui_age[i]>age) {{ age=ui_age[i]; victim=i; }}");
+                    Init("    if (!age) return false;");
+                    Init("    ui_drop(victim);");
+                    Init("}");
+                    Init("return true;");
+                }else Init("return sgl_mm_get_monitor().free_size >= bytes;");
+                End();
+            }
             Begin(Doc("确保页面已创建","重建时从模型恢复变量，保持图表采样历史。","可加载时为真","[in] index 页面编号"),$"static bool ui_ensure({type} index)",false);
             Init("ui_page_failed=false;");
             Init("switch(index) {");
-            for(int i=0;i<pages.Count;i++)
-                Init($"case {i}: if ({names[pages[i]]}) return true; ui_page_failed=!ui_build_{Id(pages[i])}(); break;");
+            for(int i=0;i<pages.Count;i++){
+                long peak=Number(pages[i],"peakBytes");
+                string gate=peak>0?$"!ui_admit({peak}u) || ":"";
+                Init($"case {i}: if ({names[pages[i]]}) return true; ui_page_failed={gate}!ui_build_{Id(pages[i])}(); break;");
+            }
             Init("default: return false; }");
             Init("if (ui_page_failed) { ui_drop(index); return false; }");
-            if(dynamicWidgets.Length>0)Init("if (ui_ready) ui_refresh_dynamic();");
+            if(dynamicWidgets.Length>0)Init("if (ui_ready) ui_refresh_dynamic(0);");
             Init("return true;");End();
             if(limit>0){
                 Begin(Doc("更新最近使用顺序","仅记录离开的非常驻页，命中后移除旧排名。","无","[in] next 目标页"),$"static void ui_touch({type} next)",false);

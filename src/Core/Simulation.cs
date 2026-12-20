@@ -27,6 +27,8 @@ public sealed class Simulation
         if(next==current)return;
         var page=Screens.Elements("Screen").FirstOrDefault(s=>A(s,"id")==next)??throw new ArgumentException("页面不存在 "+next);
         if(current!=""&&Screens.Elements("Screen").First(s=>A(s,"id")==current).Element("OnLeave") is XElement leave)Actions(leave,current);
+        foreach(var (id,t) in tasks)
+            if(A(t,"scope")=="once"&&A(t,"screen")==current)timers.Remove(id);
         cache.Remove(next);
         if(current!=""&&!Pinned(current)){
             cache.Add(current);
@@ -52,6 +54,13 @@ public sealed class Simulation
     }
     public Dictionary<string,long> Values {get;} = new();
     public Dictionary<string,object> AllValues=>variables.Keys.ToDictionary(k=>k,k=>strings.TryGetValue(k,out var s)?(object)s:arrays.TryGetValue(k,out var a)?a:Values[k]);
+    public uint MissedPeriods {get;private set;}
+    bool Eligible(XElement t,string page)=>A(t,"scope") switch{
+        "page" or "once"=>page==Screen,
+        "shared"=>A(t,"screens").Split(',').Contains(Screen),
+        "global"=>true,
+        _=>page==Screen||A(Screens,"schedule")!="active"&&(Pinned(page)||cache.Contains(page))
+    };
     public bool Running=>timers.Count>0;
     public IReadOnlyList<long> History(string name)=>history.TryGetValue(name,out var list)?list:Array.Empty<long>();
     public event Action<string>? Called;
@@ -142,12 +151,27 @@ public sealed class Simulation
     public string Snapshot()
     {
         var clone=new XDocument(document);
-        foreach(var (w,outNode) in document.Descendants().Zip(clone.Descendants())){
+        ResolveSnapshot(document.Descendants(),clone.Descendants());
+        return clone.ToString();
+    }
+
+    public string ScreenSnapshot()
+    {
+        var page=Screens.Elements("Screen").First(p=>A(p,"id")==Screen);
+        var clone=new XElement(page);
+        ResolveSnapshot(page.DescendantsAndSelf(),clone.DescendantsAndSelf());
+        return clone.ToString(SaveOptions.DisableFormatting);
+    }
+
+    void ResolveSnapshot(IEnumerable<XElement> input,IEnumerable<XElement> output)
+    {
+        foreach(var (w,outNode) in input.Zip(output)){
             foreach(var a in w.Attributes()){
                 if(!formulas.TryGetValue(a,out var formula))continue;
                 string k=a.Name.LocalName;
                 if(k=="expr"){outNode.SetAttributeValue("text",Text(w));continue;}
                 var value=formula.Evaluate(Values,arrays);
+                if(k=="alpha")value=Math.Clamp(value,0,255);
                 outNode.SetAttributeValue(k,k is "color" or "bg"?"#"+value.ToString("X6"):k=="visible"?(value!=0?"true":"false"):value.ToString());
             }
             if(w.Name=="Image"&&w.Attribute("images")!=null){
@@ -158,7 +182,6 @@ public sealed class Simulation
             if(overrides.Count>0)foreach(var key in new[]{"x","y","width","height","alpha","visible"})
                 if(overrides.TryGetValue((w,key),out var v))outNode.SetAttributeValue(key,key=="visible"?(v!=0?"true":"false"):v.ToString());
         }
-        return clone.ToString();
     }
     public void Input(string id,long value)
     {
@@ -166,7 +189,7 @@ public sealed class Simulation
         if(!ThemeResolver.Enabled(w,variables.Values,Values,arrays))return;
         if(w.Name.LocalName is "Switch" or "Checkbox")value=value==0?0:1;
         else if(w.Name.LocalName is "Slider" or "Stepper")value=Math.Clamp(value,N(w,"min"),N(w,"max",100));
-        else if(w.Name.LocalName is "Dropdown" or "Roller" or "TabView")value=Math.Clamp(value,0,ExtraWidgets.Items(w).Length-1);
+        else if(w.Name.LocalName is "Dropdown" or "Roller" or "TabView" or "ViewList")value=Math.Clamp(value,0,ExtraWidgets.ListLength(w)-1);
         else if(!ExtraWidgets.Writable.Contains(w.Name.LocalName))throw new ArgumentException("控件不支持回写");
         if(w.Attribute("bind")==null)w.SetAttributeValue("value",value);
         else if(A(w,"mode")=="TwoWay"){
@@ -231,7 +254,7 @@ public sealed class Simulation
         foreach(var (id,t) in tasks){
             if(!timers.TryGetValue(id,out var time))continue;
             bool anim=t.Name=="Animation";string page=A(t,"screen");
-            if(page!=Screen&&(A(Screens,"schedule")=="active"||!Pinned(page)&&!cache.Contains(page)))continue;
+            if(!Eligible(t,page))continue;
             long delay=N(t,"delay"),duration=N(t,anim?"duration":"interval"),elapsed=time+ms,period=duration+delay;
             if(anim&&elapsed>=delay){
                 long p=Math.Min(10000,(elapsed-delay)*10000/duration);
@@ -239,8 +262,11 @@ public sealed class Simulation
                 overrides[(Find(A(t,"target"),page),A(t,"property"))]=N(t,"from")+(N(t,"to")-N(t,"from"))*p/10000;
             }
             if(elapsed<period){timers[id]=elapsed;continue;}
-            if(Flag(t,"repeat",!anim))timers[id]=elapsed%period;else timers.Remove(id);
-            Actions(t,page);
+            bool repeat=Flag(t,"repeat",!anim);
+            long due=repeat?elapsed/period:1, runs=Math.Min(due,N(t,"catchUp",1));
+            MissedPeriods=(uint)Math.Min(uint.MaxValue,MissedPeriods+due-runs);
+            if(repeat)timers[id]=elapsed%period;else timers.Remove(id);
+            do {Actions(t,page);} while(--runs>0&&timers.ContainsKey(id)&&Eligible(t,page));
         }
     }
 }

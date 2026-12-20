@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'"><link rel="stylesheet" href="native.css"><title>SGL Studio</title><link rel="icon" href="mark.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cm/lib/codemirror.css"><link rel="stylesheet" href="cm/addon/dialog/dialog.css"><link rel="stylesheet" href="cm/addon/hint/show-hint.css"><link rel="stylesheet" href="shell.css"><link rel="stylesheet" href="surface.css"><link rel="stylesheet" href="inspector.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://frames.invalid; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'"><link rel="stylesheet" href="native.css"><title>SGL Studio</title><link rel="icon" href="mark.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cm/lib/codemirror.css"><link rel="stylesheet" href="cm/addon/dialog/dialog.css"><link rel="stylesheet" href="cm/addon/hint/show-hint.css"><link rel="stylesheet" href="shell.css"><link rel="stylesheet" href="surface.css"><link rel="stylesheet" href="inspector.css"><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="performance.css">
+<link rel="stylesheet" href="welcome.css"></head>
 <body>
 <header>
 <div class="brand"><img src="mark.png">SGL Studio</div><button data-a="file" id="file"><span id="projectName">载入工程</span><i i="down"></i></button>
@@ -17,7 +18,7 @@
 <button data-a="out" title="缩小"><i i="minus"></i></button><button data-a="scale" id="scale">100%</button><button data-a="in" title="放大"><i i="plus"></i></button><button data-a="fit" title="适应画布 0"><i i="fit"></i></button></section>
 <div id="stage"><div id="art"><div class="caption"><b id="pgTitle"></b><span id="sizeLabel"></span></div><img draggable="false" id="frame"><div id="targets"></div><div id="bounds" hidden></div></div></div>
 <div id="editor" hidden><div id="edTabs"></div><div class="codebody"><textarea id="code" aria-label="XML 和 C 源码编辑区"></textarea></div></div>
-<section id="console"><div id="logtabs"><button data-a="output"><i i="terminal"></i>输出</button><button data-a="issues"><i i="warning"></i>问题 <span id="errCount">0</span></button><button data-a="trace"><i i="pulse"></i>事件追踪</button><div class="sp"></div><button data-a="clear" title="清空记录"><i i="clear"></i></button><button data-a="fold" title="收起 / 展开"><i i="down"></i></button></div><div id="logs"></div></section>
+<section id="console"><div id="logtabs"><button data-a="output"><i i="terminal"></i>输出</button><button data-a="issues"><i i="warning"></i>问题 <span id="errCount">0</span></button><button data-a="trace"><i i="pulse"></i>事件追踪</button><button data-a="performance"><i i="chart"></i>性能</button><div class="sp"></div><button data-a="clear" title="清空记录"><i i="clear"></i></button><button data-a="fold" title="收起 / 展开"><i i="down"></i></button></div><div id="logs"></div><div id="perf"></div></section>
 </main>
 <aside id="right"></aside></div>
 <footer><span class="ok"><em></em><span id="ready">就绪</span></span><span id="saveState">本地工作区</span><button id="mcpState" data-a="mcp" data-state="starting" title="管理 MCP 自动化接口"><i i="plug"></i><span>MCP 初始化中</span></button><span class="sp"></span><span id="xy"></span><button id="budgetBadge" data-a="budget" title="工程信息"></button><span id="platform">SGL · RGB565</span></footer>
@@ -39,7 +40,11 @@
 <script src="shell.js"></script>
 <script src="mcp.js"></script>
 <script src="surface.js"></script>
+<script src="components.js"></script>
 <script src="inspector.js"></script>
 <script src="native.js"></script>
+<script src="performance.js"></script>
+<div id="welcome" hidden></div>
+<script src="welcome.js"></script>
 </body></html>
 

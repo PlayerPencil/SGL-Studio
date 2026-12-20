@@ -1,0 +1,166 @@
+320.515 ROLL 0->59 n=25 span=960691 gap=58224 draw=14037 wait=14951 mirror=15 maxwork=16225
+322.5 ROLL 59->66 n=25 span=960691 gap=58224 draw=11095 wait=13468 mirror=15 maxwork=15193
+322.796 EBike speed_x10=660 scans=103 swaps=43 pixels=2091312 heap=9176 fail=0 psram=6827715
+324.5 ROLL 66->80 n=25 span=960692 gap=58224 draw=12780 wait=14682 mirror=15 maxwork=15606
+325.796 EBike speed_x10=747 scans=103 swaps=32 pixels=1557520 heap=9176 fail=0 psram=6827715
+326.515 ROLL 80->52 n=25 span=960692 gap=58224 draw=13840 wait=14123 mirror=15 maxwork=15739
+328.5 ROLL 52->6 n=25 span=931580 gap=58225 draw=13948 wait=14825 mirror=15 maxwork=16194
+328.796 EBike speed_x10=60 scans=103 swaps=43 pixels=2411632 heap=9176 fail=0 psram=6827715
+330.5 ROLL 6->8 n=25 span=960691 gap=58227 draw=5170 wait=16236 mirror=13 maxwork=9945
+331.796 EBike speed_x10=123 scans=103 swaps=32 pixels=737552 heap=9176 fail=0 psram=6827715
+332.515 ROLL 8->31 n=25 span=960691 gap=58224 draw=12911 wait=14183 mirror=14 maxwork=15647
+334.484 ROLL 31->4 n=25 span=960691 gap=58224 draw=12716 wait=14165 mirror=14 maxwork=16068
+334.796 EBike speed_x10=40 scans=103 swaps=43 pixels=2204464 heap=9176 fail=0 psram=6827715
+336.5 ROLL 4->37 n=25 span=960699 gap=58224 draw=13195 wait=14929 mirror=15 maxwork=16226
+337.796 EBike speed_x10=406 scans=103 swaps=32 pixels=1599744 heap=9176 fail=0 psram=6827715
+338.5 ROLL 37->56 n=25 span=960692 gap=58224 draw=13312 wait=14808 mirror=15 maxwork=15638
+340.515 ROLL 56->47 n=25 span=960692 gap=58224 draw=11864 wait=15374 mirror=15 maxwork=15269
+340.796 EBike speed_x10=470 scans=103 swaps=43 pixels=2116480 heap=9176 fail=0 psram=6827715
+342.5 ROLL 47->90 n=25 span=960692 gap=58230 draw=14603 wait=13908 mirror=15 maxwork=16721
+343.796 EBike speed_x10=826 scans=103 swaps=32 pixels=1801920 heap=9176 fail=0 psram=6827715
+344.5 ROLL 90->51 n=25 span=960691 gap=58224 draw=14460 wait=15693 mirror=15 maxwork=16508
+346.515 ROLL 51->4 n=25 span=960691 gap=58224 draw=13613 wait=14928 mirror=15 maxwork=16569
+346.796 EBike speed_x10=40 scans=103 swaps=43 pixels=2429936 heap=9176 fail=0 psram=6827715
+348.5 ROLL 4->2 n=25 span=960692 gap=58224 draw=5287 wait=14023 mirror=15 maxwork=9829
+349.796 EBike speed_x10=119 scans=103 swaps=32 pixels=782480 heap=9176 fail=0 psram=6827715
+350.5 ROLL 2->54 n=25 span=960692 gap=58224 draw=14042 wait=14357 mirror=15 maxwork=16274
+352.515 ROLL 54->36 n=25 span=960692 gap=58224 draw=13512 wait=14576 mirror=14 maxwork=15132
+352.796 EBike speed_x10=360 scans=103 swaps=43 pixels=2407472 heap=9176 fail=0 psram=6827715
+354.484 ROLL 36->75 n=25 span=960692 gap=58224 draw=14364 wait=13998 mirror=15 maxwork=16549
+355.828 EBike speed_x10=659 scans=105 swaps=33 pixels=1866992 heap=9176 fail=0 psram=6827715
+356.5 ROLL 75->37 n=25 span=960691 gap=58224 draw=14565 wait=14164 mirror=15 maxwork=16554
+358.5 ROLL 37->4 n=25 span=960691 gap=58224 draw=13179 wait=13919 mirror=14 maxwork=16285
+358.796 EBike speed_x10=40 scans=102 swaps=42 pixels=2299136 heap=9176 fail=0 psram=6827715
+360.515 ROLL 4->49 n=25 span=960692 gap=58231 draw=13631 wait=16333 mirror=15 maxwork=16207
+361.828 EBike speed_x10=396 scans=104 swaps=33 pixels=1774432 heap=9176 fail=0 psram=6827715
+362.5 ROLL 49->10 n=25 span=960692 gap=58224 draw=13655 wait=14978 mirror=15 maxwork=16290
+364.5 ROLL 10->70 n=25 span=960692 gap=58224 draw=9804 wait=14457 mirror=15 maxwork=11648
+364.828 EBike speed_x10=700 scans=103 swaps=42 pixels=1954656 heap=9176 fail=0 psram=6827715
+366.515 ROLL 70->18 n=25 span=960693 gap=58225 draw=14495 wait=13906 mirror=15 maxwork=16613
+367.828 EBike speed_x10=142 scans=103 swaps=33 pixels=1790864 heap=9176 fail=0 psram=6827715
+368.484 ROLL 18->2 n=25 span=960691 gap=58224 draw=11506 wait=13995 mirror=15 maxwork=13005
+370.5 ROLL 2->3 n=25 span=960691 gap=58224 draw=5003 wait=16444 mirror=15 maxwork=9803
+370.828 EBike speed_x10=30 scans=103 swaps=42 pixels=1177984 heap=9176 fail=0 psram=6827715
+372.515 ROLL 3->80 n=25 span=960692 gap=58224 draw=14664 wait=14281 mirror=15 maxwork=16941
+373.828 EBike speed_x10=716 scans=103 swaps=33 pixels=1907760 heap=9176 fail=0 psram=6827715
+374.484 ROLL 80->45 n=25 span=960692 gap=58224 draw=14509 wait=13616 mirror=15 maxwork=16206
+376.5 ROLL 45->90 n=25 span=960692 gap=58224 draw=14377 wait=14272 mirror=15 maxwork=16514
+376.828 EBike speed_x10=900 scans=103 swaps=42 pixels=2442360 heap=9176 fail=0 psram=6827715
+378.5 ROLL 90->39 n=25 span=960692 gap=58239 draw=14799 wait=14156 mirror=16 maxwork=16657
+379.828 EBike speed_x10=416 scans=103 swaps=33 pixels=1790864 heap=9176 fail=0 psram=6827715
+380.515 ROLL 39->50 n=25 span=960691 gap=58224 draw=11893 wait=15344 mirror=14 maxwork=14955
+382.5 ROLL 50->70 n=25 span=960691 gap=58224 draw=8765 wait=12602 mirror=14 maxwork=15235
+382.828 EBike speed_x10=700 scans=103 swaps=42 pixels=1702768 heap=9176 fail=0 psram=6827715
+384.5 ROLL 70->35 n=25 span=960685 gap=58224 draw=14323 wait=15334 mirror=14 maxwork=16400
+385.828 EBike speed_x10=470 scans=103 swaps=33 pixels=1725056 heap=9176 fail=0 psram=6827715
+386.484 ROLL 35->85 n=25 span=960692 gap=58224 draw=9889 wait=13190 mirror=15 maxwork=11515
+388.484 ROLL 85->72 n=25 span=960692 gap=58231 draw=12108 wait=14349 mirror=14 maxwork=15540
+388.828 EBike speed_x10=720 scans=103 swaps=42 pixels=1891624 heap=9176 fail=0 psram=6827715
+390.5 ROLL 72->46 n=25 span=960692 gap=58224 draw=14000 wait=15335 mirror=15 maxwork=16491
+391.875 EBike speed_x10=363 scans=105 swaps=34 pixels=1896080 heap=9176 fail=0 psram=6827715
+392.515 ROLL 46->13 n=25 span=960691 gap=58231 draw=14033 wait=14838 mirror=15 maxwork=16466
+394.515 ROLL 13->90 n=25 span=989803 gap=58224 draw=14986 wait=14071 mirror=15 maxwork=16780
+394.843 EBike speed_x10=900 scans=102 swaps=41 pixels=2392560 heap=9176 fail=0 psram=6827715
+396.5 ROLL 90->46 n=25 span=960691 gap=58231 draw=14365 wait=14023 mirror=16 maxwork=16648
+397.875 EBike speed_x10=480 scans=104 swaps=34 pixels=1745904 heap=9176 fail=0 psram=6827715
+398.5 ROLL 46->53 n=25 span=960692 gap=58224 draw=10895 wait=13003 mirror=15 maxwork=15273
+400.484 ROLL 53->43 n=25 span=931580 gap=58224 draw=7110 wait=15982 mirror=15 maxwork=10396
+400.875 EBike speed_x10=430 scans=103 swaps=41 pixels=1372704 heap=9176 fail=0 psram=6827715
+402.5 ROLL 43->16 n=25 span=960692 gap=58224 draw=13424 wait=13914 mirror=14 maxwork=15762
+403.875 EBike speed_x10=168 scans=103 swaps=34 pixels=1486448 heap=9176 fail=0 psram=6827715
+404.5 ROLL 16->19 n=25 span=960699 gap=58231 draw=5319 wait=16071 mirror=15 maxwork=9661
+406.515 ROLL 19->74 n=25 span=960691 gap=58224 draw=14900 wait=15828 mirror=14 maxwork=16593
+406.875 EBike speed_x10=740 scans=103 swaps=41 pixels=1803760 heap=9176 fail=0 psram=6827715
+408.484 ROLL 74->17 n=25 span=960691 gap=58224 draw=14901 wait=12517 mirror=16 maxwork=16390
+409.875 EBike speed_x10=353 scans=103 swaps=34 pixels=2010272 heap=9176 fail=0 psram=6827715
+410.5 ROLL 17->79 n=25 span=960692 gap=58224 draw=15060 wait=14978 mirror=15 maxwork=17198
+412.5 ROLL 79->43 n=25 span=960692 gap=58224 draw=14519 wait=14281 mirror=15 maxwork=16305
+412.875 EBike speed_x10=430 scans=103 swaps=41 pixels=2465984 heap=9176 fail=0 psram=6827715
+414.515 ROLL 43->84 n=25 span=989804 gap=58224 draw=14626 wait=14138 mirror=15 maxwork=16742
+415.875 EBike speed_x10=775 scans=103 swaps=34 pixels=1903360 heap=9176 fail=0 psram=6827715
+416.5 ROLL 84->62 n=25 span=960692 gap=58224 draw=13770 wait=13619 mirror=16 maxwork=15690
+418.5 ROLL 62->86 n=25 span=960691 gap=58224 draw=13737 wait=14320 mirror=16 maxwork=15704
+418.875 EBike speed_x10=860 scans=103 swaps=41 pixels=2230320 heap=9176 fail=0 psram=6827715
+420.515 ROLL 86->17 n=25 span=960691 gap=58224 draw=14992 wait=14874 mirror=15 maxwork=16762
+421.875 EBike speed_x10=168 scans=103 swaps=34 pixels=1680928 heap=9176 fail=0 psram=6827715
+422.5 ROLL 17->16 n=25 span=960691 gap=58226 draw=5023 wait=14815 mirror=14 maxwork=9420
+424.5 ROLL 16->42 n=25 span=960692 gap=58226 draw=13405 wait=14838 mirror=14 maxwork=16164
+424.875 EBike speed_x10=420 scans=103 swaps=41 pixels=1587648 heap=9176 fail=0 psram=6827715
+426.515 ROLL 42->35 n=25 span=960692 gap=58224 draw=11410 wait=15811 mirror=15 maxwork=14947
+427.875 EBike speed_x10=262 scans=103 swaps=34 pixels=1418224 heap=9176 fail=0 psram=6827715
+428.484 ROLL 35->5 n=25 span=960692 gap=58224 draw=8723 wait=13529 mirror=15 maxwork=10927
+430.5 ROLL 5->79 n=25 span=960691 gap=58224 draw=14801 wait=14336 mirror=14 maxwork=17427
+430.875 EBike speed_x10=790 scans=103 swaps=41 pixels=2030064 heap=9176 fail=0 psram=6827715
+432.5 ROLL 79->15 n=25 span=960691 gap=58224 draw=14878 wait=13500 mirror=15 maxwork=16844
+433.906 EBike speed_x10=396 scans=105 swaps=35 pixels=1908776 heap=9176 fail=0 psram=6827715
+434.484 ROLL 15->85 n=25 span=960691 gap=58231 draw=10479 wait=14182 mirror=15 maxwork=11981
+436.5 ROLL 85->20 n=25 span=960692 gap=58224 draw=15170 wait=14893 mirror=14 maxwork=16978
+436.875 EBike speed_x10=200 scans=102 swaps=40 pixels=2245256 heap=9176 fail=0 psram=6827715
+438.5 ROLL 20->48 n=25 span=960692 gap=58224 draw=13742 wait=14300 mirror=15 maxwork=16488
+439.906 EBike speed_x10=396 scans=104 swaps=35 pixels=1884608 heap=9176 fail=0 psram=6827715
+440.515 ROLL 48->24 n=25 span=960692 gap=58224 draw=13712 wait=15136 mirror=15 maxwork=16345
+442.484 ROLL 24->14 n=25 span=960699 gap=58224 draw=6566 wait=12952 mirror=14 maxwork=10383
+442.906 EBike speed_x10=140 scans=103 swaps=40 pixels=1473616 heap=9176 fail=0 psram=6827715
+444.5 ROLL 14->60 n=25 span=960689 gap=58224 draw=13998 wait=14117 mirror=15 maxwork=16304
+445.906 EBike speed_x10=590 scans=103 swaps=35 pixels=1801200 heap=9176 fail=0 psram=6827715
+446.515 ROLL 60->57 n=25 span=960691 gap=58224 draw=10657 wait=15512 mirror=15 maxwork=14849
+448.484 ROLL 57->83 n=25 span=960692 gap=58224 draw=13917 wait=13491 mirror=15 maxwork=16011
+448.906 EBike speed_x10=830 scans=103 swaps=40 pixels=1915440 heap=9176 fail=0 psram=6827715
+450.5 ROLL 83->60 n=25 span=960692 gap=58224 draw=13731 wait=13347 mirror=15 maxwork=15865
+451.906 EBike speed_x10=670 scans=103 swaps=35 pixels=1651688 heap=9176 fail=0 psram=6827715
+452.5 ROLL 60->80 n=25 span=960692 gap=58226 draw=8751 wait=15518 mirror=15 maxwork=11193
+454.484 ROLL 80->40 n=25 span=960692 gap=58224 draw=9532 wait=14963 mirror=15 maxwork=11726
+454.906 EBike speed_x10=400 scans=103 swaps=40 pixels=1586400 heap=9176 fail=0 psram=6827715
+456.5 ROLL 40->52 n=25 span=960691 gap=58226 draw=11840 wait=14739 mirror=14 maxwork=15069
+457.906 EBike speed_x10=604 scans=103 swaps=35 pixels=1634384 heap=9176 fail=0 psram=6827715
+458.5 ROLL 52->76 n=25 span=960691 gap=58224 draw=13910 wait=14051 mirror=15 maxwork=15715
+460.515 ROLL 76->12 n=25 span=960692 gap=58231 draw=14739 wait=15638 mirror=15 maxwork=16738
+460.906 EBike speed_x10=120 scans=103 swaps=40 pixels=2341424 heap=9176 fail=0 psram=6827715
+462.484 ROLL 12->53 n=25 span=960692 gap=58224 draw=13796 wait=13016 mirror=15 maxwork=16424
+463.953 EBike speed_x10=469 scans=105 swaps=36 pixels=1903920 heap=9176 fail=0 psram=6827715
+464.5 ROLL 53->38 n=25 span=960692 gap=58231 draw=12518 wait=15354 mirror=15 maxwork=15186
+466.515 ROLL 38->65 n=25 span=960692 gap=58224 draw=13670 wait=16013 mirror=14 maxwork=16534
+466.921 EBike speed_x10=650 scans=102 swaps=39 pixels=2007824 heap=9176 fail=0 psram=6827715
+468.484 ROLL 65->60 n=25 span=960691 gap=58224 draw=5789 wait=14271 mirror=15 maxwork=10158
+469.953 EBike speed_x10=518 scans=104 swaps=36 pixels=935392 heap=9176 fail=0 psram=6827715
+470.5 ROLL 60->40 n=25 span=960691 gap=58224 draw=8751 wait=14077 mirror=14 maxwork=10348
+472.5 ROLL 40->87 n=25 span=960692 gap=58224 draw=14403 wait=14615 mirror=15 maxwork=16597
+472.953 EBike speed_x10=870 scans=103 swaps=39 pixels=1929424 heap=9176 fail=0 psram=6827715
+474.484 ROLL 87->82 n=25 span=960692 gap=58224 draw=5809 wait=13199 mirror=15 maxwork=10090
+475.953 EBike speed_x10=578 scans=103 swaps=36 pixels=1209168 heap=9176 fail=0 psram=6827715
+476.5 ROLL 82->23 n=25 span=960692 gap=58224 draw=15415 wait=13899 mirror=15 maxwork=16717
+478.5 ROLL 23->68 n=25 span=960692 gap=58225 draw=14607 wait=13237 mirror=15 maxwork=16663
+478.953 EBike speed_x10=680 scans=103 swaps=39 pixels=2347488 heap=9176 fail=0 psram=6827715
+480.515 ROLL 68->52 n=25 span=960691 gap=58224 draw=13127 wait=15167 mirror=15 maxwork=15461
+481.953 EBike speed_x10=589 scans=103 swaps=36 pixels=1758736 heap=9176 fail=0 psram=6827715
+482.484 ROLL 52->69 n=25 span=960684 gap=58226 draw=12800 wait=13790 mirror=14 maxwork=16572
+484.5 ROLL 69->9 n=25 span=960691 gap=58224 draw=9705 wait=14107 mirror=15 maxwork=11810
+484.953 EBike speed_x10=90 scans=103 swaps=39 pixels=1752992 heap=9176 fail=0 psram=6827715
+486.515 ROLL 9->80 n=25 span=960692 gap=58226 draw=14915 wait=15704 mirror=15 maxwork=16991
+487.953 EBike speed_x10=706 scans=103 swaps=36 pixels=2083840 heap=9176 fail=0 psram=6827715
+488.484 ROLL 80->57 n=25 span=960699 gap=58225 draw=13922 wait=13259 mirror=16 maxwork=15864
+490.5 ROLL 57->44 n=25 span=960692 gap=58231 draw=12106 wait=12422 mirror=15 maxwork=15210
+490.953 EBike speed_x10=440 scans=103 swaps=39 pixels=1935232 heap=9176 fail=0 psram=6827715
+492.5 ROLL 44->58 n=25 span=960699 gap=58231 draw=12323 wait=12780 mirror=14 maxwork=15292
+493.984 EBike speed_x10=631 scans=105 swaps=37 pixels=1701712 heap=9176 fail=0 psram=6827715
+494.484 ROLL 58->69 n=25 span=931579 gap=58224 draw=12024 wait=14254 mirror=15 maxwork=15504
+496.5 ROLL 69->21 n=25 span=960691 gap=58224 draw=14682 wait=15465 mirror=14 maxwork=16392
+496.953 EBike speed_x10=210 scans=101 swaps=38 pixels=2066096 heap=9176 fail=0 psram=6827715
+498.5 ROLL 21->34 n=25 span=960692 gap=58224 draw=12399 wait=13465 mirror=14 maxwork=15599
+499.984 EBike speed_x10=537 scans=105 swaps=37 pixels=1879344 heap=9176 fail=0 psram=6827715
+500.515 ROLL 34->76 n=25 span=960692 gap=58224 draw=14583 wait=14367 mirror=14 maxwork=16582
+502.484 ROLL 76->63 n=25 span=931580 gap=58224 draw=13001 wait=13338 mirror=15 maxwork=15599
+502.953 EBike speed_x10=630 scans=102 swaps=38 pixels=2027408 heap=9176 fail=0 psram=6827715
+504.5 ROLL 63->9 n=25 span=960692 gap=58224 draw=14250 wait=13584 mirror=16 maxwork=16874
+505.984 EBike speed_x10=367 scans=104 swaps=37 pixels=2054896 heap=9176 fail=0 psram=6827715
+506.5 ROLL 9->68 n=25 span=960691 gap=58224 draw=14585 wait=15028 mirror=16 maxwork=16583
+508.484 ROLL 68->12 n=25 span=960691 gap=58224 draw=14503 wait=12615 mirror=15 maxwork=16524
+508.984 EBike speed_x10=120 scans=103 swaps=38 pixels=2262656 heap=9176 fail=0 psram=6827715
+510.5 ROLL 12->25 n=25 span=960692 gap=58224 draw=11349 wait=14159 mirror=14 maxwork=15192
+511.984 EBike speed_x10=315 scans=103 swaps=37 pixels=1648880 heap=9176 fail=0 psram=6827715
+512.5 ROLL 25->39 n=25 span=960692 gap=58226 draw=12631 wait=15279 mirror=15 maxwork=15668
+514.484 ROLL 39->27 n=25 span=960692 gap=58224 draw=12124 wait=14146 mirror=15 maxwork=15478
+514.984 EBike speed_x10=270 scans=103 swaps=38 pixels=1793408 heap=9176 fail=0 psram=6827715
+516.5 ROLL 27->22 n=25 span=960692 gap=58226 draw=5949 wait=15196 mirror=15 maxwork=10882
+517.984 EBike speed_x10=337 scans=103 swaps=37 pixels=1187088 heap=9176 fail=0 psram=6827715
+518.5 ROLL 22->47 n=25 span=960691 gap=58226 draw=13693 wait=13849 mirror=15 maxwork=16588

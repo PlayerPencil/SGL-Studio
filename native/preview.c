@@ -4,7 +4,7 @@
   * @copyright 石家庄云鼎科技有限公司
   * @author    杨鏊腾
   * @date      2026-12-18
-  * @version   V1.4 - 原生仿真使用生成的触摸输入接口
+  * @version   V1.7 - 采集绘制热点和帧提交统计
   */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -16,6 +16,9 @@
 #include "sgl.h"
 #include "sgl_mm.h"
 #include "ui.h"
+#ifdef STUDIO_HEAP_PROBE
+#include "mm/lwmem/lwmem.h"
+#endif
 
 #ifndef UI_PREVIEW_LINES
 #define UI_PREVIEW_LINES 16
@@ -24,6 +27,79 @@ static sgl_color_t lines[UI_WIDTH * UI_PREVIEW_LINES];
 static uint32_t frame[UI_HEIGHT][UI_WIDTH];
 static uint64_t flush_pixels;
 static uint32_t flush_count;
+static int syncing;
+
+static struct {
+    uint64_t frames, blocks, pixels, ticks, worst, ms, frequency, last;
+    unsigned count, n, mode;
+    sgl_area_t areas[256];
+    struct { const char *id; uint64_t ticks, calls; } hot[512];
+} perf;
+
+/**
+ * @brief 读取单调时钟。
+ * @details 使用主机高分辨率计数器。
+ * @return 自系统起点起的计数。
+ */
+static uint64_t counter(void)
+{
+    LARGE_INTEGER t;
+    QueryPerformanceCounter(&t);
+    return (uint64_t)t.QuadPart;
+}
+
+/**
+ * @brief 统计实际绘制调用。
+ * @details 深度模式仅记录有名称的控件。
+ * @param[in,out] surf 当前分块画布。
+ * @param[in,out] obj 正在绘制的控件。
+ * @param[in] evt 当前绘制事件。
+ * @return 无。
+ * @note 仅限模拟器主线程，不保存对象指针。
+ */
+void studio_draw(sgl_surf_t *surf, sgl_obj_t *obj, sgl_event_t *evt)
+{
+#ifdef STUDIO_PROFILE_NAMES
+    if (perf.mode == 2) {
+        const char *id = ui_profile_name(obj);
+        if (id) {
+            unsigned i = 0;
+            while (i < perf.n && strcmp(perf.hot[i].id,id)) ++i;
+            if (i < 512) {
+                if (i == perf.n) perf.hot[perf.n++].id = id;
+                uint64_t start = counter();
+                obj->construct_fn(surf,obj,evt);
+                perf.hot[i].ticks += counter()-start;
+                ++perf.hot[i].calls;
+                return;
+            }
+        }
+    }
+#endif
+    obj->construct_fn(surf,obj,evt);
+}
+
+/**
+ * @brief 输出累计采样结果。
+ * @details 输出最近一次提交的分块并保留累计计数。
+ * @return 无。
+ * @note 同步写入主机管道。
+ */
+static void profile_report(void)
+{
+    sgl_mm_monitor_t mon = sgl_mm_get_monitor();
+    double us = 1000000.0 / perf.frequency;
+    printf("OK {\"frames\":%llu,\"blocks\":%llu,\"pixels\":%llu,\"cpuUs\":%llu,\"maxUs\":%llu,\"heap\":%u,\"timeMs\":%llu,\"areas\":[",
+        perf.frames,perf.blocks,perf.pixels,(uint64_t)(perf.ticks*us),(uint64_t)(perf.worst*us),(unsigned)mon.used_size,perf.ms);
+    for(unsigned i=0;i<perf.count;++i) {
+        sgl_area_t a=perf.areas[i];
+        printf("%s[%d,%d,%d,%d]",i?",":"",a.x1,a.y1,a.x2-a.x1+1,a.y2-a.y1+1);
+    }
+    printf("],\"hotspots\":[");
+    for(unsigned i=0;i<perf.n;++i)
+        printf("%s{\"id\":\"%s\",\"us\":%llu,\"calls\":%llu}",i?",":"",perf.hot[i].id,(uint64_t)(perf.hot[i].ticks*us),perf.hot[i].calls);
+    puts("]}");
+}
 #ifdef UI_HAS_TOUCH
 static uint32_t touch_ms;
 static bool touch_down;
@@ -58,6 +134,12 @@ static void preview_touch(int x,int y,bool down)
   */
 static void flush_region(sgl_area_t *area, sgl_color_t *src)
 {
+    if (perf.mode) {
+        if (perf.blocks == perf.last) perf.count = 0;
+        if (perf.count < 256) perf.areas[perf.count++] = *area;
+        ++perf.blocks;
+        perf.pixels += (uint64_t)(area->x2-area->x1+1)*(area->y2-area->y1+1);
+    }
     ++flush_count;
     flush_pixels += (uint64_t)(area->x2 - area->x1 + 1) * (area->y2 - area->y1 + 1);
     for (int y = area->y1; y <= area->y2; ++y) {
@@ -90,15 +172,24 @@ static void advance(int ms)
 {
     while (ms > 0) {
         int step = ms > 10 ? 10 : ms;
+        uint64_t start = perf.mode ? counter() : 0;
+        perf.last = perf.blocks;
         sgl_tick_inc(step);
 #ifdef UI_HAS_TOUCH
         touch_ms+=(uint32_t)step;
         if(!touch_down)ui_touch_input(0,0,false,touch_ms);
 #endif
 #ifdef UI_HAS_TICK
-        ui_tick((uint32_t)step);
+        if (!syncing) ui_tick((uint32_t)step);
 #endif
         sgl_task_handler();
+        if (perf.mode) {
+            uint64_t dt=counter()-start;
+            perf.ms += step;
+            perf.ticks += dt;
+            if (dt > perf.worst) perf.worst = dt;
+            if (perf.blocks != perf.last) ++perf.frames;
+        }
         ms -= step;
     }
 }
@@ -160,6 +251,46 @@ static int execute(char *line)
         return 2;
     }
 #endif
+#ifdef STUDIO_HEAP_PROBE
+    if (!strcmp(line, "heap")) {
+        lwmem_stats_t stats;
+        lwmem_get_stats_ex(NULL, &stats);
+        sgl_mm_monitor_t mon = sgl_mm_get_monitor();
+        unsigned peak = mon.total_size - stats.minimum_ever_mem_available_bytes;
+        printf("OK %u %u %u\n", (unsigned)mon.used_size, peak, (unsigned)sizeof(void *));
+        return 2;
+    }
+#endif
+    if (!strcmp(line, "sync-end")) {
+        advance(40);
+        syncing = 0;
+        return 1;
+    }
+    if (!strcmp(line,"profile-deep") || !strcmp(line,"profile-frames") || !strcmp(line,"profile-off")) {
+        LARGE_INTEGER freq;
+        QueryPerformanceFrequency(&freq);
+        memset(&perf,0,sizeof(perf));
+        perf.frequency = freq.QuadPart;
+        perf.mode = !strcmp(line,"profile-deep") ? 2 : !strcmp(line,"profile-frames");
+        return 1;
+    }
+    if (!strcmp(line,"profile-repaint")) {
+        if (!sgl_system.fbdev.active) return 0;
+        sgl_obj_set_dirty(sgl_system.fbdev.active);
+        advance(10);
+        return 1;
+    }
+    if (!strcmp(line,"profile")) {
+        if (!perf.mode) return 0;
+        profile_report();
+        return 2;
+    }
+    if (!strcmp(line, "changed")) {
+        printf("OK %u\n", (unsigned)(flush_count != 0));
+        flush_count = 0;
+        flush_pixels = 0;
+        return 2;
+    }
     if (!strcmp(line, "stats")) {
         printf("OK %lu %lu %llu\n", (unsigned long)sgl_mm_get_monitor().used_size,
             (unsigned long)flush_count, (unsigned long long)flush_pixels);
@@ -203,7 +334,7 @@ static int execute(char *line)
             preview_touch(x, y, strcmp(op, "up") != 0);
         } else return 0;
     }
-    advance(40);
+    if (!syncing) advance(40);
     return 1;
 }
 
@@ -222,6 +353,7 @@ int main(void)
     if (sgl_fbdev_register(&lcd) || sgl_init()) return 1;
     ui_init();
     if (!ui_is_ready()) return 1;
+    syncing = getenv("SGL_STUDIO_SYNC") != NULL;
     advance(100);
     puts("READY");
     while (fgets(line, sizeof(line), stdin)) {

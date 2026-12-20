@@ -13,7 +13,7 @@ internal static class Program
         Console.InputEncoding=new UTF8Encoding(false);
         try
         {
-            if(args.Length<2){Console.WriteLine("sglc map file.map | check|expand|generate|simulate|render|analyze|mcp project.xml [--output path] [--screen id] [--set name=value] [--click id] [--input id=value] [--event id=longPressed] [--tick ms] [--nav back|home|page]");return args.Length==0?0:1;}
+            if(args.Length<2){Console.WriteLine("sglc map file.map | check|expand|generate|simulate|render|analyze|profile|mcp project.xml [--output path] [--screen id] [--set name=value] [--click id] [--input id=value] [--event id=longPressed] [--tick ms] [--nav back|home|page]");return args.Length==0?0:1;}
             string path=Path.GetFullPath(args[1]),dir=Path.GetDirectoryName(path)!;
             if(args[0]=="map"){Console.WriteLine(JsonSerializer.Serialize(MemoryBudget.ReadMap(path)));return 0;}
             var raw=Studio.Load(path);
@@ -42,8 +42,15 @@ internal static class Program
             {
                 case "check":Console.WriteLine($"校验通过，{doc.Descendants("Screen").Count()} 页，{sim.AllValues.Count} 个变量");break;
                 case "expand":if(output==null)Console.WriteLine(doc);else doc.Save(output);break;
-                case "generate":output??=Path.Combine(dir,"generated");Studio.Export(raw,dir,output);Console.WriteLine(output);break;
+                case "generate":output??=Path.Combine(dir,FirmwareBundle.Folder(raw));Studio.Export(raw,dir,output);Console.WriteLine(output);break;
                 case "simulate":Console.WriteLine(JsonSerializer.Serialize(State(doc,sim)));break;
+                case "profile":
+                    var tmpProfile=Directory.CreateTempSubdirectory("sgl-profile-");
+                    try{
+                        Studio.Export(raw,dir,tmpProfile.FullName,false);
+                        Console.WriteLine(JsonSerializer.Serialize(MemoryAdvisor.MeasureAsync(doc,tmpProfile.FullName).GetAwaiter().GetResult()));
+                    }finally{tmpProfile.Delete(true);}
+                    break;
                 case "analyze":Console.WriteLine(JsonSerializer.Serialize(Analyze(doc)));break;
                 case "render":
                     output??=Path.GetFullPath("preview.png");
@@ -70,7 +77,7 @@ internal static class Program
     static NativePreview Build(XDocument raw,string dir)
     {
         var tmp=Directory.CreateTempSubdirectory("sglc-");
-        try{Studio.Export(raw,dir,tmp.FullName);return NativePreview.StartAsync(tmp.FullName).GetAwaiter().GetResult();}
+        try{Studio.Export(raw,dir,tmp.FullName,false);return NativePreview.StartAsync(tmp.FullName).GetAwaiter().GetResult();}
         finally{tmp.Delete(true);}
     }
     static object State(XDocument doc,Simulation sim)=>new {sim.Screen,sim.PageStack,Values=sim.AllValues,sim.Running,bindings=doc.Descendants("Screen").Where(s=>(string?)s.Attribute("id")==sim.Screen).Descendants().Where(e=>e.Attribute("bind")!=null||e.Attribute("expr")!=null).ToDictionary(e=>(string)e.Attribute("id")!,e=>e.Name=="Label"?sim.Text(e):sim.Value(e).ToString())};
@@ -130,7 +137,7 @@ internal static class Program
                                     else page.Descendants().Single(e=>(string?)e.Attribute("id")==Arg("id")).SetAttributeValue(Arg("key"),Arg("text"));
                                 }
                                 var valid=Studio.Expand(candidate,dir);raw=candidate;doc=valid;sim=new(doc);break;
-                            case "code_generate":Studio.Export(raw,dir,Path.Combine(dir,"generated"));value="generated";break;
+                            case "code_generate":Studio.Export(raw,dir,Path.Combine(dir,FirmwareBundle.Folder(raw)));value=FirmwareBundle.Folder(raw);break;
                             case "build_verify":case "preview_render":
                                 using(var host=Build(sim.PreviewSource(raw),dir)){
                                     host.Command("screen "+sim.Screen);

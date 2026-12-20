@@ -28,7 +28,8 @@ def test():
     assert {"resources","tools","prompts"}<=init["capabilities"].keys()
     assert "skill_read" in init["instructions"] and "sgl-studio-beautify" in init["instructions"]
     proc.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
-    assert len(rpc("tools/list")["tools"])==29
+    tools=rpc("tools/list")["tools"]
+    assert len(tools)==32 and {"performance_capture","performance_board","performance_report"}<={t["name"] for t in tools}
     assert call("studio_overview")["version"]==init["serverInfo"]["version"]
     skills=call("skill_list")["skills"]
     assert len(skills)==2 and call("skill_read")["text"]==call("skill_read",skill="sgl-studio")["text"]
@@ -71,7 +72,7 @@ def test():
         call("example_read",reject=True,example="Helio",path=path)
     rpc("resources/read",{"uri":"file:///C:/Windows/win.ini"},-32002)
     call("widget_catalog",reject=True,widget="missing")
-    print("PASS",init["serverInfo"],len(resources),"resources, 29 tools, 2 prompts, 12 examples, 69 widgets & recipes, path isolation")
+    print("PASS",init["serverInfo"],len(resources),"resources, 32 tools, 2 prompts, 12 examples, 69 widgets & recipes, path isolation")
 try:
     test()
 finally:

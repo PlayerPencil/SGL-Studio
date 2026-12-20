@@ -1,0 +1,18 @@
+#console.profiling:not(.fold){height:clamp(190px,35vh,370px)}
+#console:not(.profiling) #perf,#console.fold #perf,.profiling #logs{display:none}
+#perf{overflow:auto;min-height:0;padding:0 16px 10px;font-size:12px;font-variant-numeric:tabular-nums;user-select:text}
+.perfTools,.perfGrid section>div,.perfGrid button,.perfTools label{display:flex;align-items:center;gap:8px}
+.perfTools{position:sticky;top:0;background:white;padding:9px 0;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.perfTools button{font-size:12px;height:28px;padding:0 11px}
+.perfTools input[type=checkbox]{width:14px;height:14px;accent-color:var(--blue)}
+.perfGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(143px,1fr));gap:10px;padding:10px 0 0}
+.perfGrid section{min-width:0}
+.perfGrid section+section{border-left:1px solid var(--line);padding-left:9px}
+.perfGrid strong{display:block;margin-bottom:4px}
+.perfGrid section>div,.perfGrid button{width:100%;justify-content:space-between;height:23px;color:var(--dim);padding:0;font-size:12px}
+.perfGrid button{color:var(--blue);text-align:left}
+.perfGrid button:hover{background:var(--hi)}
+.perfGrid button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.perfGrid b{color:var(--text);font-weight:500;white-space:nowrap}
+#perf p{margin:10px 0 0;color:var(--dim);line-height:1.6}
+#perfAreas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}

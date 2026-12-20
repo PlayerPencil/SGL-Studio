@@ -122,13 +122,13 @@ public static partial class Studio
             {
                 var view=new XElement(c.Element("View")?.Elements().Single()??throw Error(c,"需要一个 View 根控件"));
                 var instance=Id(e);
-                foreach(var attr in view.DescendantsAndSelf().Attributes().ToArray())
-                    attr.Value=Regex.Replace(attr.Value,@"\$\{(\w+)\}",m=>Required(e,m.Groups[1].Value));
+                ResolveParameters(c,e,view,vars);
                 foreach(var child in view.Descendants().Attributes("id"))child.Value=instance+"_"+child.Value;
                 foreach(var a in e.Attributes().Where(a=>a.Name.LocalName is "id" or "x" or "y" or "width" or "height"))view.SetAttributeValue(a.Name,a.Value);
                 e.ReplaceWith(view);Resolve(view,depth+1);return;
             }
             theme.Apply(e);
+            if(e.Name=="NumericDisplay")ExpandNumericDisplay(e,vars);
             foreach(var child in e.Elements().Where(x=>!IsActionBlock(x)).ToList())Resolve(child,depth+1);
         }
         foreach(var screen in pages.Values)
@@ -204,7 +204,7 @@ public static partial class Studio
         }
         CheckTasks(root,pages,vars);
         Allow(root,"name");
-        Allow(display,"width height colorDepth rotation swap heap bufferLines buffers cache filesystem flashKiB ramKiB touchTolerance touchTrigger touchReleaseMs");
+        Allow(display,"width height colorDepth rotation swap heap bufferLines buffers transfer dmaMinPixels dmaTimeoutMs cache filesystem flashKiB ramKiB engine exportMode strategy mcu externalRamKiB externalFlashKiB reserveFlashKiB reserveRamKiB displayBus touchTolerance touchTrigger touchReleaseMs");
         Allow(screens,"startup history schedule cachePages");
         if(screens.Attribute("cachePages")!=null)Num(screens,"cachePages",0,0,32);
         Choice(screens,"schedule","all","active");
@@ -262,13 +262,18 @@ public static partial class Studio
             y+=row.Max(e=>(int)e.Attribute("height")!)+gap;
         }
     }
-    public static void Export(XDocument raw,string baseDir,string outputDir)
+    public static void Export(XDocument raw,string baseDir,string outputDir,bool package=true)
     {
         var doc=Expand(raw,baseDir);
         Directory.CreateDirectory(outputDir);
+        if(package && (string?)doc.Root!.Element("Display")?.Attribute("exportMode")=="engine"){
+            FirmwareBundle.Write(doc,outputDir);
+            return;
+        }
         Assets.Write(doc,baseDir,outputDir);
         Generator.Generate(doc,outputDir);
         Handoff.Write(doc,outputDir);
         MemoryBudget.Write(doc,outputDir);
+        if(package)FirmwareBundle.Write(doc,outputDir);
     }
 }

@@ -73,7 +73,7 @@ public static partial class Generator
         static string Var(XElement v) => A(v, "name");
         static string Bind(XElement w) => A(w, "bind");
         static bool TwoWay(XElement w) => A(w, "mode") == "TwoWay" && Bind(w) != "";
-        static bool HasEvent(XElement w) => ThemeEventNeeded(w) || w.Attribute("onSelect")!=null || w.Attribute("onKey")!=null || w.Attribute("target")!=null || TwoWay(w) || w.Elements("Event").Any();
+        static bool HasEvent(XElement w) => Kind(w)=="ViewList" && w.Attribute("focusOrder")!=null || ThemeEventNeeded(w) || w.Attribute("onSelect")!=null || w.Attribute("onKey")!=null || w.Attribute("target")!=null || TwoWay(w) || w.Elements("Event").Any();
 
         public void Emit()
         {
@@ -83,7 +83,7 @@ public static partial class Generator
             H($"#define UI_PREVIEW_LINES {Number(display,"bufferLines",Math.Min(10,Number(display,"height")))}");
             C("#include \"ui.h\"\n#include \"sgl.h\"\n#ifdef SGL_STUDIO_PREVIEW\n#include <string.h>\n#endif");
             if (root.Element("Images")?.HasElements == true || root.Element("Fonts")?.HasElements == true)
-                C("#include \"assets.h\"");
+                C("#define SGLS_GENERATED_UI 1\n#include \"assets.h\"");
             hooks.AppendLine("#include \"../ui.h\"");
             C("static bool ui_ready;");
             EmitTouch();
@@ -106,7 +106,7 @@ public static partial class Generator
                         var history = A(widget, "history").Split(',', StringSplitOptions.RemoveEmptyEntries)
                             .Select(s => int.Parse(s, CultureInfo.InvariantCulture)).TakeLast(count - 1).ToArray();
                         var initial = Bind(widget) == "" ? Number(widget, "value") : Number(vars.Single(v => Var(v) == Bind(widget)), "value");
-                        if(SimplePlot(widget))C($"static {(count<=256?"uint8_t":"uint16_t")} head_{n};");
+                        if(CanvasChart(widget))C($"static {(count<=256?"uint8_t":"uint16_t")} head_{n};");
                         var preset=Lazy&&Bind(widget)==""&&Series(widget).Length==0&&widget.Attribute("expr")==null;
                         var samples = Enumerable.Repeat(history.Length > 0 ? history[0] : initial, count - history.Length-(preset?1:0))
                             .Concat(history.Select(i => (long)i)).Concat(preset?[initial]:Array.Empty<long>()).Select(i => Math.Clamp(i, Number(widget, "min"), Number(widget, "max", 100)));
@@ -119,6 +119,12 @@ public static partial class Generator
                         if(capacity>0)C($"static char text_{n}[{capacity}];");
                     }
                 }
+            }
+            EmitProfileNames();
+            if (A(display,"transfer")=="async565") {
+                H("#define UI_TRANSFER_ASYNC565 1");
+                H($"#define UI_DMA_MIN_PIXELS {Number(display,"dmaMinPixels",256)}u");
+                H($"#define UI_DMA_TIMEOUT_MS {Number(display,"dmaTimeoutMs",20)}u");
             }
             foreach (var call in widgets.SelectMany(w=>w.Elements("Event")).Concat(Studio.Tasks(root)).Concat(screens.Elements().Elements().Where(Studio.IsActionBlock)).SelectMany(e=>e.Elements("Call")))
             {
@@ -133,14 +139,17 @@ public static partial class Generator
             EmitFastInteger();
             EmitModernData();
             foreach(var w in widgets.Where(w=>Series(w).Length!=0))SampleGroup(w);
+            foreach(var w in widgets.Where(w=>Kind(w)=="Chart"&&w.Attribute("feed")!=null))EmitFeed(w);
             EmitEffects();
             EmitModernInputs();
             EmitExtraHooks();
             PrepareThemes();
+            PrepareBatch();
             PrepareBindings();
             var focusCount=screens.Elements("Screen").Max(p=>KeyItems(p).Length);
             if(focusCount>0)EmitInput(focusCount);
             foreach (var v in vars) Variable(v);
+            EmitBatch();
             EmitThemes();
             if(Lazy)C("static void ui_collect(void);");
             EmitTasks();
@@ -175,8 +184,11 @@ public static partial class Generator
             }
             foreach(var w in widgets.Where(w=>Series(w).Length!=0))Init($"sample_{names[w]}();");
             Init("ui_ready = true;");
-            if(dynamicWidgets.Length>0)Init("ui_refresh_dynamic();");
-            foreach (var v in vars.Where(v => widgets.Any(w => Bind(w) == Var(v)||Series(w).Contains(Var(v))))) Init($"refresh_{Var(v)}();");
+            if(dynamicWidgets.Length>0)Init("ui_refresh_dynamic(0);");
+            foreach(var v in vars){
+                if(Direct(Var(v)))Init($"refresh_{Var(v)}();");
+                if(widgets.Any(w=>Streaming(w)&&(Bind(w)==Var(v)||Series(w).Contains(Var(v)))))Init($"stream_{Var(v)}();");
+            }
             if(widgets.Any(w=>Series(w).Length!=0))Init("ui_sample_live = true;");
             Init($"ui_show_{A(screens, "startup", Id(screens.Elements().First()))}();");
             End();
@@ -201,10 +213,12 @@ public static partial class Generator
             long min = Number(v, "min", lo), max = Number(v, "max", hi);
             C($"static {type} data_{name} = {Number(v, "value")};");
             var bound = widgets.Where(w => Bind(w) == name||Series(w).Contains(name)).ToList();
-            if (bound.Count > 0)
+            foreach(bool streaming in new[]{false,true})
             {
-                Begin(Doc($"刷新绑定到 {name} 的控件", "按编译时收集的订阅列表同步更新，包含后台页面。"), $"static void refresh_{name}(void)", false);
-                foreach (var w in bound){
+                var list=bound.Where(w=>Streaming(w)==streaming).ToList();
+                if(list.Count==0)continue;
+                Begin(Doc($"刷新绑定到 {name} 的控件", "按编译时收集的订阅列表同步更新，包含后台页面。"), $"static void {(streaming?"stream":"refresh")}_{name}(void)", false);
+                foreach (var w in list){
                     if(Series(w).Length!=0)Init($"if (ui_sample_live) sample_{names[w]}();");
                     else {
                         bool guard=Lazy&&Kind(w)!="Chart";
@@ -223,8 +237,8 @@ public static partial class Generator
             Init($"if (value > {max}LL) value = {max}LL;");
             Init($"if (data_{name} == value) return;");
             Init($"data_{name} = ({type})value;");
-            if(dynamicInputs.Contains(name))Init("if (ui_ready) ui_refresh_dynamic();");
-            if (bound.Count > 0) Init($"if (ui_ready) refresh_{name}();");
+            if(bound.Any(Streaming))Init($"if (ui_ready) stream_{name}();");
+            Changed(name,bound.Any(w=>!Streaming(w)));
             End();
         }
 
@@ -257,7 +271,7 @@ public static partial class Generator
                     Init($"    int64_t point = {value};");
                     Init($"    if (point < {Number(w, "min")}LL) point = {Number(w, "min")}LL;");
                     Init($"    if (point > {Number(w, "max", 100)}LL) point = {Number(w, "max", 100)}LL;");
-                    if(SimplePlot(w)){
+                    if(CanvasChart(w)){
                         Init($"    samples_{n}[head_{n}]=({SampleType(w)})point;");
                         Init($"    head_{n}=head_{n}=={count-1}?0:head_{n}+1;");
                     }else{
@@ -446,10 +460,16 @@ public static partial class Generator
             Begin(Doc($"处理控件 {Id(w)} 的事件", "SGL 完成控件状态更新后，先回写双向绑定，再按声明顺序处理动作。", "无", "[in] e SGL 分发的有效事件指针"), $"static void event_{n}(sgl_event_t *e)", false);
             Init("sgl_event_type_t type = sgl_event_get_type(e);");
             Init("(void)type;");
-            ThemeEvent(w);
+            if(themed.Contains(w)&&w.Attribute("enabled")!=null)Init($"if ((input_flags_{n} & 16u) != 0u) return;");
             var changed=w.Elements("Event").Where(e=>A(e,"type")=="valueChanged").ToArray();
+            // Keep callbacks in order with immediate model visibility. Page changes and direct
+            // visual actions retain their own boundaries to avoid overwriting imperative changes.
+            bool grouped=changed.Length>0 && Kind(w) is "Switch" or "Slider" &&
+                w.Elements("Event").Elements().All(a=>Kind(a) is "Call" or "Set" or "Increment" or "Toggle" or "Start" or "Stop");
+            if(grouped)Init("ui_begin_update();");
+            ThemeEvent(w);
             if(changed.Length>0)Init($"int64_t eventPrevious = ui_get_{bind}();");
-            if(ExtraWidgets.Fields.ContainsKey(Kind(w))&&(TwoWay(w)||w.Attribute("target")!=null||w.Attribute("onSelect")!=null||w.Attribute("onKey")!=null)) ExtraInput(w);
+            if(ExtraWidgets.Fields.ContainsKey(Kind(w))&&(Kind(w)=="ViewList"||TwoWay(w)||w.Attribute("target")!=null||w.Attribute("onSelect")!=null||w.Attribute("onKey")!=null)) ExtraInput(w);
             else if (TwoWay(w))
             {
                 if (Kind(w) == "Switch")
@@ -462,7 +482,12 @@ public static partial class Generator
                     Init("    type == SGL_EVENT_MOVE_UP || type == SGL_EVENT_MOVE_DOWN || type == SGL_EVENT_KEY_UP ||");
                     Init("    type == SGL_EVENT_KEY_DOWN || type == SGL_EVENT_KEY_LEFT || type == SGL_EVENT_KEY_RIGHT) {");
                     Init($"    ui_set_{bind}({min}LL + (sgl_slider_get_value({n}) * {span}LL + 50) / 100);");
-                    // Quantization or variable limits may have left the thumb at an unmapped value.
+                    // Correct an unmapped thumb only if no pending binding will do it.
+                    if(grouped){
+                        C("#if UI_BATCH_BINDINGS");
+                        Init($"if (!UI_PENDING({DynamicId(bind)}))");
+                        C("#endif");
+                    }
                     Update(w, $"data_{bind}");
                     Init("}");
                 }
@@ -480,13 +505,19 @@ public static partial class Generator
                 Actions(ev,w.Ancestors("Screen").First());
                 Init("}");
             }
+            if(grouped)Init("ui_end_update();");
             End();
         }
 
         void Actions(XElement source,XElement screen)
         {
-            foreach (var a in source.Elements())
+            var actions=source.Elements().ToArray();
+            bool Data(int index)=>index<actions.Length && Kind(actions[index]) is "Set" or "Increment" or "Toggle";
+            bool batching=false;
+            for(int i=0;i<actions.Length;i++)
             {
+                var a=actions[i];
+                if(!batching&&Data(i)&&Data(i+1)){Init("ui_begin_update();");batching=true;}
                 var v = A(a, "variable");
                 string Arg(string key)=>Studio.Dynamic(a,key)?new Formula(A(a,key),vars,parameters:A(source,"type")=="valueChanged").Emit():Number(a,key)+"LL";
                 switch (Kind(a))
@@ -514,6 +545,7 @@ public static partial class Generator
                         C("#endif");
                         break;
                 }
+                if(batching&&!Data(i+1)){Init("ui_end_update();");batching=false;}
             }
         }
 

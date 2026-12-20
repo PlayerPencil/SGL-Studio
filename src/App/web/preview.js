@@ -34,14 +34,37 @@ function seriesPath(points,smooth){
     }
     return p;
 }
+// Parse static XML records once for each live element, then paint only the visible rows.
+const listData=new WeakMap();
+function listRows(o){
+    const text=o.getAttribute('items')??'Alpha|Beta|Gamma',prior=listData.get(o);
+    if(prior?.text===text)return prior.rows;
+    const rows=text.split('|');listData.set(o,{text,rows});return rows;
+}
+window.listViewport=function(o,v,h){
+    const count=Number(o.getAttribute('itemCount'))||listRows(o).length;
+    const pitch=Number(o.getAttribute('rowHeight')||40)+2;
+    const key=S.page+'/'+o.id;
+    const max=Math.max(0,count*pitch-(h-2));
+    let scroll=0;
+    if(S.mode==='sim'){
+        S.listScroll??=Object.create(null);
+        const last=S.listScroll[key];
+        scroll=last?.scroll??0;
+        if(last?.v!==v)scroll=Math.max((v+1)*pitch-h+2,Math.min(scroll,v*pitch));
+        scroll=Math.max(0,Math.min(max,scroll));
+        S.listScroll[key]={scroll,v};
+    }else scroll=Math.min(max,Math.max(0,(v+1)*pitch-h+2));
+    return {count,pitch,key,max,scroll};
+};
 window.drawExtra=function(c,o,{w,h,v,color,bg,ratio,imageFor,box}){
     const k=o.tagName,a=(key,d='')=>o.getAttribute(key)??d,n=(key,d=0)=>Number(a(key,d)),yes=(key,d=false)=>['1','true'].includes(a(key,String(d)));
     const modern=a('variant')==='modern';
     if(modern){bg=a('bg','#0F1D30');color=a('color','#2DD4BF');}
-    const cx=w/2,cy=h/2,R=Math.min(cx,cy),r=n('radius'),t=n('thickness',3),f=ratio(v),items=a('items','Alpha|Beta|Gamma').split('|');
+    const cx=w/2,cy=h/2,R=Math.min(cx,cy),r=n('radius'),t=n('thickness',3),f=ratio(v),items=k==='ViewList'?listRows(o):a('items','Alpha|Beta|Gamma').split('|');
     const font=S.model.querySelectorAll('Fonts>Font'),fs=Number([...font].find(m=>m.id===a('font'))?.getAttribute('size')||a('font').match(/\d+$/)?.[0]||(modern?14:18));
     const text=(s,x=cx,y=cy,ink='#fff',size=fs,max=w-5)=>{
-        c.fillStyle=ink;c.font=Math.max(1,size)+'px "Microsoft YaHei UI",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y,Math.max(1,max));
+        c.fillStyle=ink;c.font=canvasFont([...font].find(m=>m.id===a('font')),Math.max(1,size),a('font'));c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y,Math.max(1,max));
     };
     const rect=(x,y,b,d,ink=color,rad=0)=>box(c,x,y,b,d,ink,rad);
     const circle=(x,y,r,ink=color,thick=0,from=0,to=tau)=>{
@@ -104,12 +127,25 @@ window.drawExtra=function(c,o,{w,h,v,color,bg,ratio,imageFor,box}){
             if(line){c.strokeStyle=a('lineColor','#FFFFFF40');c.lineWidth=line;c.strokeRect(x,y,cell,rowHeight);}
             const align=aligns[col]||'center';
             c.textBaseline='middle';c.textAlign=align;c.fillStyle=selected?a('selectedTextColor','#FFFFFF'):color;
-            c.font=Math.min(fs,rowHeight*.65)+'px "Microsoft YaHei UI", sans-serif';
+            c.font=canvasFont([...font].find(m=>m.id===a('font')),Math.min(fs,rowHeight*.65),a('font'));
             c.fillText(label,x+(align==='left'?pad:align==='right'?cell-pad:cell/2),y+rowHeight/2,Math.max(1,cell-2*pad));
             x+=cell;
         });break;
     }
-    case 'Roller':case 'ViewList':case 'TextList':case 'Menu':case 'TabView':case 'Launcher':case 'CoverFlow':{
+    case 'ViewList':{
+        const selected=o.hasAttribute('bind')||o.hasAttribute('value')||o.hasAttribute('focusOrder')?v:-1;
+        const {count,pitch,scroll,max}=listViewport(o,v,h);
+        c.save();c.beginPath();c.rect(1,1,w-2,h-2);c.clip();
+        c.fillStyle=color;c.font=canvasFont([...font].find(m=>m.id===a('font')),fs,a('font'));c.textAlign='left';c.textBaseline='middle';
+        for(let i=Math.floor(scroll/pitch);i<count&&i*pitch-scroll<h;i++){
+            const top=3+i*pitch-scroll;
+            if(i===selected)rect(3,top,w-6,pitch-2,a('selectedColor','#26556B'),r);
+            c.fillStyle=color;c.fillText(o.hasAttribute('itemCount')?'Item '+i:items[i],7,top+(pitch-2)/2,w-14);
+        }
+        if(max){const bar=Math.max(8,h*h/(count*pitch));rect(w-4,scroll/max*(h-bar),3,bar,color,1);}
+        c.restore();break;
+    }
+    case 'Roller':case 'TextList':case 'Menu':case 'TabView':case 'Launcher':case 'CoverFlow':{
         const cols=k==='Launcher'?3:['TabView','CoverFlow'].includes(k)?items.length:1;
         const rows=k==='Roller'?n('rows',3):Math.ceil(items.length/cols),top=k==='Menu'?32:0;
         if(top)text(a('title','Menu'),cx,16,color);

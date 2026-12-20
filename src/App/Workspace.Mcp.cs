@@ -42,6 +42,12 @@ internal sealed partial class Workspace
             if(Fingerprint()!=disk)throw new IOException("磁盘上的工程已更改，请先重新打开。");
         }
         switch(tool){
+            case "performance_capture":
+                return Result(new{version,report=KeepPerformance(await CapturePerformance(target))});
+            case "performance_board":
+                return Result(new{version,report=KeepPerformance(await BoardSerial.Capture(Get("port")))});
+            case "performance_report":
+                return Result(new{version,available=Performance!=null,report=Performance});
             case "project_inspect":
                 var screens=model.Root!.Element("Screens")!.Elements().Select(p=>new{
                     id=(string?)p.Attribute("id"),title=(string?)p.Attribute("title"),
@@ -49,6 +55,17 @@ internal sealed partial class Workspace
                 });
                 return Result(new{version,screen,widget=context.GetProperty("widget"),name=(string?)raw.Root!.Attribute("name"),path=file,
                     dirty=Dirty,canUndo=undo.Count>0,canRedo=redo.Count>0,screens,values=sim.AllValues});
+            case "component_catalog":
+                return Result(new{version,components=raw.Root!.Element("Components")?.Elements("Component").Select(c=>new{
+                    name=(string?)c.Attribute("name"),category=(string?)c.Attribute("category"),revision=(string?)c.Attribute("revision"),
+                    source=(string?)c.Attribute("src"),xml=c.ToString(),instances=raw.Root.Element("Screens")!.Descendants()
+                        .Where(w=>w.Name.LocalName==(string?)c.Attribute("name")).Select(w=>new{id=(string?)w.Attribute("id"),page=(string?)w.Ancestors("Screen").FirstOrDefault()?.Attribute("id")})
+                }).ToArray(),guide="skill_read references/component-design.md"});
+            case "component_expand":
+                var sample=Parse(Get("xml",raw.ToString()));CheckSources(sample);
+                var expandedPart=Studio.Expand(sample,folder);
+                var element=Widget(Page(expandedPart,Get("screen")),Get("id"));
+                return Result(new{version,xml=element.ToString(),objects=element.DescendantsAndSelf().Count(n=>n.Attribute("id")!=null)});
             case "project_open":return Result(new{version,xml=raw.ToString()});
             case "project_validate":
                 var candidate=Parse(Get("xml",raw.ToString()));CheckSources(candidate);
@@ -90,7 +107,8 @@ internal sealed partial class Workspace
                 bool export=tool=="code_generate";
                 if(export)SavedFile();
                 var dir=await Generate(export);
-                var budget=JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(Path.Combine(dir,"budget.json")));
+                bool onlyEngine=export && FirmwareBundle.Folder(raw)=="generated-engine";
+                  var budget=onlyEngine?(JsonElement?)null:JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(Path.Combine(dir,"budget.json")));
                 return Result(new{version,budget,path=export?dir:null,files=Directory.GetFiles(dir).Select(Path.GetFileName).ToArray()});
             case "build_verify":case "preview_render":
                 Page(model,target);
@@ -112,6 +130,8 @@ internal sealed partial class Workspace
                     "SGL Studio · 实机烧录",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)
                     throw new OperationCanceledException("用户取消烧录");
                 if(tool=="board_flash"&&Environment.TickCount64-requested>90000)throw new TimeoutException("确认已超过 90 秒，请重新发起烧录。");
+                if(tool!="board_status" && (string?)raw.Root?.Element("Display")?.Attribute("engine")=="studio")
+                    throw new InvalidOperationException("旧板级工程固定使用官方内核，不能混用增强版本。请用 code_generate 导出独立源码包。");
                 var output=tool=="board_status"?null:await Generate(false);
                 var device=await McpDevice.Run(tool,file!,args,token,output);
                 var result=JsonSerializer.SerializeToNode(device)!.AsObject();result["version"]=version;

@@ -1,0 +1,9 @@
+mode=0 blocks=1131 launched=0 synchronous=1131 recovered=0 overlap=0
+mode=1 blocks=1131 launched=566 synchronous=565 recovered=190 overlap=0
+mode=2 blocks=1131 launched=566 synchronous=565 recovered=190 overlap=556
+   text	   data	    bss	    dec	    hex	filename
+    752	      0	    100	    852	    354	m3.o
+   text	   data	    bss	    dec	    hex	filename
+    820	      0	    100	    920	    398	s3.o
+RGB565 SHA256 8567c8b803bc260ca68d3082f570065691036737a93349eec19080f691d3215b
+PASS transfer XML, legacy output, thresholds, rollback, same pixels and buffer lifetime

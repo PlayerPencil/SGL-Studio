@@ -1,0 +1,2106 @@
+{
+  "Charge": {
+    "baseline": {
+      "flash_B": 18874,
+      "ram_B": 16860,
+      "extra_flash_B": 11018,
+      "extra_ram_B": 12,
+      "startup": {
+        "frames": 50,
+        "blocks": 146,
+        "pixels": 869394,
+        "heap_B": 496,
+        "task_us": 567,
+        "draw_us": 525.7,
+        "mean_frame_us": 10.514,
+        "p95_frame_us": 11.7
+      },
+      "idle": {
+        "frames": 0,
+        "blocks": 0,
+        "pixels": 0,
+        "heap_B": 408,
+        "task_us": 12,
+        "draw_us": 0.0,
+        "mean_frame_us": null,
+        "p95_frame_us": null
+      },
+      "active": {
+        "frames": 500,
+        "blocks": 1000,
+        "pixels": 4953000,
+        "heap_B": 496,
+        "task_us": 5177,
+        "draw_us": 4939.0,
+        "mean_frame_us": 9.878,
+        "p95_frame_us": 10.8
+      },
+      "samples": [
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 146,
+            "pixels": 869394,
+            "heap_B": 496,
+            "task_us": 1249,
+            "draw_us": 1153.7,
+            "mean_frame_us": 23.074,
+            "p95_frame_us": 23.9
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 26,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 500,
+            "blocks": 1000,
+            "pixels": 4953000,
+            "heap_B": 496,
+            "task_us": 8811,
+            "draw_us": 8403.8,
+            "mean_frame_us": 16.808,
+            "p95_frame_us": 19.3
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 146,
+            "pixels": 869394,
+            "heap_B": 496,
+            "task_us": 801,
+            "draw_us": 743.0,
+            "mean_frame_us": 14.86,
+            "p95_frame_us": 15.9
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 16,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 500,
+            "blocks": 1000,
+            "pixels": 4953000,
+            "heap_B": 496,
+            "task_us": 5540,
+            "draw_us": 5288.1,
+            "mean_frame_us": 10.576,
+            "p95_frame_us": 12.5
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 146,
+            "pixels": 869394,
+            "heap_B": 496,
+            "task_us": 568,
+            "draw_us": 525.7,
+            "mean_frame_us": 10.514,
+            "p95_frame_us": 12.1
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 12,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 500,
+            "blocks": 1000,
+            "pixels": 4953000,
+            "heap_B": 496,
+            "task_us": 5075,
+            "draw_us": 4847.3,
+            "mean_frame_us": 9.695,
+            "p95_frame_us": 10.5
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 146,
+            "pixels": 869394,
+            "heap_B": 496,
+            "task_us": 564,
+            "draw_us": 523.7,
+            "mean_frame_us": 10.474,
+            "p95_frame_us": 11.4
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 11,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 500,
+            "blocks": 1000,
+            "pixels": 4953000,
+            "heap_B": 496,
+            "task_us": 5238,
+            "draw_us": 4994.1,
+            "mean_frame_us": 9.988,
+            "p95_frame_us": 11.4
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 146,
+            "pixels": 869394,
+            "heap_B": 496,
+            "task_us": 557,
+            "draw_us": 517.4,
+            "mean_frame_us": 10.348,
+            "p95_frame_us": 10.5
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 12,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 500,
+            "blocks": 1000,
+            "pixels": 4953000,
+            "heap_B": 496,
+            "task_us": 5171,
+            "draw_us": 4930.9,
+            "mean_frame_us": 9.862,
+            "p95_frame_us": 10.7
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 146,
+            "pixels": 869394,
+            "heap_B": 496,
+            "task_us": 567,
+            "draw_us": 526.4,
+            "mean_frame_us": 10.528,
+            "p95_frame_us": 11.7
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 500,
+            "blocks": 1000,
+            "pixels": 4953000,
+            "heap_B": 496,
+            "task_us": 5177,
+            "draw_us": 4939.0,
+            "mean_frame_us": 9.878,
+            "p95_frame_us": 10.8
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 146,
+            "pixels": 869394,
+            "heap_B": 496,
+            "task_us": 558,
+            "draw_us": 513.5,
+            "mean_frame_us": 10.27,
+            "p95_frame_us": 10.6
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 500,
+            "blocks": 1000,
+            "pixels": 4953000,
+            "heap_B": 496,
+            "task_us": 5121,
+            "draw_us": 4880.2,
+            "mean_frame_us": 9.76,
+            "p95_frame_us": 10.6
+          }
+        }
+      ]
+    },
+    "enhanced": {
+      "flash_B": 19164,
+      "ram_B": 16932,
+      "extra_flash_B": 11008,
+      "extra_ram_B": 12,
+      "startup": {
+        "frames": 14,
+        "blocks": 74,
+        "pixels": 512778,
+        "heap_B": 496,
+        "task_us": 213,
+        "draw_us": 189.2,
+        "mean_frame_us": 13.514,
+        "p95_frame_us": 49.5
+      },
+      "idle": {
+        "frames": 0,
+        "blocks": 0,
+        "pixels": 0,
+        "heap_B": 408,
+        "task_us": 12,
+        "draw_us": 0.0,
+        "mean_frame_us": null,
+        "p95_frame_us": null
+      },
+      "active": {
+        "frames": 175,
+        "blocks": 350,
+        "pixels": 1733550,
+        "heap_B": 496,
+        "task_us": 1916,
+        "draw_us": 1811.5,
+        "mean_frame_us": 10.351,
+        "p95_frame_us": 11.4
+      },
+      "samples": [
+        {
+          "startup": {
+            "frames": 14,
+            "blocks": 74,
+            "pixels": 512778,
+            "heap_B": 496,
+            "task_us": 219,
+            "draw_us": 192.5,
+            "mean_frame_us": 13.75,
+            "p95_frame_us": 59.0
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 175,
+            "blocks": 350,
+            "pixels": 1733550,
+            "heap_B": 496,
+            "task_us": 1907,
+            "draw_us": 1802.1,
+            "mean_frame_us": 10.298,
+            "p95_frame_us": 11.1
+          }
+        },
+        {
+          "startup": {
+            "frames": 14,
+            "blocks": 74,
+            "pixels": 512778,
+            "heap_B": 496,
+            "task_us": 209,
+            "draw_us": 185.4,
+            "mean_frame_us": 13.243,
+            "p95_frame_us": 48.6
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 14,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 175,
+            "blocks": 350,
+            "pixels": 1733550,
+            "heap_B": 496,
+            "task_us": 1933,
+            "draw_us": 1824.7,
+            "mean_frame_us": 10.427,
+            "p95_frame_us": 11.4
+          }
+        },
+        {
+          "startup": {
+            "frames": 14,
+            "blocks": 74,
+            "pixels": 512778,
+            "heap_B": 496,
+            "task_us": 205,
+            "draw_us": 182.4,
+            "mean_frame_us": 13.029,
+            "p95_frame_us": 49.8
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 11,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 175,
+            "blocks": 350,
+            "pixels": 1733550,
+            "heap_B": 496,
+            "task_us": 1916,
+            "draw_us": 1811.5,
+            "mean_frame_us": 10.351,
+            "p95_frame_us": 11.0
+          }
+        },
+        {
+          "startup": {
+            "frames": 14,
+            "blocks": 74,
+            "pixels": 512778,
+            "heap_B": 496,
+            "task_us": 213,
+            "draw_us": 189.2,
+            "mean_frame_us": 13.514,
+            "p95_frame_us": 49.5
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 12,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 175,
+            "blocks": 350,
+            "pixels": 1733550,
+            "heap_B": 496,
+            "task_us": 1969,
+            "draw_us": 1859.1,
+            "mean_frame_us": 10.623,
+            "p95_frame_us": 11.6
+          }
+        },
+        {
+          "startup": {
+            "frames": 14,
+            "blocks": 74,
+            "pixels": 512778,
+            "heap_B": 496,
+            "task_us": 219,
+            "draw_us": 194.0,
+            "mean_frame_us": 13.857,
+            "p95_frame_us": 49.5
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 15,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 175,
+            "blocks": 350,
+            "pixels": 1733550,
+            "heap_B": 496,
+            "task_us": 1911,
+            "draw_us": 1803.3,
+            "mean_frame_us": 10.305,
+            "p95_frame_us": 11.6
+          }
+        },
+        {
+          "startup": {
+            "frames": 14,
+            "blocks": 74,
+            "pixels": 512778,
+            "heap_B": 496,
+            "task_us": 216,
+            "draw_us": 190.0,
+            "mean_frame_us": 13.571,
+            "p95_frame_us": 49.5
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 11,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 175,
+            "blocks": 350,
+            "pixels": 1733550,
+            "heap_B": 496,
+            "task_us": 1888,
+            "draw_us": 1783.5,
+            "mean_frame_us": 10.191,
+            "p95_frame_us": 10.9
+          }
+        },
+        {
+          "startup": {
+            "frames": 14,
+            "blocks": 74,
+            "pixels": 512778,
+            "heap_B": 496,
+            "task_us": 206,
+            "draw_us": 182.1,
+            "mean_frame_us": 13.007,
+            "p95_frame_us": 49.6
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 408,
+            "task_us": 14,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 175,
+            "blocks": 350,
+            "pixels": 1733550,
+            "heap_B": 496,
+            "task_us": 1956,
+            "draw_us": 1848.3,
+            "mean_frame_us": 10.562,
+            "p95_frame_us": 11.7
+          }
+        }
+      ]
+    }
+  },
+  "Spinner": {
+    "baseline": {
+      "flash_B": 10734,
+      "ram_B": 16852,
+      "extra_flash_B": 2878,
+      "extra_ram_B": 4,
+      "startup": {
+        "frames": 50,
+        "blocks": 97,
+        "pixels": 610576,
+        "heap_B": 416,
+        "task_us": 126,
+        "draw_us": 96.6,
+        "mean_frame_us": 1.932,
+        "p95_frame_us": 2.1
+      },
+      "idle": {
+        "frames": 0,
+        "blocks": 0,
+        "pixels": 0,
+        "heap_B": 328,
+        "task_us": 8,
+        "draw_us": 0.0,
+        "mean_frame_us": null,
+        "p95_frame_us": null
+      },
+      "active": {
+        "frames": 495,
+        "blocks": 495,
+        "pixels": 2288880,
+        "heap_B": 416,
+        "task_us": 1039,
+        "draw_us": 907.1,
+        "mean_frame_us": 1.833,
+        "p95_frame_us": 1.9
+      },
+      "samples": [
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 97,
+            "pixels": 610576,
+            "heap_B": 416,
+            "task_us": 135,
+            "draw_us": 100.6,
+            "mean_frame_us": 2.012,
+            "p95_frame_us": 2.1
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 6,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 495,
+            "blocks": 495,
+            "pixels": 2288880,
+            "heap_B": 416,
+            "task_us": 1038,
+            "draw_us": 908.6,
+            "mean_frame_us": 1.836,
+            "p95_frame_us": 1.9
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 97,
+            "pixels": 610576,
+            "heap_B": 416,
+            "task_us": 122,
+            "draw_us": 94.3,
+            "mean_frame_us": 1.886,
+            "p95_frame_us": 1.9
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 9,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 495,
+            "blocks": 495,
+            "pixels": 2288880,
+            "heap_B": 416,
+            "task_us": 1040,
+            "draw_us": 905.4,
+            "mean_frame_us": 1.829,
+            "p95_frame_us": 1.9
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 97,
+            "pixels": 610576,
+            "heap_B": 416,
+            "task_us": 119,
+            "draw_us": 93.7,
+            "mean_frame_us": 1.874,
+            "p95_frame_us": 1.9
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 8,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 495,
+            "blocks": 495,
+            "pixels": 2288880,
+            "heap_B": 416,
+            "task_us": 1063,
+            "draw_us": 923.6,
+            "mean_frame_us": 1.866,
+            "p95_frame_us": 1.9
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 97,
+            "pixels": 610576,
+            "heap_B": 416,
+            "task_us": 144,
+            "draw_us": 116.6,
+            "mean_frame_us": 2.332,
+            "p95_frame_us": 2.1
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 6,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 495,
+            "blocks": 495,
+            "pixels": 2288880,
+            "heap_B": 416,
+            "task_us": 1037,
+            "draw_us": 906.4,
+            "mean_frame_us": 1.831,
+            "p95_frame_us": 1.9
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 97,
+            "pixels": 610576,
+            "heap_B": 416,
+            "task_us": 122,
+            "draw_us": 94.9,
+            "mean_frame_us": 1.898,
+            "p95_frame_us": 2.1
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 7,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 495,
+            "blocks": 495,
+            "pixels": 2288880,
+            "heap_B": 416,
+            "task_us": 1071,
+            "draw_us": 937.2,
+            "mean_frame_us": 1.893,
+            "p95_frame_us": 2.6
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 97,
+            "pixels": 610576,
+            "heap_B": 416,
+            "task_us": 133,
+            "draw_us": 97.2,
+            "mean_frame_us": 1.944,
+            "p95_frame_us": 2.1
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 8,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 495,
+            "blocks": 495,
+            "pixels": 2288880,
+            "heap_B": 416,
+            "task_us": 1026,
+            "draw_us": 895.4,
+            "mean_frame_us": 1.809,
+            "p95_frame_us": 1.9
+          }
+        },
+        {
+          "startup": {
+            "frames": 50,
+            "blocks": 97,
+            "pixels": 610576,
+            "heap_B": 416,
+            "task_us": 126,
+            "draw_us": 96.6,
+            "mean_frame_us": 1.932,
+            "p95_frame_us": 2.0
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 495,
+            "blocks": 495,
+            "pixels": 2288880,
+            "heap_B": 416,
+            "task_us": 1039,
+            "draw_us": 907.1,
+            "mean_frame_us": 1.833,
+            "p95_frame_us": 1.9
+          }
+        }
+      ]
+    },
+    "enhanced": {
+      "flash_B": 11010,
+      "ram_B": 16924,
+      "extra_flash_B": 2854,
+      "extra_ram_B": 4,
+      "startup": {
+        "frames": 13,
+        "blocks": 60,
+        "pixels": 439488,
+        "heap_B": 416,
+        "task_us": 52,
+        "draw_us": 29.0,
+        "mean_frame_us": 2.231,
+        "p95_frame_us": 6.4
+      },
+      "idle": {
+        "frames": 0,
+        "blocks": 0,
+        "pixels": 0,
+        "heap_B": 328,
+        "task_us": 9,
+        "draw_us": 0.0,
+        "mean_frame_us": null,
+        "p95_frame_us": null
+      },
+      "active": {
+        "frames": 125,
+        "blocks": 125,
+        "pixels": 578000,
+        "heap_B": 416,
+        "task_us": 276,
+        "draw_us": 234.1,
+        "mean_frame_us": 1.873,
+        "p95_frame_us": 1.9
+      },
+      "samples": [
+        {
+          "startup": {
+            "frames": 13,
+            "blocks": 60,
+            "pixels": 439488,
+            "heap_B": 416,
+            "task_us": 54,
+            "draw_us": 29.0,
+            "mean_frame_us": 2.231,
+            "p95_frame_us": 6.9
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 15,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 125,
+            "blocks": 125,
+            "pixels": 578000,
+            "heap_B": 416,
+            "task_us": 272,
+            "draw_us": 229.8,
+            "mean_frame_us": 1.838,
+            "p95_frame_us": 1.9
+          }
+        },
+        {
+          "startup": {
+            "frames": 13,
+            "blocks": 60,
+            "pixels": 439488,
+            "heap_B": 416,
+            "task_us": 47,
+            "draw_us": 27.9,
+            "mean_frame_us": 2.146,
+            "p95_frame_us": 5.9
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 8,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 125,
+            "blocks": 125,
+            "pixels": 578000,
+            "heap_B": 416,
+            "task_us": 269,
+            "draw_us": 229.6,
+            "mean_frame_us": 1.837,
+            "p95_frame_us": 1.9
+          }
+        },
+        {
+          "startup": {
+            "frames": 13,
+            "blocks": 60,
+            "pixels": 439488,
+            "heap_B": 416,
+            "task_us": 49,
+            "draw_us": 28.7,
+            "mean_frame_us": 2.208,
+            "p95_frame_us": 6.4
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 9,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 125,
+            "blocks": 125,
+            "pixels": 578000,
+            "heap_B": 416,
+            "task_us": 271,
+            "draw_us": 229.7,
+            "mean_frame_us": 1.838,
+            "p95_frame_us": 1.9
+          }
+        },
+        {
+          "startup": {
+            "frames": 13,
+            "blocks": 60,
+            "pixels": 439488,
+            "heap_B": 416,
+            "task_us": 52,
+            "draw_us": 30.5,
+            "mean_frame_us": 2.346,
+            "p95_frame_us": 6.4
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 9,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 125,
+            "blocks": 125,
+            "pixels": 578000,
+            "heap_B": 416,
+            "task_us": 301,
+            "draw_us": 257.0,
+            "mean_frame_us": 2.056,
+            "p95_frame_us": 2.3
+          }
+        },
+        {
+          "startup": {
+            "frames": 13,
+            "blocks": 60,
+            "pixels": 439488,
+            "heap_B": 416,
+            "task_us": 56,
+            "draw_us": 32.7,
+            "mean_frame_us": 2.515,
+            "p95_frame_us": 7.0
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 125,
+            "blocks": 125,
+            "pixels": 578000,
+            "heap_B": 416,
+            "task_us": 321,
+            "draw_us": 271.8,
+            "mean_frame_us": 2.174,
+            "p95_frame_us": 2.2
+          }
+        },
+        {
+          "startup": {
+            "frames": 13,
+            "blocks": 60,
+            "pixels": 439488,
+            "heap_B": 416,
+            "task_us": 63,
+            "draw_us": 36.5,
+            "mean_frame_us": 2.808,
+            "p95_frame_us": 6.5
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 9,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 125,
+            "blocks": 125,
+            "pixels": 578000,
+            "heap_B": 416,
+            "task_us": 297,
+            "draw_us": 248.0,
+            "mean_frame_us": 1.984,
+            "p95_frame_us": 2.3
+          }
+        },
+        {
+          "startup": {
+            "frames": 13,
+            "blocks": 60,
+            "pixels": 439488,
+            "heap_B": 416,
+            "task_us": 49,
+            "draw_us": 28.1,
+            "mean_frame_us": 2.162,
+            "p95_frame_us": 5.8
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 328,
+            "task_us": 6,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 125,
+            "blocks": 125,
+            "pixels": 578000,
+            "heap_B": 416,
+            "task_us": 276,
+            "draw_us": 234.1,
+            "mean_frame_us": 1.873,
+            "p95_frame_us": 1.9
+          }
+        }
+      ]
+    }
+  },
+  "Menu": {
+    "baseline": {
+      "flash_B": 20328,
+      "ram_B": 16852,
+      "extra_flash_B": 12472,
+      "extra_ram_B": 4,
+      "startup": {
+        "frames": 24,
+        "blocks": 255,
+        "pixels": 1824996,
+        "heap_B": 608,
+        "task_us": 4879,
+        "draw_us": 287.8,
+        "mean_frame_us": 11.992,
+        "p95_frame_us": 14.9
+      },
+      "idle": {
+        "frames": 0,
+        "blocks": 0,
+        "pixels": 0,
+        "heap_B": 608,
+        "task_us": 10,
+        "draw_us": 0.0,
+        "mean_frame_us": null,
+        "p95_frame_us": null
+      },
+      "active": {
+        "frames": 230,
+        "blocks": 2070,
+        "pixels": 14409960,
+        "heap_B": 608,
+        "task_us": 42279,
+        "draw_us": 5724.0,
+        "mean_frame_us": 24.887,
+        "p95_frame_us": 39.5
+      },
+      "samples": [
+        {
+          "startup": {
+            "frames": 24,
+            "blocks": 255,
+            "pixels": 1824996,
+            "heap_B": 608,
+            "task_us": 4846,
+            "draw_us": 280.7,
+            "mean_frame_us": 11.696,
+            "p95_frame_us": 14.1
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 230,
+            "blocks": 2070,
+            "pixels": 14409960,
+            "heap_B": 608,
+            "task_us": 38984,
+            "draw_us": 5059.8,
+            "mean_frame_us": 21.999,
+            "p95_frame_us": 25.6
+          }
+        },
+        {
+          "startup": {
+            "frames": 24,
+            "blocks": 255,
+            "pixels": 1824996,
+            "heap_B": 608,
+            "task_us": 4768,
+            "draw_us": 276.1,
+            "mean_frame_us": 11.504,
+            "p95_frame_us": 13.9
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 9,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 230,
+            "blocks": 2070,
+            "pixels": 14409960,
+            "heap_B": 608,
+            "task_us": 43071,
+            "draw_us": 5824.6,
+            "mean_frame_us": 25.324,
+            "p95_frame_us": 45.1
+          }
+        },
+        {
+          "startup": {
+            "frames": 24,
+            "blocks": 255,
+            "pixels": 1824996,
+            "heap_B": 608,
+            "task_us": 4787,
+            "draw_us": 278.6,
+            "mean_frame_us": 11.608,
+            "p95_frame_us": 15.6
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 8,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 230,
+            "blocks": 2070,
+            "pixels": 14409960,
+            "heap_B": 608,
+            "task_us": 39554,
+            "draw_us": 5003.5,
+            "mean_frame_us": 21.754,
+            "p95_frame_us": 25.7
+          }
+        },
+        {
+          "startup": {
+            "frames": 24,
+            "blocks": 255,
+            "pixels": 1824996,
+            "heap_B": 608,
+            "task_us": 4879,
+            "draw_us": 292.6,
+            "mean_frame_us": 12.192,
+            "p95_frame_us": 14.1
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 8,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 230,
+            "blocks": 2070,
+            "pixels": 14409960,
+            "heap_B": 608,
+            "task_us": 42279,
+            "draw_us": 5724.0,
+            "mean_frame_us": 24.887,
+            "p95_frame_us": 39.5
+          }
+        },
+        {
+          "startup": {
+            "frames": 24,
+            "blocks": 255,
+            "pixels": 1824996,
+            "heap_B": 608,
+            "task_us": 6303,
+            "draw_us": 422.5,
+            "mean_frame_us": 17.604,
+            "p95_frame_us": 25.0
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 13,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 230,
+            "blocks": 2070,
+            "pixels": 14409960,
+            "heap_B": 608,
+            "task_us": 44568,
+            "draw_us": 6180.9,
+            "mean_frame_us": 26.873,
+            "p95_frame_us": 44.4
+          }
+        },
+        {
+          "startup": {
+            "frames": 24,
+            "blocks": 255,
+            "pixels": 1824996,
+            "heap_B": 608,
+            "task_us": 6760,
+            "draw_us": 438.1,
+            "mean_frame_us": 18.254,
+            "p95_frame_us": 25.5
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 11,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 230,
+            "blocks": 2070,
+            "pixels": 14409960,
+            "heap_B": 608,
+            "task_us": 55358,
+            "draw_us": 7983.7,
+            "mean_frame_us": 34.712,
+            "p95_frame_us": 51.5
+          }
+        },
+        {
+          "startup": {
+            "frames": 24,
+            "blocks": 255,
+            "pixels": 1824996,
+            "heap_B": 608,
+            "task_us": 4968,
+            "draw_us": 287.8,
+            "mean_frame_us": 11.992,
+            "p95_frame_us": 14.9
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 13,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 230,
+            "blocks": 2070,
+            "pixels": 14409960,
+            "heap_B": 608,
+            "task_us": 40334,
+            "draw_us": 5275.9,
+            "mean_frame_us": 22.939,
+            "p95_frame_us": 27.8
+          }
+        }
+      ]
+    },
+    "enhanced": {
+      "flash_B": 20632,
+      "ram_B": 16924,
+      "extra_flash_B": 12476,
+      "extra_ram_B": 4,
+      "startup": {
+        "frames": 7,
+        "blocks": 102,
+        "pixels": 759912,
+        "heap_B": 608,
+        "task_us": 2361,
+        "draw_us": 99.8,
+        "mean_frame_us": 14.257,
+        "p95_frame_us": 22.4
+      },
+      "idle": {
+        "frames": 0,
+        "blocks": 0,
+        "pixels": 0,
+        "heap_B": 608,
+        "task_us": 9,
+        "draw_us": 0.0,
+        "mean_frame_us": null,
+        "p95_frame_us": null
+      },
+      "active": {
+        "frames": 70,
+        "blocks": 630,
+        "pixels": 4385640,
+        "heap_B": 608,
+        "task_us": 12055,
+        "draw_us": 1490.8,
+        "mean_frame_us": 21.297,
+        "p95_frame_us": 26.8
+      },
+      "samples": [
+        {
+          "startup": {
+            "frames": 7,
+            "blocks": 102,
+            "pixels": 759912,
+            "heap_B": 608,
+            "task_us": 2453,
+            "draw_us": 108.9,
+            "mean_frame_us": 15.557,
+            "p95_frame_us": 26.2
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 8,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 70,
+            "blocks": 630,
+            "pixels": 4385640,
+            "heap_B": 608,
+            "task_us": 17437,
+            "draw_us": 2250.4,
+            "mean_frame_us": 32.149,
+            "p95_frame_us": 49.7
+          }
+        },
+        {
+          "startup": {
+            "frames": 7,
+            "blocks": 102,
+            "pixels": 759912,
+            "heap_B": 608,
+            "task_us": 2361,
+            "draw_us": 99.8,
+            "mean_frame_us": 14.257,
+            "p95_frame_us": 22.5
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 70,
+            "blocks": 630,
+            "pixels": 4385640,
+            "heap_B": 608,
+            "task_us": 12055,
+            "draw_us": 1448.8,
+            "mean_frame_us": 20.697,
+            "p95_frame_us": 25.9
+          }
+        },
+        {
+          "startup": {
+            "frames": 7,
+            "blocks": 102,
+            "pixels": 759912,
+            "heap_B": 608,
+            "task_us": 2339,
+            "draw_us": 96.1,
+            "mean_frame_us": 13.729,
+            "p95_frame_us": 22.1
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 8,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 70,
+            "blocks": 630,
+            "pixels": 4385640,
+            "heap_B": 608,
+            "task_us": 11718,
+            "draw_us": 1436.2,
+            "mean_frame_us": 20.517,
+            "p95_frame_us": 26.2
+          }
+        },
+        {
+          "startup": {
+            "frames": 7,
+            "blocks": 102,
+            "pixels": 759912,
+            "heap_B": 608,
+            "task_us": 2248,
+            "draw_us": 98.2,
+            "mean_frame_us": 14.029,
+            "p95_frame_us": 21.8
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 70,
+            "blocks": 630,
+            "pixels": 4385640,
+            "heap_B": 608,
+            "task_us": 11982,
+            "draw_us": 1489.3,
+            "mean_frame_us": 21.276,
+            "p95_frame_us": 26.8
+          }
+        },
+        {
+          "startup": {
+            "frames": 7,
+            "blocks": 102,
+            "pixels": 759912,
+            "heap_B": 608,
+            "task_us": 2283,
+            "draw_us": 99.3,
+            "mean_frame_us": 14.186,
+            "p95_frame_us": 23.3
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 8,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 70,
+            "blocks": 630,
+            "pixels": 4385640,
+            "heap_B": 608,
+            "task_us": 11964,
+            "draw_us": 1490.8,
+            "mean_frame_us": 21.297,
+            "p95_frame_us": 26.7
+          }
+        },
+        {
+          "startup": {
+            "frames": 7,
+            "blocks": 102,
+            "pixels": 759912,
+            "heap_B": 608,
+            "task_us": 2439,
+            "draw_us": 100.9,
+            "mean_frame_us": 14.414,
+            "p95_frame_us": 22.3
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 9,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 70,
+            "blocks": 630,
+            "pixels": 4385640,
+            "heap_B": 608,
+            "task_us": 13263,
+            "draw_us": 1696.2,
+            "mean_frame_us": 24.231,
+            "p95_frame_us": 41.6
+          }
+        },
+        {
+          "startup": {
+            "frames": 7,
+            "blocks": 102,
+            "pixels": 759912,
+            "heap_B": 608,
+            "task_us": 2454,
+            "draw_us": 102.7,
+            "mean_frame_us": 14.671,
+            "p95_frame_us": 22.4
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 608,
+            "task_us": 16,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 70,
+            "blocks": 630,
+            "pixels": 4385640,
+            "heap_B": 608,
+            "task_us": 14970,
+            "draw_us": 2041.1,
+            "mean_frame_us": 29.159,
+            "p95_frame_us": 48.4
+          }
+        }
+      ]
+    }
+  },
+  "DigitalClock": {
+    "baseline": {
+      "flash_B": 20508,
+      "ram_B": 16852,
+      "extra_flash_B": 12652,
+      "extra_ram_B": 4,
+      "startup": {
+        "frames": 31,
+        "blocks": 108,
+        "pixels": 801600,
+        "heap_B": 352,
+        "task_us": 1032,
+        "draw_us": 982.6,
+        "mean_frame_us": 31.697,
+        "p95_frame_us": 51.7
+      },
+      "idle": {
+        "frames": 0,
+        "blocks": 0,
+        "pixels": 0,
+        "heap_B": 352,
+        "task_us": 11,
+        "draw_us": 0.0,
+        "mean_frame_us": null,
+        "p95_frame_us": null
+      },
+      "active": {
+        "frames": 155,
+        "blocks": 310,
+        "pixels": 2157600,
+        "heap_B": 352,
+        "task_us": 4755,
+        "draw_us": 4580.1,
+        "mean_frame_us": 29.549,
+        "p95_frame_us": 43.3
+      },
+      "samples": [
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 1313,
+            "draw_us": 1230.6,
+            "mean_frame_us": 39.697,
+            "p95_frame_us": 52.6
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 9,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 5349,
+            "draw_us": 5189.9,
+            "mean_frame_us": 33.483,
+            "p95_frame_us": 47.3
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 1002,
+            "draw_us": 951.2,
+            "mean_frame_us": 30.684,
+            "p95_frame_us": 60.2
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 3841,
+            "draw_us": 3723.5,
+            "mean_frame_us": 24.023,
+            "p95_frame_us": 35.4
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 1040,
+            "draw_us": 982.6,
+            "mean_frame_us": 31.697,
+            "p95_frame_us": 51.7
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 11,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 5208,
+            "draw_us": 5039.3,
+            "mean_frame_us": 32.512,
+            "p95_frame_us": 43.3
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 997,
+            "draw_us": 953.7,
+            "mean_frame_us": 30.765,
+            "p95_frame_us": 43.7
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 11,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 4595,
+            "draw_us": 4449.0,
+            "mean_frame_us": 28.703,
+            "p95_frame_us": 39.7
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 1419,
+            "draw_us": 1355.7,
+            "mean_frame_us": 43.732,
+            "p95_frame_us": 53.6
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 12,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 4755,
+            "draw_us": 4580.1,
+            "mean_frame_us": 29.549,
+            "p95_frame_us": 43.6
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 1032,
+            "draw_us": 984.0,
+            "mean_frame_us": 31.742,
+            "p95_frame_us": 49.1
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 12,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 5538,
+            "draw_us": 5366.2,
+            "mean_frame_us": 34.621,
+            "p95_frame_us": 44.4
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 820,
+            "draw_us": 778.7,
+            "mean_frame_us": 25.119,
+            "p95_frame_us": 27.7
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 9,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 3973,
+            "draw_us": 3845.9,
+            "mean_frame_us": 24.812,
+            "p95_frame_us": 40.5
+          }
+        }
+      ]
+    },
+    "enhanced": {
+      "flash_B": 20740,
+      "ram_B": 16924,
+      "extra_flash_B": 12584,
+      "extra_ram_B": 4,
+      "startup": {
+        "frames": 31,
+        "blocks": 108,
+        "pixels": 801600,
+        "heap_B": 352,
+        "task_us": 881,
+        "draw_us": 840.0,
+        "mean_frame_us": 27.097,
+        "p95_frame_us": 43.9
+      },
+      "idle": {
+        "frames": 0,
+        "blocks": 0,
+        "pixels": 0,
+        "heap_B": 352,
+        "task_us": 10,
+        "draw_us": 0.0,
+        "mean_frame_us": null,
+        "p95_frame_us": null
+      },
+      "active": {
+        "frames": 155,
+        "blocks": 310,
+        "pixels": 2157600,
+        "heap_B": 352,
+        "task_us": 3755,
+        "draw_us": 3635.9,
+        "mean_frame_us": 23.457,
+        "p95_frame_us": 34.1
+      },
+      "samples": [
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 1135,
+            "draw_us": 1067.5,
+            "mean_frame_us": 34.435,
+            "p95_frame_us": 43.9
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 14,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 4348,
+            "draw_us": 4200.3,
+            "mean_frame_us": 27.099,
+            "p95_frame_us": 38.2
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 999,
+            "draw_us": 950.5,
+            "mean_frame_us": 30.661,
+            "p95_frame_us": 38.4
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 11,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 5192,
+            "draw_us": 4911.4,
+            "mean_frame_us": 31.686,
+            "p95_frame_us": 40.7
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 1003,
+            "draw_us": 957.4,
+            "mean_frame_us": 30.884,
+            "p95_frame_us": 47.8
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 9,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 3755,
+            "draw_us": 3635.9,
+            "mean_frame_us": 23.457,
+            "p95_frame_us": 34.1
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 852,
+            "draw_us": 811.6,
+            "mean_frame_us": 26.181,
+            "p95_frame_us": 45.7
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 4267,
+            "draw_us": 4129.3,
+            "mean_frame_us": 26.641,
+            "p95_frame_us": 35.0
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 881,
+            "draw_us": 840.0,
+            "mean_frame_us": 27.097,
+            "p95_frame_us": 48.7
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 10,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 3591,
+            "draw_us": 3474.3,
+            "mean_frame_us": 22.415,
+            "p95_frame_us": 31.0
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 788,
+            "draw_us": 751.1,
+            "mean_frame_us": 24.229,
+            "p95_frame_us": 26.7
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 9,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 3369,
+            "draw_us": 3264.8,
+            "mean_frame_us": 21.063,
+            "p95_frame_us": 22.7
+          }
+        },
+        {
+          "startup": {
+            "frames": 31,
+            "blocks": 108,
+            "pixels": 801600,
+            "heap_B": 352,
+            "task_us": 762,
+            "draw_us": 725.4,
+            "mean_frame_us": 23.4,
+            "p95_frame_us": 27.2
+          },
+          "idle": {
+            "frames": 0,
+            "blocks": 0,
+            "pixels": 0,
+            "heap_B": 352,
+            "task_us": 8,
+            "draw_us": 0.0,
+            "mean_frame_us": null,
+            "p95_frame_us": null
+          },
+          "active": {
+            "frames": 155,
+            "blocks": 310,
+            "pixels": 2157600,
+            "heap_B": 352,
+            "task_us": 3457,
+            "draw_us": 3350.6,
+            "mean_frame_us": 21.617,
+            "p95_frame_us": 31.3
+          }
+        }
+      ]
+    }
+  }
+}

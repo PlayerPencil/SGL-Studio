@@ -5,7 +5,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>0.1.2</Version>
+    <Version>0.1.3</Version>
   </PropertyGroup>
   <!-- Explicit allowlist. Never expose arbitrary files from a user workspace. -->
   <ItemGroup>
@@ -14,6 +14,7 @@
     <EmbeddedResource Include="../../skills/sgl-studio/assets/TaskLab/project.xml" LogicalName="guide/skills/sgl-studio/assets/TaskLab/project.xml" />
     <EmbeddedResource Include="../../skills/sgl-studio/assets/TaskLabAll/project.xml" LogicalName="guide/skills/sgl-studio/assets/TaskLabAll/project.xml" />
     <EmbeddedResource Include="../../skills/sgl-studio/references/cli.md" LogicalName="guide/skills/sgl-studio/references/cli.md" />
+    <EmbeddedResource Include="../../skills/sgl-studio/references/component-design.md" LogicalName="guide/skills/sgl-studio/references/component-design.md" />
     <EmbeddedResource Include="../../skills/sgl-studio/references/design.md" LogicalName="guide/skills/sgl-studio/references/design.md" />
     <EmbeddedResource Include="../../skills/sgl-studio/references/desktop.md" LogicalName="guide/skills/sgl-studio/references/desktop.md" />
     <EmbeddedResource Include="../../skills/sgl-studio/references/device.md" LogicalName="guide/skills/sgl-studio/references/device.md" />
@@ -66,6 +67,7 @@
     <EmbeddedResource Include="../../samples/Components/BatteryCell.xml" LogicalName="guide/samples/Components/BatteryCell.xml" />
     <EmbeddedResource Include="../../samples/Components/home.xml" LogicalName="guide/samples/Components/home.xml" />
     <EmbeddedResource Include="../../samples/Components/project.xml" LogicalName="guide/samples/Components/project.xml" />
+    <EmbeddedResource Include="../../samples/BatteryCard/project.xml" LogicalName="guide/samples/BatteryCard/project.xml" />
     <EmbeddedResource Include="../../samples/Counter/project.xml" LogicalName="guide/samples/Counter/project.xml" />
     <EmbeddedResource Include="../../samples/Helio/project.xml" LogicalName="guide/samples/Helio/project.xml" />
     <EmbeddedResource Include="../../samples/ModernKit/project.xml" LogicalName="guide/samples/ModernKit/project.xml" />

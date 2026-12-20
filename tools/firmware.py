@@ -19,7 +19,6 @@ def write(path, text):
 
 def export(args):
     root = args.generated.resolve()
-    source = args.sgl_source.resolve()
     ui = (root / "ui.c").read_text(encoding="utf-8-sig")
     header = (root / "ui.h").read_text(encoding="utf-8-sig")
     size = dict(re.findall(r"^#define UI_(WIDTH|HEIGHT) (\d+)", header, re.M))
@@ -28,6 +27,7 @@ def export(args):
     width, height = int(size["WIDTH"]), int(size["HEIGHT"])
     cfg = root / "hardware.json"
     profile = json.loads(cfg.read_text(encoding="utf-8-sig")) if cfg.is_file() else {}
+    source=(args.sgl_source or (TOOLS.parent/"engine/source" if profile.get("engine")=="studio" else DEFAULT_SGL)).resolve()
     depth = int(profile.get("colorDepth", 16))
     angle = int(profile.get("rotation", 0))
     swap = int(profile.get("swap", False))
@@ -67,6 +67,16 @@ def export(args):
         files.append("user/ui_events.c")
     out = root / "integration"
     out.mkdir(exist_ok=True)
+    transfer=profile.get("transfer","driver")
+    if transfer not in ("driver","async565") or (transfer=="async565") != ("#define UI_TRANSFER_ASYNC565 1" in header):
+        raise ValueError("Transfer profile mismatch. Regenerate the project.")
+    if transfer == "async565":
+        if depth != 16 or any(f"#define {macro} {int(profile.get(key,0))}u" not in header for key,macro in (("dmaMinPixels","UI_DMA_MIN_PIXELS"),("dmaTimeoutMs","UI_DMA_TIMEOUT_MS"))):
+            raise ValueError("Transfer profile mismatch. Regenerate the project.")
+        write(out/"studio_display.h",(TOOLS/"studio_display.h").read_text(encoding="utf8"))
+    port = TOOLS / "studio_port.h"
+    if port.exists():
+        write(out / "studio_port.h", port.read_text(encoding="utf-8"))
     try:
         sgl_path = Path(os.path.relpath(source, out)).as_posix()
     except ValueError:  # Different Windows drive
@@ -119,6 +129,7 @@ target_include_directories(sgl_studio_ui BEFORE PUBLIC
              "boundTextBytes": sum(map(int, re.findall(r"^static char text_\w+\[(\d+)\];", ui, re.M))),
              "builtInFonts": [name for name, value in fonts.items() if value],
              "sourceCount": len(file_list)}
+    stats["backFrameBytes"] = width*height*2 if profile.get("transfer")=="async565" else 0
     stats["partialRamBytes"] = sum(stats[k] for k in ("frameBufferBytes", "heapBytes", "boundTextBytes", "chartBytes"))
     write(out / "budget.json", json.dumps(stats, indent=2) + "\n")
     return stats
@@ -189,7 +200,7 @@ def main():
     commands = parser.add_subparsers(dest="action", required=True)
     pack = commands.add_parser("export")
     pack.add_argument("generated", type=Path)
-    pack.add_argument("--sgl-source", type=Path, default=DEFAULT_SGL)
+    pack.add_argument("--sgl-source", type=Path)
     pack.add_argument("--lines", type=int)
     pack.add_argument("--buffers", type=int, choices=(1, 2))
     pack.add_argument("--heap", type=int)

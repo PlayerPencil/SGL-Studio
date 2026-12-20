@@ -208,11 +208,15 @@
 <TabView id="tab" x="502" y="195" width="254" height="130" items="Eco|Normal|Boost" bind="level" mode="TwoWay" font="consolas14" color="#E3EDFA" />
 ~~~
 
-## ViewList · 视图列表
+## ViewList · 虚拟列表
 
-容器与导航，参考尺寸 234 × 144。无直接值绑定。
+容器与导航，参考尺寸 234 × 144。可使用 int32 变量双向绑定选中下标。第一行下标为 0，建议把变量范围设为 0 至总数减 1。按键操作指定 focusOrder，进入编辑后旋转 EC11 逐行选择，退出编辑后可切换焦点。
 
-属性候选 items、font、color、bg、radius。
+属性候选 items、itemCount、rowHeight、font、color、bg、selectedColor、radius、value、bind、mode、focusOrder。静态 items 使用竖线分隔，每项最多 63 个 UTF-8 字节。编号模式仅填 itemCount，按需生成 Item 0、Item 1 等文本。两种模式不能混用，上限均为 65535 条。静态内容占用 Flash，运行时只缓存可见窗口和预取行。未指定 rowHeight 时 SGL 行高为 40 像素，行间距 2 像素。
+
+~~~xml
+<ViewList id="records" x="0" y="0" width="300" height="202" rowHeight="38" itemCount="2000" bind="selected" mode="TwoWay" focusOrder="1" selectedColor="#26556B" />
+~~~
 
 图鉴页 documents，原元素无子节点。
 

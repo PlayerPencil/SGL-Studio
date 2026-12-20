@@ -7,7 +7,7 @@ namespace SglStudio;
 
 internal static class PictureEncoder
 {
-    internal record Packed(string Format,byte[] Data,int RawBytes);
+    internal record Packed(string Format,byte[] Data,int RawBytes,int Tint=0);
     // WIC returns individual GIF patches. Respect the logical screen and disposal modes.
     internal static IEnumerable<BitmapSource> Frames(BitmapDecoder decoder){
         if(decoder is not GifBitmapDecoder){yield return decoder.Frames[0];yield break;}
@@ -42,7 +42,7 @@ internal static class PictureEncoder
         output.WriteByte((byte)(value>>8));
     }
 
-    internal static Packed Encode(BitmapSource source,XElement asset,string use,int depth)
+    internal static Packed Encode(BitmapSource source,XElement asset,string use,int depth,byte[]? keyFrame=null)
     {
         int w=source.PixelWidth,h=source.PixelHeight;
         var pixels=new byte[checked(w*h*4)];
@@ -51,6 +51,23 @@ internal static class PictureEncoder
         bool transparent=false;
         for(int i=3;i<pixels.Length;i+=4)if(pixels[i]<255){transparent=true;break;}
         if(fmt=="auto")fmt=transparent?"ARGB8888":"RGB565";
+        if(fmt=="A4"||codec is "rowRle" or "rowQoi" or "delta"){
+            if(use!="Image"||depth!=16)throw new InvalidDataException("增强图片编码仅支持 16 位显示上的 Image 控件");
+            if(fmt=="A4"){
+                var mask=new byte[(w*h+1)/2];
+                int tint=0,opacity=-1;
+                for(int p=0;p<w*h;p++){
+                    int i=p*4,a=pixels[i+3];
+                    mask[p/2]|=(byte)(((a+8)/17)<<((p&1)*4));
+                    if(a>opacity){
+                        opacity=a;
+                        tint=((pixels[i+2]>>3)<<11)|((pixels[i+1]>>2)<<5)|(pixels[i]>>3);
+                    }
+                }
+                return new("A4",mask,pixels.Length,tint);
+            }
+            if(fmt!="RGB565")throw new InvalidDataException("分行编码不能保留透明通道，请使用不透明图片或显式选择 RGB565");
+        }
         if(use=="native"){
             // SGL's background draw routines cast the buffer directly to sgl_color_t.
             fmt=depth switch{8=>"RGB332",16=>"RGB565",24=>"RGB888",_=>"ARGB8888"};codec="none";
@@ -76,6 +93,32 @@ internal static class PictureEncoder
             }
         }
         byte[] raw=buffer.ToArray();
+        if(codec=="rowRle"){
+            using var rows=new MemoryStream();
+            rows.SetLength(4*(h+1));
+            rows.Position=rows.Length;
+            for(int y=0;y<h;y++){
+                BinaryPrimitives.WriteInt32LittleEndian(rows.GetBuffer().AsSpan(4*y),(int)rows.Position);
+                rows.Write(Rle(raw.AsSpan(2*w*y,2*w).ToArray(),2,fmt));
+            }
+            BinaryPrimitives.WriteInt32LittleEndian(rows.GetBuffer().AsSpan(4*h),(int)rows.Position);
+            return new("ROW_RLE",rows.ToArray(),raw.Length);
+        }
+        if(codec is "rowQoi" or "delta"){
+            var rows=Qoi(raw,w,h,true)!;
+            if(keyFrame!=null){
+                using var delta=new MemoryStream();
+                delta.Write(rows,0,4*(h+1));
+                for(int y=0;y<h;y++){
+                    BinaryPrimitives.WriteInt32LittleEndian(delta.GetBuffer().AsSpan(4*y),(int)delta.Position);
+                    var row=Row(rows,y);
+                    if(!row.SequenceEqual(Row(keyFrame,y)))delta.Write(row);
+                }
+                BinaryPrimitives.WriteInt32LittleEndian(delta.GetBuffer().AsSpan(4*h),(int)delta.Position);
+                return new("DELTA_QOI",delta.ToArray(),raw.Length);
+            }
+            return new("ROW_QOI",rows,raw.Length);
+        }
         if(use=="UnzipImage")return new("UNZIP",Unzip(raw,w),raw.Length);
         Packed best=new(fmt,raw,raw.Length);
         if((codec is "auto" or "rle")&&fmt!="ARGB8565"){
@@ -104,7 +147,12 @@ internal static class PictureEncoder
     }
 
     // The SGL QOI stream has no standard qoif header. Each row starts from black.
-    static byte[]? Qoi(byte[] pixels,int width,int height){
+    static ReadOnlySpan<byte> Row(byte[] data,int y){
+        int begin=BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(y*4));
+        int end=BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(y*4+4));
+        return data.AsSpan(begin,end-begin);
+    }
+    static byte[]? Qoi(byte[] pixels,int width,int height,bool indexed=false){
         using var stream=new MemoryStream();
         int[] offsets=new int[height];
         int Pixel(int p)=>BinaryPrimitives.ReadUInt16LittleEndian(pixels.AsSpan(p*2));
@@ -128,6 +176,14 @@ internal static class PictureEncoder
                 }
                 prev=pix;x++;
             }
+        }
+        if(indexed){
+            int size=4*(height+1);
+            byte[] rows=new byte[size+stream.Length];
+            for(int y=0;y<=height;y++)
+                BinaryPrimitives.WriteInt32LittleEndian(rows.AsSpan(4*y),size+(y==height?(int)stream.Length:offsets[y]));
+            stream.GetBuffer().AsSpan(0,(int)stream.Length).CopyTo(rows.AsSpan(size));
+            return rows;
         }
         int small=offsets.Count(i=>i<=ushort.MaxValue),large=height-small;
         int indexSize=small*2+large*3;

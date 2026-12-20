@@ -28,7 +28,7 @@ description: 当用户要使用 SGL Studio 上位机设计嵌入式界面、修�
 | 任务 | 先读 | 可观察的完成条件 |
 |---|---|---|
 | 安装、打开、另存、找面板、快捷键、手工改界面 | [桌面操作](references/desktop.md) | 文件路径、当前页、选中控件和未保存状态明确 |
-| AI 直接改正在打开的界面、查询接口 | [29 个 MCP 工具与调用实例](references/mcp.md) | 当前文档回读、画布状态、正确版本 |
+| AI 直接改正在打开的界面、查询接口 | [MCP 工具与调用实例](references/mcp.md) | 当前文档回读、画布状态、正确版本、performance_report 性能快照 |
 | 新建工程、数据绑定、数组、表达式、事件、计时与页面调度 | [XML 编写与行为](references/xml.md) | 校验通过，输入后变量、显示、导航符合预期 |
 | 查具体控件的属性和 XML 实例 | [69 类控件索引](references/widgets.md) | 按标签搜索一节，再查原示例依赖 |
 | 视觉、主题、组件、布局、图表、字体、图片 | [设计与资源](references/design.md) | 原生预览无裁切、缺字和状态歧义 |
@@ -60,3 +60,11 @@ py .\skills\sgl-studio\scripts\verify.py demo --render
 ## 修改时的最短可靠流程
 
 读取 → 记录目标与原值 → 做最小修改 → 校验或回读 → 交互测试 → 需要时生成和交付。批量改动先组装候选 XML，验证后一次应用。任何一步失败先查原因，特别是保存、生成和烧录超时不能盲目重试。报告中给出实际工程路径、做了什么、是否保存、怎样验证、输出位置和没有验证的部分。
+
+## 内核与移植
+
+开始时读取当前 Display 的 engine、exportMode。旧项目缺省 official、ui，新项目可选 studio、full。ui 生成界面与资源，full 附带自包含引擎，engine 仅输出引擎和通用移植接口。三种模式都不生成 BSP。按 code_generate 返回的 path 定位结果，勿硬编码 generated。用户要求仅移植底层时选择 engine。读取现有性能快照使用 performance_report。需要主动测量时对原生页面调用 performance_capture，对已指定且获准使用的串口调用 performance_board。
+
+## 组件设计与工程主题
+
+涉及制作组件、修改模板、参数、组件包、日夜切换时，先读 [组件设计](references/component-design.md)，再用 component_catalog 检查实例。

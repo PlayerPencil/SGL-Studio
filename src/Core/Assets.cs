@@ -29,10 +29,12 @@ internal static class Assets
         var images=new List<object>();
         var external=new StringBuilder();
         body.AppendLine("#if defined(__GNUC__) || defined(__clang__)\n#define SGLS_ALIGNED __attribute__((aligned(4)))\n#else\n#define SGLS_ALIGNED\n#endif");
-        string Bitmap(string name,byte[] data,bool outside=false)
+        var advanced=new List<string>();
+        var keysBySize=new Dictionary<(int,int,bool),(byte[]? Data,int Index)>();
+        string Bitmap(string name,byte[] data,bool outside=false,string format="font")
         {
             var key=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data));
-            var signature=(outside?"ext":"int")+key;
+            var signature=(outside?"ext":"int")+format+":"+key;
             if(hashes.TryGetValue(signature,out string? prev)){
                 manifest.Add(new{name,alias=prev});return prev;
             }
@@ -105,7 +107,7 @@ internal static class Assets
                             scaled=new TransformedBitmap(frameSource,new ScaleTransform((double)width/frameSource.PixelWidth,(double)height/frameSource.PixelHeight));
                         var packed=PictureEncoder.Encode(scaled,image,use,depth);
                         bool offchip=(string?)image.Attribute("storage")=="external";
-                        var ptr=Bitmap($"{symbol}_frame_{index}",packed.Data,offchip);
+                        var ptr=Bitmap($"{symbol}_frame_{index}",packed.Data,offchip,packed.Format);
                         images.Add(new{id,symbol,width,height,use,frame=index,format=packed.Format,bytes=packed.Data.Length,rawBytes=packed.RawBytes,external=offchip});
                         rows.AppendLine($"    {{.width={width}, .height={height}, .format=SGL_PIXMAP_FMT_{packed.Format}, .bitmap.array={ptr}}},");index++;
                     }
@@ -116,16 +118,26 @@ internal static class Assets
                 BitmapSource source=frame;
                 if(w!=width||h!=height)source=new TransformedBitmap(frame,new ScaleTransform((double)width/w,(double)height/h));
                 if(source.PixelWidth!=width||source.PixelHeight!=height)throw new InvalidDataException("图片缩放尺寸错误 "+id);
-                var encoded=PictureEncoder.Encode(source,image,use,depth);
                 bool outside=(string?)image.Attribute("storage")=="external";
-                var data=Bitmap(symbol+"_pixels",encoded.Data,outside);
-                images.Add(new{id,symbol,width,height,use,format=encoded.Format,bytes=encoded.Data.Length,rawBytes=encoded.RawBytes,external=outside});
+                bool delta=(string?)image.Attribute("compression")=="delta";
+                var key=delta?keysBySize.GetValueOrDefault((width,height,outside)):default;
+                var encoded=PictureEncoder.Encode(source,image,use,depth,key.Data);
+                var data=Bitmap(symbol+"_pixels",encoded.Data,outside,encoded.Format);
+                images.Add(new{id,symbol,width,height,use,format=encoded.Format,bytes=encoded.Data.Length,rawBytes=encoded.RawBytes,external=outside,
+                    tint565=encoded.Format=="A4"?(int?)encoded.Tint:null,baseImage=key.Data!=null?(int?)key.Index:null});
                 if(use=="UnzipImage"){
                     header.AppendLine($"extern const sgl_unzip_img_pixmap_t {symbol}_unzip;");
                     body.AppendLine($"const sgl_unzip_img_pixmap_t {symbol}_unzip = {{.width={width}, .height={height}, .map={data}}};");
                 }else{
                     header.AppendLine($"extern const sgl_pixmap_t {symbol};");
-                    body.AppendLine($"const sgl_pixmap_t {symbol} = {{.width={width}, .height={height}, .format=SGL_PIXMAP_FMT_{encoded.Format}, .bitmap.array={data}}};");
+                    string format=encoded.Format;
+                    if(format is "ROW_RLE" or "ROW_QOI" or "DELTA_QOI" or "A4"){
+                        if(delta&&key.Data==null)keysBySize[(width,height,outside)]=(encoded.Data,advanced.Count);
+                        string parent=key.Data==null?"NULL":$"&sgls_rows[{key.Index}]";
+                        advanced.Add($"    {{&{symbol}, {parent}, {encoded.Data.Length}u, {encoded.Tint}, SGLS_{format}}},");
+                        format="RGB565"; // Encoded data is consumed only by the Image callback.
+                    }
+                    body.AppendLine($"const sgl_pixmap_t {symbol} = {{.width={width}, .height={height}, .format=SGL_PIXMAP_FMT_{format}, .bitmap.array={data}}};");
                 }
             }
         }
@@ -147,6 +159,15 @@ internal static class Assets
             stats.Add(new{id,external=outside,bpp=result.Bpp,requested=result.Requested,compression=result.Rle?"rle":"none",
                 glyphs=result.Count,rawBytes=result.RawBytes,rleBytes=result.RleBytes,bytes=result.Data.Length});
         }
+        if(advanced.Count>0){
+            header.AppendLine(ImageRuntime.Header);
+            body.AppendLine(ImageRuntime.Source.Replace("/*ROWS*/",string.Join("\n",advanced)));
+            if(external.Length>0)external.Insert(0,"    sgls_image_invalidate();\n");
+        }
+        if(uses.Any(u=>u.Use=="Image"))
+            header.AppendLine(ImageRuntime.Refresh.Replace("/*INVALIDATE*/",advanced.Count>0?"sgls_image_invalidate();":""));
+        if(advanced.Count>0)
+            header.AppendLine("#ifdef SGLS_GENERATED_UI\n#define sgl_img_set_pixmap sgls_image_bind\n#endif");
         if(external.Length>0){
             const string declaration="""
                 /**

@@ -2,7 +2,7 @@
 window.openNative = ({width, height, keys}) => {
   const modal = document.createElement('dialog');
   modal.className = 'native-preview';
-  modal.innerHTML = '<div class="row"><img src="mark.png" width="24"><b>原生仿真</b><small></small><div class="sp"></div><button title="关闭仿真 (Esc)" autofocus>关闭</button></div><img class="native-frame" draggable="false" alt="正在载入首帧"><div class="row"><small>●　SGL 实时输入</small><span class="sp"></span><small>Esc 退出</small></div>';
+  modal.innerHTML = '<div class="row"><img src="mark.png" width="24"><b>原生仿真</b><small></small><div class="sp"></div><button title="关闭仿真 (Esc)" autofocus>关闭</button></div><img class="native-frame" crossorigin="anonymous" draggable="false" alt="正在载入首帧"><div class="row"><small>●　SGL 实时输入</small><span class="sp"></span><small>Esc 退出</small></div>';
   const img = modal.querySelector('.native-frame'), status = modal.querySelectorAll('small')[1];
   modal.querySelector('small').textContent = width+' × '+height+'　'+displayFormat();
   modal.style.setProperty('--device-width',width+'px');
@@ -42,9 +42,13 @@ window.openNative = ({width, height, keys}) => {
   async function tick(){
     if(!modal.open)return;
     try {
-      const start=performance.now(), f=await host('frame',queue.shift()||{});
-      img.src=f.src;
-      setTimeout(tick,Math.max(1,66-(performance.now()-start)));
+      const start=performance.now(), f=await host('frame',{stream:true,...queue.shift()});
+      if(!modal.open)return;
+      if(f.src){
+        img.src=f.src;
+        await img.decode();
+      }
+      setTimeout(tick,queue.length?0:Math.max(1,32-(performance.now()-start)));
     } catch(e){status.textContent=e.message;status.style.color='#c33232'}
   }
   tick();
